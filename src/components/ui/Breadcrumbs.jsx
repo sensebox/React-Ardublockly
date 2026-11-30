@@ -1,66 +1,58 @@
-import React, { Component } from "react";
-
+import React from "react";
 import { Link } from "react-router-dom";
-import clsx from "clsx";
 
-import withStyles from "@mui/styles/withStyles";
 import MaterialUIBreadcrumbs from "@mui/material/Breadcrumbs";
 import Typography from "@mui/material/Typography";
+import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
+import NavigateNextIcon from "@mui/icons-material/NavigateNext";
 
-import { faHome } from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+const linkSx = {
+  display: "flex",
+  alignItems: "center",
+  color: "text.secondary",
+  textDecoration: "none",
+  transition: "color 0.2s ease-in-out",
+  "&:hover": { color: "primary.main" },
+};
 
-const styles = (theme) => ({
-  home: {
-    color: theme.palette.secondary.main,
-    width: "20px !important",
-    height: "20px",
-    marginTop: "2px",
-  },
-  hover: {
-    "&:hover": {
-      color: theme.palette.primary.main,
-    },
-  },
-});
+export default function Breadcrumbs({ content }) {
+  if (!content || content.length === 0) return null;
 
-class Breadcrumbs extends Component {
-  render() {
-    return this.props.content && this.props.content.length > 0 ? (
-      <MaterialUIBreadcrumbs separator="›" style={{ marginBottom: "20px" }}>
-        <Link to={"/"} style={{ textDecoration: "none" }}>
-          <FontAwesomeIcon
-            className={clsx(this.props.classes.home, this.props.classes.hover)}
-            icon={faHome}
-            size="xs"
-          />
-        </Link>
-        {this.props.content
-          .splice(0, this.props.content.length - 1)
-          .map((content, i) => (
-            <Link to={content.link} style={{ textDecoration: "none" }} key={i}>
-              <Typography
-                className={this.props.classes.hover}
-                color="secondary"
-              >
-                {content.title}
-              </Typography>
-            </Link>
-          ))}
+  const parents = content.slice(0, -1);
+  const current = content[content.length - 1];
+
+  return (
+    <MaterialUIBreadcrumbs
+      separator={<NavigateNextIcon fontSize="small" />}
+      sx={{ mb: 2.5 }}
+    >
+      <Typography component={Link} to="/" sx={linkSx} aria-label="Home">
+        <HomeRoundedIcon fontSize="small" />
+      </Typography>
+      {parents.map((item, i) => (
         <Typography
-          color="textPrimary"
-          style={{
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            maxWidth: "300px",
-          }}
+          component={Link}
+          to={item.link}
+          key={i}
+          variant="body2"
+          sx={linkSx}
         >
-          {this.props.content.slice(-1)[0].title}
+          {item.title}
         </Typography>
-      </MaterialUIBreadcrumbs>
-    ) : null;
-  }
+      ))}
+      <Typography
+        variant="body2"
+        color="text.primary"
+        fontWeight={500}
+        sx={{
+          overflow: "hidden",
+          textOverflow: "ellipsis",
+          whiteSpace: "nowrap",
+          maxWidth: 300,
+        }}
+      >
+        {current.title}
+      </Typography>
+    </MaterialUIBreadcrumbs>
+  );
 }
-
-export default withStyles(styles, { withTheme: true })(Breadcrumbs);

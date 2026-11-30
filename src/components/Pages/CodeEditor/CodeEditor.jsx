@@ -1,315 +1,562 @@
-import React from "react";
-import { useState, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
 import { default as MonacoEditor } from "@monaco-editor/react";
-import {} from "react-router-dom";
-import { Button, Grid } from "@mui/material";
 import * as Blockly from "blockly/core";
-import Divider from "@mui/material/Divider";
 import { saveAs } from "file-saver";
-import Drawer from "@mui/material/Drawer";
-import Sidebar from "./Sidebar";
-import Dialog from "@/components/ui/Dialog";
-import SaveIcon from "./SaveIcon";
+
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import Divider from "@mui/material/Divider";
+import IconButton from "@mui/material/IconButton";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
+import Menu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
+import Tooltip from "@mui/material/Tooltip";
+import Typography from "@mui/material/Typography";
+import CheckIcon from "@mui/icons-material/Check";
+import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import DeveloperBoardIcon from "@mui/icons-material/DeveloperBoard";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
+import FolderOpenOutlinedIcon from "@mui/icons-material/FolderOpenOutlined";
+import FormatAlignLeftIcon from "@mui/icons-material/FormatAlignLeft";
+import InsertDriveFileOutlinedIcon from "@mui/icons-material/InsertDriveFileOutlined";
+import LibraryBooksOutlinedIcon from "@mui/icons-material/LibraryBooksOutlined";
+import RestartAltIcon from "@mui/icons-material/RestartAlt";
+import RouterOutlinedIcon from "@mui/icons-material/RouterOutlined";
+import SaveAltIcon from "@mui/icons-material/SaveAlt";
+import TerminalIcon from "@mui/icons-material/Terminal";
+import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
+
 import store from "@/store";
+import { setBoard } from "@/actions/boardAction";
+import Dialog from "@/components/ui/Dialog";
 import DeviceSelection from "@/components/DeviceSelection";
-import { useSelector } from "react-redux";
 import CompilationDialog from "@/components/Workspace/ToolbarItems/CompilationDialog/CompilationDialog";
-import { withRouterV6 } from "@/helpers/withRouter";
+import {
+  BOARD_OPTIONS,
+  getBoardLabel,
+} from "@/components/Blockly/helpers/boardOptions";
 
-const CodeEditor = () => {
-  //const [filehandle, setFileHandle] = useState();
-  const [fileContent, setFileContent] = useState("");
-  const [progress, setProgress] = useState(false);
-  // const [id, setId] = useState("");
-  const [open, setOpen] = useState(false);
-  const [error, setError] = useState("");
-  const editorRef = useRef(null);
-  const [autoSave, setAutoSave] = useState(false);
-  const [time, setTime] = useState(null);
-  const [value, setValue] = useState("");
-  const [resetDialog, setResetDialog] = useState(false);
-  const compilerUrl = useSelector((state) => state.general.compiler);
-  const [dialogOpen, setDialogOpen] = useState(false);
+import BottomPanel from "./BottomPanel";
+import {
+  ARDUINO_LANGUAGE,
+  ARDUINO_THEME,
+  registerArduino,
+} from "./arduinoLanguage";
 
-  const handleDialogOpen = () => {
-    setDialogOpen(true);
-  };
+const FILENAME = "sketch";
+const MONO_FONT = "'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace";
 
-  const handleDialogClose = () => {
-    setDialogOpen(false);
-  };
+const getBaseCode = (board) =>
+  `${board === "MCU" || board === "MCU:MINI" ? "#include <senseBoxIO.h>\n\n" : ""}void setup() {
 
-  const selectedBoard = store.getState().board.board;
-  const filename = "sketch";
-  const baseCode = `
-${selectedBoard === "MCU" || selectedBoard === "MCU:MINI" ? "#include <senseBoxIO.h>" : ""}    
-void setup () {
-             
 }
-              
+
 void loop() {
-              
+
 }`;
 
+// Simple brace based formatter (kept from the previous editor)
+const formatSource = (code) => {
+  let formattedCode = "";
+  let indentLevel = 0;
+  const indentSize = 2;
+  let previousLineWasEmpty = false;
+
+  code.split("\n").forEach((rawLine) => {
+    const line = rawLine.trim();
+    if (line === "" && previousLineWasEmpty) return;
+    previousLineWasEmpty = line === "";
+    if (line.startsWith("}")) indentLevel = Math.max(0, indentLevel - 1);
+    formattedCode += " ".repeat(indentLevel * indentSize) + line + "\n";
+    if (line.endsWith("{")) indentLevel++;
+  });
+
+  return formattedCode.replace(/\n\s*\n\s*\n/g, "\n\n").trim();
+};
+
+/** Small text button with icon used in the editor toolbar. */
+function ToolbarAction({ icon, label, onClick, color = "inherit" }) {
+  return (
+    <Tooltip title={label} arrow>
+      <Button
+        size="small"
+        color={color}
+        startIcon={icon}
+        onClick={onClick}
+        sx={{
+          textTransform: "none",
+          borderRadius: 2,
+          color: color === "inherit" ? "text.primary" : undefined,
+          minWidth: 0,
+          px: 1.25,
+          "& .MuiButton-startIcon": { mr: { xs: 0, lg: 1 } },
+        }}
+      >
+        <Box component="span" sx={{ display: { xs: "none", lg: "inline" } }}>
+          {label}
+        </Box>
+      </Button>
+    </Tooltip>
+  );
+}
+
+/** Icon toggle on the right side of the toolbar (opens a bottom panel tab). */
+function PanelToggle({ icon, label, active, onClick, testId }) {
+  return (
+    <Tooltip title={label} arrow>
+      <IconButton
+        onClick={onClick}
+        aria-label={label}
+        aria-pressed={active}
+        data-testid={testId}
+        sx={{
+          width: 36,
+          height: 36,
+          border: 1,
+          borderColor: active ? "primary.main" : "divider",
+          bgcolor: active ? "primary.main" : "background.paper",
+          color: active ? "primary.contrastText" : "text.secondary",
+          transition: "all 0.2s ease-in-out",
+          "&:hover": {
+            bgcolor: active ? "primary.dark" : "action.hover",
+          },
+        }}
+      >
+        {icon}
+      </IconButton>
+    </Tooltip>
+  );
+}
+
+const CodeEditor = () => {
+  const dispatch = useDispatch();
+  const selectedBoard = useSelector((state) => state.board.board);
+  const user = useSelector((state) => state.auth.user);
+  // re-render on language change so Blockly.Msg is up to date
+  useSelector((state) => state.general.language);
+
+  const editorRef = useRef(null);
+  const fileInputRef = useRef(null);
+  const saveTimer = useRef(null);
+
+  const [saveState, setSaveState] = useState("saved"); // "saving" | "saved"
+  const [cursor, setCursor] = useState({ line: 1, column: 1 });
+  const [resetDialog, setResetDialog] = useState(false);
+  const [compileCode, setCompileCode] = useState(null);
+  const [panel, setPanel] = useState(null); // null | "serial" | "libraries" | "osem"
+  const [boardAnchor, setBoardAnchor] = useState(null);
+
+  const hasOsemBoxes = Array.isArray(user?.boxes) && user.boxes.length > 0;
+
+  useEffect(() => () => clearTimeout(saveTimer.current), []);
+
+  const setCode = (code) => editorRef.current?.setValue(code);
+
+  const handleChange = (value) => {
+    setSaveState("saving");
+    clearTimeout(saveTimer.current);
+    saveTimer.current = setTimeout(() => {
+      localStorage.setItem("ArduinoCode", value ?? "");
+      setSaveState("saved");
+    }, 400);
+  };
+
+  const handleMount = (editor) => {
+    editorRef.current = editor;
+    editor.onDidChangeCursorPosition((e) =>
+      setCursor({ line: e.position.lineNumber, column: e.position.column }),
+    );
+    editor.focus();
+  };
+
   const saveIno = () => {
-    var filename = "sketch";
-    var code = editorRef.current.getValue();
-
-    filename = `${filename}.ino`;
-    var blob = new Blob([code], { type: "text/plain;charset=utf-8" });
-    saveAs(blob, filename);
-  };
-
-  const openIno = async () => {
-    const [myFileHandle] = await window.showOpenFilePicker();
-    //setFileHandle(myFileHandle);
-
-    const file = await myFileHandle.getFile();
-    const contents = await file.text();
-    setFileContent(contents);
-  };
-
-  const toggleDrawer = (anchor, open) => (event) => {
-    if (
-      event.type === "keydown" &&
-      (event.key === "Tab" || event.key === "Shift")
-    ) {
-      return;
-    }
-
-    setOpen(false);
-  };
-
-  const resetCode = () => {
-    editorRef.current.setValue(baseCode);
-    formatCode();
-  };
-
-  const resetTimeout = (id, newID) => {
-    clearTimeout(id);
-    return newID;
-  };
-
-  const editValue = (value) => {
-    setTime(resetTimeout(time, setTimeout(saveValue, 400)));
-    setValue(value);
-  };
-
-  const saveValue = () => {
-    localStorage.setItem("ArduinoCode", value);
-    setAutoSave(true);
-    setTimeout(() => setAutoSave(false), 1000);
-  };
-
-  const getBlocklyCode = () => {
-    var code = store.getState().workspace.code.arduino;
-    editorRef.current.setValue(code);
-  };
-
-  const formatCode = () => {
-    var code = editorRef.current.getValue();
-    let formattedCode = "";
-    let indentLevel = 0;
-    const indentSize = 2; // Number of spaces per indentation level
-    let previousLineWasEmpty = false; // Track if the previous line was empty
-
-    const lines = code.split("\n");
-
-    lines.forEach((line) => {
-      line = line.trim();
-
-      // Skip duplicate empty lines
-      if (line === "" && previousLineWasEmpty) {
-        return; // Skip this line if it's an empty line after another empty line
-      }
-
-      // Mark if the current line is empty
-      previousLineWasEmpty = line === "";
-
-      // Adjust indentation for closing braces
-      if (line.startsWith("}")) {
-        indentLevel = Math.max(0, indentLevel - 1);
-      }
-
-      // Special case for 'else if' and 'else' to ensure they align with 'if'
-      if (line.startsWith("else if") || line.startsWith("else")) {
-        formattedCode += " ".repeat(indentLevel * indentSize) + line + "\n";
-      } else {
-        // Add the appropriate indentation for normal lines
-        formattedCode += " ".repeat(indentLevel * indentSize) + line + "\n";
-      }
-
-      // Increase indentation after opening braces
-      if (line.endsWith("{")) {
-        indentLevel++;
-      }
+    const blob = new Blob([editorRef.current.getValue()], {
+      type: "text/plain;charset=utf-8",
     });
-
-    // Remove any trailing empty lines
-    formattedCode = formattedCode.replace(/\n\s*\n\s*\n/g, "\n\n").trim();
-    editorRef.current.setValue(formattedCode);
+    saveAs(blob, `${FILENAME}.ino`);
   };
+
+  const openIno = async (file) => {
+    if (!file) return;
+    setCode(await file.text());
+  };
+
+  const formatCode = () => setCode(formatSource(editorRef.current.getValue()));
+
+  const resetCode = () => setCode(formatSource(getBaseCode(selectedBoard)));
+
+  const getBlocklyCode = () => setCode(store.getState().workspace.code.arduino);
+
+  const togglePanel = (name) =>
+    setPanel((current) => (current === name ? null : name));
 
   return (
-    <div>
-      <Grid container spacing={2}>
-        <Drawer
-          anchor={"bottom"}
-          open={open}
-          onClose={toggleDrawer("bottom", false)}
-        >
-          <h2
-            style={{
-              color: "#4EAF47",
-              paddingLeft: "1rem",
-              paddingRight: "1rem",
-            }}
-          >
-            {Blockly.Msg.drawer_ideerror_head}
-          </h2>
-          <p
-            style={{
-              color: "#4EAF47",
-              paddingLeft: "1rem",
-              paddingRight: "1rem",
-            }}
-          >
-            {Blockly.Msg.drawer_ideerror_text}
-          </p>
-          <Divider style={{ backgroundColor: "white" }} />
-          <p
-            style={{
-              backgroundColor: "black",
-              color: "#E47128",
-              padding: "1rem",
-            }}
-          >
-            {" "}
-            {`${error}`}{" "}
-          </p>
-        </Drawer>
-        <Grid item lg={8} md={8}>
-          <div style={{ display: "flex", alignItems: "center" }}>
-            <h1>Code Editor</h1>
-            <SaveIcon loading={autoSave} />
-          </div>
+    <Box sx={{ pb: 3 }}>
+      <DeviceSelection />
 
-          <MonacoEditor
-            height="80vh"
-            onChange={(value) => {
-              editValue(value);
+      <Box
+        sx={{
+          display: "flex",
+          flexDirection: "column",
+          height: { md: "calc(100vh - 140px)" },
+          minHeight: 560,
+          borderRadius: 3,
+          border: 1,
+          borderColor: "divider",
+          boxShadow: 3,
+          overflow: "hidden",
+          bgcolor: "background.paper",
+        }}
+      >
+        {/* Toolbar */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            flexWrap: "wrap",
+            gap: 1,
+            px: 1.5,
+            py: 1,
+            bgcolor: "background.grey",
+            borderBottom: 1,
+            borderColor: "divider",
+          }}
+        >
+          <Tooltip title={Blockly.Msg.codeeditor_compile_code} arrow>
+            <IconButton
+              id="compile"
+              aria-label={Blockly.Msg.codeeditor_compile_code}
+              onClick={() =>
+                setCompileCode(editorRef.current?.getValue() || "")
+              }
+              sx={{
+                width: 40,
+                height: 40,
+                bgcolor: "primary.main",
+                color: "primary.contrastText",
+                boxShadow: "0 2px 8px rgba(78,175,71,0.35)",
+                transition: "all 0.2s ease-in-out",
+                "&:hover": {
+                  bgcolor: "primary.dark",
+                  transform: "scale(1.06)",
+                },
+              }}
+            >
+              <CheckRoundedIcon />
+            </IconButton>
+          </Tooltip>
+
+          <Button
+            onClick={(e) => setBoardAnchor(e.currentTarget)}
+            startIcon={<DeveloperBoardIcon />}
+            endIcon={<ExpandMoreIcon />}
+            data-testid="codeeditor-board"
+            sx={{
+              textTransform: "none",
+              borderRadius: 2,
+              border: 1,
+              borderColor: "divider",
+              bgcolor: "background.paper",
+              color: "text.primary",
+              fontWeight: 600,
+              px: 1.5,
+              ml: 0.5,
+              whiteSpace: "nowrap",
+              "&:hover": {
+                bgcolor: "action.hover",
+                borderColor: "primary.main",
+              },
             }}
-            defaultLanguage="cpp"
-            defaultValue={
-              localStorage.getItem("ArduinoCode")
-                ? localStorage.getItem("ArduinoCode")
-                : baseCode
-            }
-            value={fileContent}
-            onMount={(editor, monaco) => {
-              editorRef.current = editor;
-              saveValue();
-            }}
-          />
-        </Grid>
-        <DeviceSelection />
-        <Grid item lg={4} md={4}>
-          <Button
-            style={{ padding: "1rem", margin: "1rem" }}
-            id="compile"
-            variant="contained"
-            color="primary"
-            onClick={handleDialogOpen}
           >
-            {Blockly.Msg.codeeditor_compile_code}
+            {selectedBoard
+              ? getBoardLabel(selectedBoard)
+              : Blockly.Msg.codeeditor_board_select}
           </Button>
-          <CompilationDialog
-            open={dialogOpen}
-            onClose={handleDialogClose}
-            selectedBoard={selectedBoard}
-            code={editorRef.current?.getValue() || ""}
-            filename={filename}
-          />
-          <Button
-            style={{ padding: "1rem", margin: "1rem" }}
-            variant="contained"
-            color="primary"
-            onClick={() => saveIno()}
+          <Menu
+            anchorEl={boardAnchor}
+            open={Boolean(boardAnchor)}
+            onClose={() => setBoardAnchor(null)}
+            PaperProps={{ sx: { borderRadius: 2, mt: 1, minWidth: 260 } }}
           >
-            {Blockly.Msg.codeeditor_save_code}
-          </Button>
-          <Button
-            style={{ padding: "1rem", margin: "1rem" }}
-            variant="contained"
-            color="primary"
-            onClick={() => openIno()}
-          >
-            {Blockly.Msg.codeeditor_open_code}
-          </Button>
-          <Button
-            style={{ padding: "1rem", margin: "1rem" }}
-            variant="contained"
-            color="primary"
-            onClick={() => setResetDialog(true)}
-          >
-            {Blockly.Msg.codeeditor_reset_code}
-          </Button>
-          <Button
-            style={{ padding: "1rem", margin: "1rem" }}
-            variant="contained"
-            color="primary"
-            onClick={() => getBlocklyCode()}
-          >
-            {Blockly.Msg.codeeditor_blockly_code}
-          </Button>
-          <Button
-            style={{ padding: "1rem", margin: "1rem" }}
-            variant="contained"
-            color="primary"
-            onClick={() => formatCode()}
-          >
-            Code formatieren
-          </Button>
-          <Sidebar />
-          <Dialog
-            style={{ zIndex: 9999999 }}
-            fullWidth
-            maxWidth={"sm"}
-            open={progress}
-            title={"Code wird kompiliert"}
-            content={""}
-          >
-            <div>{Blockly.Msg.codeeditor_compile_progress}</div>
-          </Dialog>{" "}
-          <Dialog
-            open={resetDialog}
-            title={Blockly.Msg.resetDialog_headline}
-            content={Blockly.Msg.resetDialog_text}
-            onClose={() => {
-              setResetDialog(false);
-            }}
-            onClick={() => {
-              setResetDialog(false);
-            }}
-            button={Blockly.Msg.button_cancel}
-          >
-            {" "}
-            <div style={{ marginTop: "10px" }}>
-              <Button
-                variant="contained"
-                color="primary"
+            {BOARD_OPTIONS.map((board) => (
+              <MenuItem
+                key={board.value}
+                selected={selectedBoard === board.value}
                 onClick={() => {
-                  resetCode();
-                  setResetDialog(false);
+                  dispatch(setBoard(board.value));
+                  setBoardAnchor(null);
                 }}
               >
-                {Blockly.Msg.reset_text}
-              </Button>
-            </div>
-          </Dialog>
-        </Grid>
-      </Grid>
-    </div>
+                <ListItemIcon>
+                  <Box
+                    component="img"
+                    src={board.src}
+                    alt=""
+                    sx={{ width: 28, height: 28, objectFit: "contain" }}
+                  />
+                </ListItemIcon>
+                <ListItemText
+                  primary={board.label}
+                  secondary={Blockly.Msg[board.descriptionKey]}
+                />
+                {selectedBoard === board.value && (
+                  <CheckIcon fontSize="small" color="primary" sx={{ ml: 1 }} />
+                )}
+              </MenuItem>
+            ))}
+          </Menu>
+
+          <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
+
+          <ToolbarAction
+            icon={<FolderOpenOutlinedIcon />}
+            label={Blockly.Msg.codeeditor_open_code}
+            onClick={() => fileInputRef.current?.click()}
+          />
+          <ToolbarAction
+            icon={<SaveAltIcon />}
+            label={Blockly.Msg.codeeditor_save_code}
+            onClick={saveIno}
+          />
+          <ToolbarAction
+            icon={<ExtensionOutlinedIcon />}
+            label={Blockly.Msg.codeeditor_blockly_code}
+            onClick={getBlocklyCode}
+          />
+          <ToolbarAction
+            icon={<FormatAlignLeftIcon />}
+            label={Blockly.Msg.codeeditor_format_code}
+            onClick={formatCode}
+          />
+          <ToolbarAction
+            icon={<RestartAltIcon />}
+            label={Blockly.Msg.codeeditor_reset_code}
+            onClick={() => setResetDialog(true)}
+            color="error"
+          />
+
+          <Box sx={{ flex: 1 }} />
+
+          <Box sx={{ display: "flex", gap: 1 }}>
+            {hasOsemBoxes && (
+              <PanelToggle
+                icon={<RouterOutlinedIcon fontSize="small" />}
+                label={Blockly.Msg.codeeditor_osem_codes}
+                active={panel === "osem"}
+                onClick={() => togglePanel("osem")}
+              />
+            )}
+            <PanelToggle
+              icon={<LibraryBooksOutlinedIcon fontSize="small" />}
+              label={Blockly.Msg.codeeditor_libraries_tab}
+              active={panel === "libraries"}
+              onClick={() => togglePanel("libraries")}
+              testId="codeeditor-libraries-toggle"
+            />
+            <PanelToggle
+              icon={<TerminalIcon fontSize="small" />}
+              label={Blockly.Msg.codeeditor_serial_monitor}
+              active={panel === "serial"}
+              onClick={() => togglePanel("serial")}
+              testId="codeeditor-serial-toggle"
+            />
+          </Box>
+        </Box>
+
+        {/* File tab */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "flex-end",
+            px: 1.5,
+            pt: 0.75,
+            bgcolor: "background.grey",
+            borderBottom: 1,
+            borderColor: "divider",
+          }}
+        >
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1,
+              px: 2,
+              py: 0.75,
+              mb: "-1px",
+              bgcolor: "background.paper",
+              border: 1,
+              borderColor: "divider",
+              borderBottomColor: "background.paper",
+              borderRadius: "8px 8px 0 0",
+              fontFamily: MONO_FONT,
+              fontSize: 13,
+              color: "text.primary",
+            }}
+          >
+            <InsertDriveFileOutlinedIcon
+              sx={{ fontSize: 16, color: "primary.main" }}
+            />
+            {FILENAME}.ino
+            <Tooltip
+              title={
+                saveState === "saved"
+                  ? Blockly.Msg.codeeditor_saved
+                  : Blockly.Msg.codeeditor_saving
+              }
+              arrow
+            >
+              <Box
+                data-testid="codeeditor-save-state"
+                sx={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: "50%",
+                  ml: 0.5,
+                  bgcolor:
+                    saveState === "saved" ? "primary.main" : "warning.main",
+                  transition: "background-color 0.2s ease-in-out",
+                }}
+              />
+            </Tooltip>
+          </Box>
+        </Box>
+
+        {/* Editor */}
+        <Box sx={{ flex: 1, minHeight: 320, position: "relative" }}>
+          <MonacoEditor
+            height="100%"
+            language={ARDUINO_LANGUAGE}
+            theme={ARDUINO_THEME}
+            beforeMount={registerArduino}
+            onMount={handleMount}
+            onChange={handleChange}
+            defaultValue={
+              localStorage.getItem("ArduinoCode") ||
+              formatSource(getBaseCode(selectedBoard))
+            }
+            loading={<CircularProgress size={28} />}
+            options={{
+              fontFamily: MONO_FONT,
+              fontSize: 14,
+              lineHeight: 22,
+              tabSize: 2,
+              minimap: { enabled: false },
+              scrollBeyondLastLine: false,
+              smoothScrolling: true,
+              cursorBlinking: "smooth",
+              cursorSmoothCaretAnimation: "on",
+              renderLineHighlight: "all",
+              roundedSelection: true,
+              bracketPairColorization: { enabled: false },
+              guides: { indentation: true, bracketPairs: false },
+              padding: { top: 12, bottom: 12 },
+              automaticLayout: true,
+              fixedOverflowWidgets: true,
+            }}
+          />
+        </Box>
+
+        {/* Bottom panel: serial monitor, libraries, openSenseMap */}
+        <BottomPanel
+          open={panel !== null}
+          tab={panel || "serial"}
+          onTabChange={setPanel}
+          onClose={() => setPanel(null)}
+          onLoadCode={setCode}
+        />
+
+        {/* Status bar */}
+        <Box
+          sx={{
+            display: "flex",
+            alignItems: "center",
+            gap: 2,
+            px: 1.5,
+            height: 26,
+            flexShrink: 0,
+            bgcolor: "primary.dark",
+            color: "primary.contrastText",
+            fontSize: 12,
+          }}
+        >
+          <Typography variant="caption" sx={{ fontWeight: 600 }}>
+            {selectedBoard ? getBoardLabel(selectedBoard) : "–"}
+          </Typography>
+          <Box sx={{ flex: 1 }} />
+          <Typography variant="caption">
+            {Blockly.Msg.codeeditor_line} {cursor.line},{" "}
+            {Blockly.Msg.codeeditor_column} {cursor.column}
+          </Typography>
+          <Typography
+            variant="caption"
+            sx={{ display: { xs: "none", sm: "inline" } }}
+          >
+            UTF-8
+          </Typography>
+          <Typography
+            variant="caption"
+            sx={{ display: { xs: "none", sm: "inline" } }}
+          >
+            Arduino C++
+          </Typography>
+        </Box>
+      </Box>
+
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".ino,.cpp,.c,.h,.txt"
+        hidden
+        onChange={(e) => {
+          openIno(e.target.files[0]);
+          e.target.value = "";
+        }}
+      />
+
+      <CompilationDialog
+        open={compileCode !== null}
+        onClose={() => setCompileCode(null)}
+        selectedBoard={selectedBoard}
+        code={compileCode || ""}
+        filename={FILENAME}
+      />
+
+      <Dialog
+        open={resetDialog}
+        maxWidth="xs"
+        fullWidth
+        icon={<WarningAmberRoundedIcon sx={{ color: "warning.main" }} />}
+        title={Blockly.Msg.resetDialog_headline}
+        content={Blockly.Msg.resetDialog_text}
+        onClose={() => setResetDialog(false)}
+        actions={
+          <>
+            <Button
+              onClick={() => setResetDialog(false)}
+              sx={{ textTransform: "none" }}
+            >
+              {Blockly.Msg.button_cancel}
+            </Button>
+            <Button
+              variant="contained"
+              color="error"
+              disableElevation
+              onClick={() => {
+                resetCode();
+                setResetDialog(false);
+              }}
+              sx={{ textTransform: "none", fontWeight: 600 }}
+            >
+              {Blockly.Msg.reset_text}
+            </Button>
+          </>
+        }
+      />
+    </Box>
   );
 };
 

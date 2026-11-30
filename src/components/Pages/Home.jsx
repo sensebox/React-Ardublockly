@@ -15,7 +15,15 @@ import DeviceSelection from "../DeviceSelection";
 import TooltipViewer from "@/components/Workspace/TooltipViewer";
 import Dialog from "@/components/ui/Dialog";
 
-import { Grid, IconButton, Tooltip, Box } from "@mui/material";
+import {
+  Grid,
+  IconButton,
+  Tooltip,
+  Box,
+  Link,
+  Typography,
+} from "@mui/material";
+import TabletAndroidIcon from "@mui/icons-material/TabletAndroid";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faCode } from "@fortawesome/free-solid-svg-icons";
 
@@ -67,8 +75,6 @@ function Home({ project, projectType }) {
       dispatch(workspaceName(null));
     };
   }, [platform, project, message]);
-
-  useEffect;
 
   useEffect(() => {
     // Resize Workspace on updates
@@ -192,18 +198,39 @@ function Home({ project, projectType }) {
           maxWidth="sm"
           open={open}
           title={Blockly.Msg.tabletDialog_headline}
-          content={""}
+          icon={<TabletAndroidIcon />}
           onClose={handleToggleDialog}
           onClick={handleToggleDialog}
           button={Blockly.Msg.button_close}
         >
-          <div>{Blockly.Msg.tabletDialog_text}</div>
-          <div>
-            {Blockly.Msg.tabletDialog_more}{" "}
-            <a href="https://sensebox.de/app" target="_blank" rel="noreferrer">
-              https://sensebox.de/app
-            </a>
-          </div>
+          <Typography sx={{ color: "text.secondary", mb: 2 }}>
+            {Blockly.Msg.tabletDialog_text}
+          </Typography>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              gap: 1.5,
+              bgcolor: "background.grey",
+              border: 1,
+              borderColor: "divider",
+              borderRadius: 2,
+              p: 2,
+            }}
+          >
+            <TabletAndroidIcon color="primary" />
+            <Typography variant="body2">
+              {Blockly.Msg.tabletDialog_more}{" "}
+              <Link
+                href="https://sensebox.de/app"
+                target="_blank"
+                rel="noreferrer"
+                underline="hover"
+              >
+                sensebox.de/app
+              </Link>
+            </Typography>
+          </Box>
         </Dialog>
       )}
     </Box>

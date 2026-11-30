@@ -11,12 +11,11 @@ import {
   Typography,
   useTheme,
   IconButton,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   TextField,
 } from "@mui/material";
+import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import DriveFileRenameOutlineIcon from "@mui/icons-material/DriveFileRenameOutline";
+import Dialog from "@/components/ui/Dialog";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye, faTrash } from "@fortawesome/free-solid-svg-icons";
@@ -147,7 +146,7 @@ const GalleryItem = ({ project }) => {
                     e.preventDefault();
                     handleOpenRename();
                   }}
-                  aria-label="Titel und Beschreibung bearbeiten"
+                  aria-label={Blockly.Msg.edit_project}
                   sx={{
                     backgroundColor: "#f0f0f0",
                     color: theme.palette.primary.main,
@@ -242,70 +241,79 @@ const GalleryItem = ({ project }) => {
       <Dialog
         open={openDelete}
         onClose={() => setOpenDelete(false)}
-        aria-labelledby="delete-dialog-title"
-      >
-        <DialogTitle id="delete-dialog-title">
-          {Blockly.Msg.tooltip_delete_project}
-        </DialogTitle>
-        <DialogContent>
-          <Typography>{Blockly.Msg.delete_project}</Typography>
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenDelete(false)}>
-            {Blockly.Msg.button_cancel}
-          </Button>
-          <Button
-            onClick={() => {
-              handleDeleteProject();
-              setOpenDelete(false);
-            }}
-            color="error"
-            variant="contained"
-          >
-            {Blockly.Msg.delete}
-          </Button>
-        </DialogActions>
-      </Dialog>
+        maxWidth="xs"
+        fullWidth
+        icon={<DeleteOutlineIcon sx={{ color: "error.main" }} />}
+        title={Blockly.Msg.tooltip_delete_project}
+        content={Blockly.Msg.delete_project}
+        actions={
+          <>
+            <Button
+              onClick={() => setOpenDelete(false)}
+              sx={{ textTransform: "none" }}
+            >
+              {Blockly.Msg.button_cancel}
+            </Button>
+            <Button
+              onClick={() => {
+                handleDeleteProject();
+                setOpenDelete(false);
+              }}
+              color="error"
+              variant="contained"
+              disableElevation
+              sx={{ textTransform: "none", fontWeight: 600 }}
+            >
+              {Blockly.Msg.delete}
+            </Button>
+          </>
+        }
+      />
 
       {/* Rename dialog */}
       <Dialog
         open={openRename}
         onClose={() => setOpenRename(false)}
-        aria-labelledby="rename-dialog-title"
-        maxWidth="xs"
+        maxWidth="sm"
         fullWidth
+        icon={<DriveFileRenameOutlineIcon />}
+        title={Blockly.Msg.edit_project}
+        actions={
+          <>
+            <Button
+              onClick={() => setOpenRename(false)}
+              sx={{ textTransform: "none" }}
+            >
+              {Blockly.Msg.button_cancel}
+            </Button>
+            <Button
+              onClick={handleSubmitRename}
+              variant="contained"
+              disableElevation
+              sx={{ textTransform: "none", fontWeight: 600 }}
+            >
+              {Blockly.Msg.confirm}
+            </Button>
+          </>
+        }
       >
-        <DialogTitle id="rename-dialog-title">
-          {Blockly.Msg.edit_project}{" "}
-        </DialogTitle>
-        <DialogContent>
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
           <TextField
             autoFocus
             fullWidth
-            margin="dense"
-            label="Titel"
+            label={Blockly.Msg.rename_label_title}
             value={titleInput}
             onChange={(e) => setTitleInput(e.target.value)}
           />
           <TextField
             fullWidth
-            margin="dense"
-            label="Beschreibung"
+            label={Blockly.Msg.rename_label_description}
             value={descriptionInput}
             onChange={(e) => setDescriptionInput(e.target.value)}
             multiline
             minRows={3}
           />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={() => setOpenRename(false)}>
-            {" "}
-            {Blockly.Msg.button_cancel}
-          </Button>
-          <Button onClick={handleSubmitRename} variant="contained">
-            {Blockly.Msg.confirm}
-          </Button>
-        </DialogActions>
+        </Box>
       </Dialog>
     </Grid>
   );

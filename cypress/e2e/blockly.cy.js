@@ -145,8 +145,8 @@ describe("Blockly Editor Page Tests", () => {
     }).as("compile");
 
     cy.visit("/settings");
-    cy.get("#ota-selector").click();
-    cy.contains("li", "Aktiviert").click();
+    // the MUI switch input is visually hidden (opacity 0)
+    cy.get("#ota-selector").check({ force: true });
     cy.visit("/");
     cy.contains("button", "Schließen").click();
     cy.get('img[alt="Sensebox ESP"]').click();
@@ -180,8 +180,8 @@ describe("Blockly Editor Page Tests", () => {
     }).as("compile");
 
     cy.visit("/settings");
-    cy.get("#ota-selector").click();
-    cy.contains("li", "Aktiviert").click();
+    // the MUI switch input is visually hidden (opacity 0)
+    cy.get("#ota-selector").check({ force: true });
     cy.visit("/");
     cy.contains("button", "Schließen").click();
     cy.get('img[alt="Sensebox MCU"]').click();

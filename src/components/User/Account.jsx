@@ -1,187 +1,180 @@
 import React from "react";
 import { useSelector } from "react-redux";
+import * as Blockly from "blockly/core";
 
-import Breadcrumbs from "../ui/Breadcrumbs";
-import Alert from "../ui/Alert";
+import PageHeader from "../ui/PageHeader";
+import SectionCard from "../ui/SectionCard";
 
-import Grid from "@mui/material/Grid";
-import List from "@mui/material/List";
-import ListItem from "@mui/material/ListItem";
-import ListItemIcon from "@mui/material/ListItemIcon";
-import ListItemText from "@mui/material/ListItemText";
-import Divider from "@mui/material/Divider";
-import Paper from "@mui/material/Paper";
+import Alert from "@mui/material/Alert";
+import Avatar from "@mui/material/Avatar";
+import Box from "@mui/material/Box";
+import Card from "@mui/material/Card";
+import CardActionArea from "@mui/material/CardActionArea";
+import CardContent from "@mui/material/CardContent";
+import Chip from "@mui/material/Chip";
 import Link from "@mui/material/Link";
 import Typography from "@mui/material/Typography";
-import Tooltip from "@mui/material/Tooltip";
+import AccountCircleOutlinedIcon from "@mui/icons-material/AccountCircleOutlined";
+import AlternateEmailIcon from "@mui/icons-material/AlternateEmail";
+import BadgeOutlinedIcon from "@mui/icons-material/BadgeOutlined";
+import Inventory2OutlinedIcon from "@mui/icons-material/Inventory2Outlined";
+import PlaceOutlinedIcon from "@mui/icons-material/PlaceOutlined";
+import SensorsIcon from "@mui/icons-material/Sensors";
+import RouterOutlinedIcon from "@mui/icons-material/RouterOutlined";
 
-import {
-  faUser,
-  faAt,
-  faMapMarkerAlt,
-  faCloudSunRain,
-  faBox,
-  faUserTag,
-} from "@fortawesome/free-solid-svg-icons";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+const OSEM_URL = "https://opensensemap.org/";
+
+function InfoRow({ icon, label, value }) {
+  return (
+    <Box sx={{ display: "flex", alignItems: "flex-start", gap: 1.5, py: 1 }}>
+      <Box sx={{ color: "primary.main", display: "flex", mt: 0.25 }}>
+        {icon}
+      </Box>
+      <Box sx={{ minWidth: 0 }}>
+        <Typography variant="caption" sx={{ color: "text.secondary" }}>
+          {label}
+        </Typography>
+        <Typography variant="body2" sx={{ wordBreak: "break-word" }}>
+          {value}
+        </Typography>
+      </Box>
+    </Box>
+  );
+}
 
 export default function Account() {
   const user = useSelector((state) => state.auth.user);
+  const boxes = Array.isArray(user.boxes) ? user.boxes : null;
 
   return (
-    <div>
-      <Breadcrumbs content={[{ link: "/user", title: "Account" }]} />
+    <Box sx={{ maxWidth: 1100, mx: "auto", pb: 4 }}>
+      <PageHeader
+        breadcrumbs={[{ link: "/user", title: Blockly.Msg.account_head }]}
+        icon={<AccountCircleOutlinedIcon />}
+        title={Blockly.Msg.account_head}
+      />
 
-      <h1>Account</h1>
-      <Alert>
-        Alle Angaben stammen von{" "}
-        <Link
-          color="primary"
-          rel="noreferrer"
-          target="_blank"
-          href="https://opensensemap.org/"
-          underline="hover"
-        >
-          openSenseMap
-        </Link>{" "}
-        und können dort verwaltet werden.
-      </Alert>
-
-      <Paper style={{ width: "max-content", maxWidth: "100%" }}>
-        <List>
-          <ListItem>
-            <Tooltip title="Nutzername">
-              <ListItemIcon>
-                <FontAwesomeIcon icon={faUser} />
-              </ListItemIcon>
-            </Tooltip>
-            <ListItemText primary={`Name: ${user.name}`} />
-          </ListItem>
-          <ListItem>
-            <Tooltip title="Email">
-              <ListItemIcon>
-                <FontAwesomeIcon icon={faAt} />
-              </ListItemIcon>
-            </Tooltip>
-            <ListItemText primary={`Email: ${user.email}`} />
-          </ListItem>
-          <ListItem>
-            <ListItemIcon>
-              <FontAwesomeIcon icon={faUserTag} />
-            </ListItemIcon>
-            <ListItemText primary={`Userrolle: ${user.blocklyRole}`} />
-          </ListItem>
-        </List>
-      </Paper>
-
-      <Divider style={{ marginBottom: "16px", marginTop: "16px" }} />
-
-      <div style={{ marginBottom: "8px" }}>
-        {user.boxes.length < 1 ? (
-          <Typography>
-            Du hast noch keine senseBox registriert. Besuche{" "}
-            <Link
-              color="primary"
-              rel="noreferrer"
-              target="_blank"
-              href="https://opensensemap.org/"
-              underline="hover"
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        <SectionCard sx={{ maxWidth: 560 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1 }}>
+            <Avatar
+              sx={{
+                width: 56,
+                height: 56,
+                bgcolor: "primary.main",
+                fontSize: 24,
+              }}
             >
-              openSenseMap
-            </Link>{" "}
-            um eine senseBox zu registrieren.
-          </Typography>
-        ) : (
-          <Typography style={{ fontWeight: "bold", fontSize: "1.1rem" }}>
-            Du hast {user.boxes.length}{" "}
-            {user.boxes.length === 1 ? "senseBox" : "senseBoxen"} registriert:
-          </Typography>
-        )}
-      </div>
+              {(user.name || user.email || "?").charAt(0).toUpperCase()}
+            </Avatar>
+            <Box sx={{ minWidth: 0 }}>
+              <Typography variant="h6" fontWeight={600} noWrap>
+                {user.name || user.email}
+              </Typography>
+              {user.blocklyRole && (
+                <Chip
+                  size="small"
+                  label={user.blocklyRole}
+                  color="primary"
+                  variant="outlined"
+                />
+              )}
+            </Box>
+          </Box>
+          {user.name && (
+            <InfoRow
+              icon={<BadgeOutlinedIcon fontSize="small" />}
+              label={Blockly.Msg.account_name}
+              value={user.name}
+            />
+          )}
+          <InfoRow
+            icon={<AlternateEmailIcon fontSize="small" />}
+            label={Blockly.Msg.account_email}
+            value={user.email}
+          />
+        </SectionCard>
 
-      <Grid container spacing={2}>
-        {user.boxes.map((box, i) => {
-          const sensors = box.sensors.map((sensor) => sensor.title);
-          return (
-            <Grid item xs={12} sm={6} md={4} xl={3} key={i}>
-              <Link
-                rel="noreferrer"
-                target="_blank"
-                href={`https://opensensemap.org/explore/${box._id}`}
-                color="primary"
-                style={{ textDecoration: "none", color: "inherit" }}
-                underline="hover"
+        {boxes && (
+          <SectionCard
+            icon={<RouterOutlinedIcon />}
+            title={Blockly.Msg.account_boxes}
+          >
+            <Alert severity="info" sx={{ mb: 2, borderRadius: 2 }}>
+              {Blockly.Msg.account_osem_info_1}{" "}
+              <Link href={OSEM_URL} target="_blank" rel="noreferrer">
+                openSenseMap
+              </Link>{" "}
+              {Blockly.Msg.account_osem_info_2}
+            </Alert>
+
+            {boxes.length === 0 ? (
+              <Typography sx={{ color: "text.secondary" }}>
+                {Blockly.Msg.account_no_boxes_1}{" "}
+                <Link href={OSEM_URL} target="_blank" rel="noreferrer">
+                  openSenseMap
+                </Link>{" "}
+                {Blockly.Msg.account_no_boxes_2}
+              </Typography>
+            ) : (
+              <Box
+                sx={{
+                  display: "grid",
+                  gridTemplateColumns: {
+                    xs: "1fr",
+                    sm: "repeat(2, 1fr)",
+                    md: "repeat(3, 1fr)",
+                  },
+                  gap: 2,
+                }}
               >
-                <Paper>
-                  <List>
-                    <ListItem>
-                      <Typography
-                        style={{ fontWeight: "bold", fontSize: "1.6rem" }}
-                      >
-                        {box.name}
-                      </Typography>
-                    </ListItem>
-                    <ListItem>
-                      <Tooltip title="Modell">
-                        <ListItemIcon>
-                          <FontAwesomeIcon icon={faBox} />
-                        </ListItemIcon>
-                      </Tooltip>
-                      <div>
-                        <Typography
-                          style={{
-                            fontWeight: "bold",
-                            marginRight: "4px",
-                          }}
-                        >
-                          Modell:{" "}
+                {boxes.map((box) => (
+                  <Card
+                    key={box._id}
+                    variant="outlined"
+                    sx={{
+                      borderRadius: 3,
+                      transition: "all 0.2s ease-in-out",
+                      "&:hover": { boxShadow: 3, borderColor: "primary.main" },
+                    }}
+                  >
+                    <CardActionArea
+                      component="a"
+                      href={`https://opensensemap.org/explore/${box._id}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      sx={{ height: "100%" }}
+                    >
+                      <CardContent>
+                        <Typography variant="subtitle1" fontWeight={600}>
+                          {box.name}
                         </Typography>
-                        <Typography>{box.model}</Typography>
-                      </div>
-                    </ListItem>
-                    <ListItem>
-                      <Tooltip title="Standort">
-                        <ListItemIcon>
-                          <FontAwesomeIcon icon={faMapMarkerAlt} />
-                        </ListItemIcon>
-                      </Tooltip>
-                      <div>
-                        <Typography
-                          style={{
-                            fontWeight: "bold",
-                            marginRight: "4px",
-                          }}
-                        >
-                          Standort:{" "}
-                        </Typography>
-                        <Typography>{`${box.exposure} (lon: ${box.currentLocation.coordinates[0]}, lat: ${box.currentLocation.coordinates[1]})`}</Typography>
-                      </div>
-                    </ListItem>
-                    <ListItem>
-                      <Tooltip title="Sensoren">
-                        <ListItemIcon>
-                          <FontAwesomeIcon icon={faCloudSunRain} />
-                        </ListItemIcon>
-                      </Tooltip>
-                      <div>
-                        <Typography
-                          style={{
-                            fontWeight: "bold",
-                            marginRight: "4px",
-                          }}
-                        >
-                          Sensoren:{" "}
-                        </Typography>
-                        <Typography>{sensors.join(", ")}</Typography>
-                      </div>
-                    </ListItem>
-                  </List>
-                </Paper>
-              </Link>
-            </Grid>
-          );
-        })}
-      </Grid>
-    </div>
+                        <InfoRow
+                          icon={<Inventory2OutlinedIcon fontSize="small" />}
+                          label={Blockly.Msg.account_model}
+                          value={box.model}
+                        />
+                        <InfoRow
+                          icon={<PlaceOutlinedIcon fontSize="small" />}
+                          label={Blockly.Msg.account_location}
+                          value={`${box.exposure} (lon: ${box.currentLocation?.coordinates?.[0]}, lat: ${box.currentLocation?.coordinates?.[1]})`}
+                        />
+                        <InfoRow
+                          icon={<SensorsIcon fontSize="small" />}
+                          label={Blockly.Msg.account_sensors}
+                          value={(box.sensors || [])
+                            .map((sensor) => sensor.title)
+                            .join(", ")}
+                        />
+                      </CardContent>
+                    </CardActionArea>
+                  </Card>
+                ))}
+              </Box>
+            )}
+          </SectionCard>
+        )}
+      </Box>
+    </Box>
   );
 }

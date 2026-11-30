@@ -1,10 +1,11 @@
-import React, { useEffect } from "react";
+import React from "react";
 import { useSelector } from "react-redux";
 import { useNavigate, useLocation } from "react-router-dom";
 
 import * as Blockly from "blockly/core";
 
-import Breadcrumbs from "../ui/Breadcrumbs";
+import PageHeader from "../ui/PageHeader";
+import SectionCard from "../ui/SectionCard";
 import LanguageSelector from "./LanguageSelector";
 import RenderSelector from "./RenderSelector";
 import StatsSelector from "./StatsSelector";
@@ -13,64 +14,74 @@ import SoundsSelector from "./SoundsSelector";
 import DeviceSelector from "./DeviceSelector";
 import CompilerSelector from "./CompilerSelector";
 
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import Paper from "@mui/material/Paper";
+import Divider from "@mui/material/Divider";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
+import SettingsIcon from "@mui/icons-material/Settings";
+import TuneIcon from "@mui/icons-material/Tune";
+import ExtensionIcon from "@mui/icons-material/Extension";
+import DeveloperBoardIcon from "@mui/icons-material/DeveloperBoard";
 
 export default function Settings() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  const language = useSelector((state) => state.general.language);
+  // re-render on language change so Blockly.Msg is up to date
+  useSelector((state) => state.general.language);
   const pageVisits = useSelector((state) => state.general.pageVisits);
 
-  // Blockly locale refresh (ersetzt forceUpdate)
-  useEffect(() => {
-    // bewusst leer – Render reicht aus, damit Blockly.Msg greift
-  }, [language]);
-
   return (
-    <div>
-      <Breadcrumbs
-        content={[
-          {
-            link: location.pathname,
-            title: Blockly.Msg.settings_head,
-          },
+    <Box sx={{ maxWidth: 960, mx: "auto", pb: 4 }}>
+      <PageHeader
+        breadcrumbs={[
+          { link: location.pathname, title: Blockly.Msg.settings_head },
         ]}
+        icon={<SettingsIcon />}
+        title={Blockly.Msg.settings_head}
+        subtitle={Blockly.Msg.settings_subtitle}
       />
 
-      <h1>{Blockly.Msg.settings_head}</h1>
+      <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
+        <SectionCard
+          icon={<TuneIcon />}
+          title={Blockly.Msg.settings_group_general}
+          data-testid="settings-group-general"
+          contentSx={{ pb: 1 }}
+        >
+          <LanguageSelector />
+          <SoundsSelector />
+        </SectionCard>
 
-      <Paper sx={{ my: 1, p: 1 }}>
-        <LanguageSelector />
-      </Paper>
-      <Paper sx={{ my: 1, p: 1 }}>
-        <RenderSelector />
-      </Paper>
-      <Paper sx={{ my: 1, p: 1 }}>
-        <StatsSelector />
-      </Paper>
-      <Paper sx={{ my: 1, p: 1 }}>
-        <TabletMode />
-      </Paper>
-      <Paper sx={{ my: 1, p: 1 }}>
-        <SoundsSelector />
-      </Paper>
-      <Paper sx={{ my: 1, p: 1 }}>
-        <DeviceSelector />
-      </Paper>
-      <Paper sx={{ my: 1, p: 1 }}>
-        <CompilerSelector />
-      </Paper>
+        <SectionCard
+          icon={<ExtensionIcon />}
+          title={Blockly.Msg.settings_group_editor}
+          data-testid="settings-group-editor"
+        >
+          <RenderSelector />
+          <StatsSelector />
+          <TabletMode />
+        </SectionCard>
+
+        <SectionCard
+          icon={<DeveloperBoardIcon />}
+          title={Blockly.Msg.settings_group_board}
+          data-testid="settings-group-board"
+        >
+          <DeviceSelector />
+          <Divider />
+          <CompilerSelector />
+        </SectionCard>
+      </Box>
 
       <Button
-        sx={{ mt: 2 }}
-        variant="contained"
-        color="primary"
+        sx={{ mt: 3, textTransform: "none" }}
+        variant="outlined"
+        startIcon={<ArrowBackIcon />}
         onClick={() => (pageVisits > 0 ? navigate(-1) : navigate("/"))}
       >
         {Blockly.Msg.button_back}
       </Button>
-    </div>
+    </Box>
   );
 }

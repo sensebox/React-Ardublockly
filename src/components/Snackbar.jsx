@@ -1,25 +1,9 @@
 import React, { useState, useEffect } from "react";
-import { makeStyles } from "@mui/styles";
-import IconButton from "@mui/material/IconButton";
 import Snackbar from "@mui/material/Snackbar";
-import SnackbarContent from "@mui/material/SnackbarContent";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faTimes } from "@fortawesome/free-solid-svg-icons";
-
-const useStyles = makeStyles((theme) => ({
-  success: {
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.primary.contrastText,
-  },
-  error: {
-    backgroundColor: theme.palette.error.dark,
-    color: theme.palette.error.contrastText,
-  },
-}));
+import Alert from "@mui/material/Alert";
 
 export default function AppSnackbar(props) {
   const { open: initialOpen, message, type, snackbarKey, onClose } = props;
-  const classes = useStyles();
   const [open, setOpen] = useState(initialOpen);
 
   // Sync open state with prop changes
@@ -50,27 +34,22 @@ export default function AppSnackbar(props) {
       anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
       open={open}
       key={snackbarKey}
-      style={{
-        left: "22px",
-        bottom: "40px",
-        width: "300px",
-        zIndex: "100",
-      }}
+      sx={{ left: { sm: 22 }, bottom: { sm: 40 }, zIndex: 100 }}
     >
-      <SnackbarContent
-        style={{ flexWrap: "nowrap" }}
-        className={type === "error" ? classes.error : classes.success}
-        message={message}
-        action={
-          <IconButton
-            onClick={handleClose}
-            style={{ color: "inherit" }}
-            size="large"
-          >
-            <FontAwesomeIcon icon={faTimes} size="xs" />
-          </IconButton>
-        }
-      />
+      <Alert
+        onClose={handleClose}
+        severity={type === "error" ? "error" : "success"}
+        variant="filled"
+        sx={{
+          width: { xs: "100%", sm: 320 },
+          borderRadius: 2,
+          boxShadow: 3,
+          alignItems: "center",
+          color: "common.white",
+        }}
+      >
+        {message}
+      </Alert>
     </Snackbar>
   );
 }
