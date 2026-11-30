@@ -214,8 +214,17 @@ const CodeViewer = () => {
         reset: resetRef.current,
       },
     );
+    // A reload (board/language change) keeps the highlight of a clicked block
+    // as long as that block still exists; its lines are recomputed below
+    const keepSelection =
+      !reveal &&
+      activeRef.current === "selection" &&
+      Boolean(
+        clickedBlockIdRef.current &&
+        workspace?.getBlockById(clickedBlockIdRef.current),
+      );
     // New or changed code replaces the highlight of a clicked block
-    if (reveal || resetRef.current) {
+    if (reveal || (resetRef.current && !keepSelection)) {
       activeRef.current = "signal";
       clickedBlockIdRef.current = null;
       selectedLinesRef.current = [];

@@ -6,6 +6,8 @@ import * as Blockly from "blockly/core";
 
 import Snackbar from "../Snackbar";
 import SettingRow from "../ui/SettingRow";
+import { De } from "../Blockly/msg/de";
+import { En } from "../Blockly/msg/en";
 
 import MenuItem from "@mui/material/MenuItem";
 import Select from "@mui/material/Select";
@@ -22,7 +24,11 @@ export default function LanguageSelector() {
   });
 
   const handleChange = (e) => {
-    dispatch(setLanguage(e.target.value));
+    const newLanguage = e.target.value;
+    // Switch the Blockly texts before the store update re-renders the page,
+    // otherwise it would render once more with the old language
+    Blockly.setLocale(newLanguage === "en_US" ? En : De);
+    dispatch(setLanguage(newLanguage));
     setSnackInfo({
       type: "success",
       key: Date.now(),
