@@ -136,16 +136,14 @@ describe("Workspace Tabs", () => {
 
         tabs().should("have.length", 2);
         tabs().eq(1).should("have.attr", "aria-selected", "true");
-        tabs()
-          .eq(1)
-          .find('[data-testid="workspace-tab-name"]')
-          .should("contain.text", "(Kopie)");
         // the copy contains the moved block, not the initial program
         block().should("not.have.attr", "transform", initialTransform);
 
         storedTabs()
           .its("tabs")
           .then((stored) => {
+            // check the stored name: the displayed one may be truncated
+            expect(stored[1].name).to.eq(`${stored[0].name} (Kopie)`);
             expect(stored[1].xml).to.eq(stored[0].xml);
             expect(stored[1].board).to.eq(stored[0].board);
           });
