@@ -285,4 +285,23 @@ describe("Workspace Tabs", () => {
       tabs().eq(0).should("have.attr", "aria-selected", "true");
     });
   });
+
+  it("[Tabs] does not put the setup/loop block into the trashcan", () => {
+    // switching tabs clears the workspace and deletes the start block
+    cy.get('[data-testid="workspace-tab-add"]').click();
+    tabs().should("have.length", 2);
+    tabs().eq(0).click();
+    tabs().eq(0).should("have.attr", "aria-selected", "true");
+
+    cy.get(".blocklyTrashcanFlyout").should("exist");
+    cy.get(".blocklyTrash").trigger("pointerup", {
+      eventConstructor: "PointerEvent",
+      pointerId: 1,
+      isPrimary: true,
+      pointerType: "mouse",
+      button: 0,
+      force: true,
+    });
+    cy.get(".blocklyTrashcanFlyout .blocklyDraggable").should("not.exist");
+  });
 });

@@ -20,6 +20,7 @@ import {
   ScrollMetricsManager,
 } from "@blockly/plugin-scroll-options";
 import { ensureStartBlock } from "./helpers/ensureStartBlock";
+import "./helpers/trashcanFilter";
 import { withoutUndo } from "./helpers/withoutUndo";
 import { expandCollapsedBlocks } from "./helpers/expandCollapsedBlocks";
 
