@@ -780,4 +780,6 @@ export const UI = {
   serial_reconnected: "Wieder verbunden",
   serial_reconnect_failed:
     "Automatisches Verbinden fehlgeschlagen. Bitte verbinde dich erneut.",
+  codeeditor_no_blockly_code:
+    "Es gibt noch keinen Blockly-Code. Erstelle zuerst ein Programm im Blockly-Editor.",
 };

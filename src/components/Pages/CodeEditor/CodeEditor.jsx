@@ -36,6 +36,7 @@ import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 import store from "@/store";
 import { setBoard } from "@/actions/boardAction";
 import Dialog from "@/components/ui/Dialog";
+import Snackbar from "@/components/Snackbar";
 import DeviceSelection from "@/components/DeviceSelection";
 import CompilationDialog from "@/components/Workspace/ToolbarItems/CompilationDialog/CompilationDialog";
 import UploadProgressDialog from "@/components/Workspace/ToolbarItems/CompileAndUploadDialog/UploadProgressDialog";
@@ -170,6 +171,11 @@ const CodeEditor = () => {
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
   const [resetDialog, setResetDialog] = useState(false);
   const [compileCode, setCompileCode] = useState(null);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    key: 0,
+    message: "",
+  });
   const [panel, setPanel] = useState(null); // null | "serial" | "libraries" | "osem"
   const [boardAnchor, setBoardAnchor] = useState(null);
   const [uploadOpen, setUploadOpen] = useState(false);
@@ -232,7 +238,19 @@ const CodeEditor = () => {
 
   const resetCode = () => setCode(formatSource(getBaseCode(selectedBoard)));
 
-  const getBlocklyCode = () => setCode(store.getState().workspace.code.arduino);
+  // Only replace the editor content if Blockly actually produced code.
+  const getBlocklyCode = () => {
+    const blocklyCode = store.getState().workspace.code.arduino;
+    if (!blocklyCode || !blocklyCode.trim()) {
+      setSnackbar({
+        open: true,
+        key: Date.now(),
+        message: Blockly.Msg.codeeditor_no_blockly_code,
+      });
+      return;
+    }
+    setCode(blocklyCode);
+  };
 
   // Same flow as in Blockly: connected → compile and upload directly,
   // otherwise compile and offer the binary for download.
@@ -628,6 +646,13 @@ const CodeEditor = () => {
         }}
       />
 
+      <Snackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        type="error"
+        snackbarKey={snackbar.key}
+        onClose={() => setSnackbar((prev) => ({ ...prev, open: false }))}
+      />
       <UploadProgressDialog open={uploadOpen} onClose={closeUpload} />
       <ConnectDeviceDialog
         open={connectOpen}

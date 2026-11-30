@@ -760,4 +760,6 @@ export const UI = {
   serial_reconnecting: "Reconnecting …",
   serial_reconnected: "Reconnected",
   serial_reconnect_failed: "Automatic reconnect failed. Please connect again.",
+  codeeditor_no_blockly_code:
+    "There is no Blockly code yet. Create a program in the Blockly editor first.",
 };
