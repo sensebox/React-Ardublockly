@@ -20,6 +20,7 @@ export default function SoundsSelector() {
       labelId="settingsSounds"
       description={Blockly.Msg.settings_sounds_text}
       compactControl
+      onToggle={() => dispatch(setSounds(!sounds))}
     >
       <Switch
         id="sounds-selector"

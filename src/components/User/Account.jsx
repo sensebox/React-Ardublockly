@@ -47,15 +47,22 @@ export default function Account() {
   const boxes = Array.isArray(user.boxes) ? user.boxes : null;
 
   return (
-    <Box sx={{ maxWidth: 1100, mx: "auto", pb: 4 }}>
+    <Box sx={{ pb: 4 }}>
       <PageHeader
         breadcrumbs={[{ link: "/user", title: Blockly.Msg.account_head }]}
         icon={<AccountCircleOutlinedIcon />}
         title={Blockly.Msg.account_head}
       />
 
-      <Box sx={{ display: "flex", flexDirection: "column", gap: 3 }}>
-        <SectionCard sx={{ maxWidth: 560 }}>
+      <Box
+        sx={{
+          display: "grid",
+          gridTemplateColumns: { xs: "1fr", lg: "minmax(300px, 1fr) 2fr" },
+          gap: 3,
+          alignItems: "start",
+        }}
+      >
+        <SectionCard>
           <Box sx={{ display: "flex", alignItems: "center", gap: 2, mb: 1 }}>
             <Avatar
               sx={{

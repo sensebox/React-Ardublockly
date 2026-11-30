@@ -101,7 +101,7 @@ export default function RenderSelector() {
       </Typography>
       <Typography
         variant="body2"
-        sx={{ color: "text.secondary", lineHeight: 1.4, mb: 2 }}
+        sx={{ color: "text.secondary", lineHeight: 1.4, mb: 2, maxWidth: 720 }}
       >
         {Blockly.Msg.settings_renderer_text}
       </Typography>

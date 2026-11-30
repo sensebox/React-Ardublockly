@@ -116,7 +116,7 @@ export default function News({ button }) {
   useSelector((state) => state.general.language);
 
   return (
-    <Box sx={{ maxWidth: 960, mx: "auto", pb: 4 }}>
+    <Box sx={{ pb: 4 }}>
       <PageHeader
         breadcrumbs={[{ link: location.pathname, title: "News" }]}
         icon={<NewspaperIcon />}

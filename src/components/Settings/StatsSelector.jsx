@@ -20,6 +20,7 @@ export default function StatsSelector() {
       labelId="settingsStatistics"
       description={Blockly.Msg.settings_statistics_text}
       compactControl
+      onToggle={() => dispatch(setStatistics(!statistics))}
     >
       <Switch
         id="statistics-selector"

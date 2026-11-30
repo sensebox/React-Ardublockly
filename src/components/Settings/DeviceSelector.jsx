@@ -41,7 +41,7 @@ export default function DeviceSelector() {
       </Typography>
       <Typography
         variant="body2"
-        sx={{ color: "text.secondary", lineHeight: 1.4, mb: 2 }}
+        sx={{ color: "text.secondary", lineHeight: 1.4, mb: 2, maxWidth: 720 }}
       >
         {Blockly.Msg.settings_board_text}
       </Typography>
@@ -49,7 +49,7 @@ export default function DeviceSelector() {
         id="device-selector"
         sx={{
           display: "grid",
-          gridTemplateColumns: "1fr",
+          gridTemplateColumns: { xs: "1fr", xl: "repeat(3, 1fr)" },
           gap: 1.5,
         }}
       >

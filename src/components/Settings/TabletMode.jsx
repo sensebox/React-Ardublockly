@@ -23,8 +23,7 @@ export default function TabletMode() {
     message: "",
   });
 
-  const handleChange = (e) => {
-    const value = e.target.checked;
+  const setTabletMode = (value) => {
     dispatch(setPlatform(value));
     setSnackInfo({
       type: "success",
@@ -41,6 +40,7 @@ export default function TabletMode() {
       label={Blockly.Msg.settings_ota_head}
       labelId="settingsOta"
       compactControl
+      onToggle={() => setTabletMode(!platform)}
       description={
         <>
           {Blockly.Msg.settings_ota_text}{" "}
@@ -58,7 +58,7 @@ export default function TabletMode() {
       <Switch
         id="ota-selector"
         checked={Boolean(platform)}
-        onChange={handleChange}
+        onChange={(e) => setTabletMode(e.target.checked)}
         inputProps={{ "aria-labelledby": "settingsOta" }}
       />
 

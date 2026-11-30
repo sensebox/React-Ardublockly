@@ -5,7 +5,7 @@ import CardContent from "@mui/material/CardContent";
 class Privay extends Component {
   render() {
     return (
-      <Box sx={{ maxWidth: 960, mx: "auto", pb: 4 }}>
+      <Box sx={{ pb: 4 }}>
         <Card
           sx={{
             borderRadius: 3,

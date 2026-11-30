@@ -35,7 +35,7 @@ export default function Faq({ button }) {
   }, []);
 
   return (
-    <Box sx={{ maxWidth: 960, mx: "auto", pb: 4 }}>
+    <Box sx={{ pb: 4 }}>
       <PageHeader
         breadcrumbs={[{ link: location.pathname, title: "FAQ" }]}
         icon={<HelpOutlineIcon />}
