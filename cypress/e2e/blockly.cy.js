@@ -47,6 +47,24 @@ describe("Blockly Editor Page Tests", () => {
       });
   });
 
+  it("[Gallery] shows board selection and device connect on project detail", () => {
+    cy.visit("/gallery");
+
+    cy.get('a[href^="/gallery/"]', { timeout: 10000 }).first().click();
+    cy.url({ timeout: 10000 }).should("match", /\/gallery\/.+/);
+
+    cy.get("#navbar-selected-board").should("be.visible").click();
+    cy.get("#navbarBoardSelect").contains("li", "MCU-S2").click();
+    cy.get("#navbar-selected-board").should("contain", "MCU-S2");
+
+    // the connect button is only rendered when WebSerial is available
+    cy.window().then((win) => {
+      if ("serial" in win.navigator) {
+        cy.get("#navbar-device-connect").should("be.visible");
+      }
+    });
+  });
+
   it("[Blockly] visits the faq page", () => {
     cy.visit("/faq");
 

@@ -174,6 +174,10 @@ const Navbar = () => {
 
   const isHome = location.pathname === "/";
   const isCodeEditor = location.pathname === "/codeeditor";
+  // loaded projects (gallery, own projects, share links) use the same workspace
+  const isProjectView = /^\/(gallery|project|share)\/.+$/.test(
+    location.pathname,
+  );
   const isTeachable =
     location.pathname === "/teachable" ||
     location.pathname === "/teachable/image" ||
@@ -241,7 +245,7 @@ const Navbar = () => {
               justifyContent: "center",
             }}
           >
-            {isHome && (
+            {(isHome || isProjectView) && (
               <div style={{ padding: "12px" }}>
                 <NavPillButton
                   id="navbar-selected-board" // 👈 eindeutig für Cypress
@@ -318,7 +322,7 @@ const Navbar = () => {
               </div>
             )}
 
-            {(isHome || isCodeEditor) && serialSupported && (
+            {(isHome || isCodeEditor || isProjectView) && serialSupported && (
               <div style={{ padding: "12px" }}>
                 {deviceConnected ? (
                   <Tooltip title={Blockly.Msg.navbar_disconnect_device} arrow>
