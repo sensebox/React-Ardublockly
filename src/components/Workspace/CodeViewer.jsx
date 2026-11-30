@@ -1,77 +1,76 @@
 import React, { useEffect, useRef, useState } from "react";
 import { useSelector } from "react-redux";
-import { styled } from "@mui/material/styles";
 import {
+  Box,
   Card,
-  Accordion as MuiAccordion,
-  AccordionSummary as MuiAccordionSummary,
-  AccordionDetails as MuiAccordionDetails,
-  Typography,
   GlobalStyles,
+  IconButton,
+  ToggleButton,
+  ToggleButtonGroup,
+  Tooltip,
+  Typography,
 } from "@mui/material";
+import CheckIcon from "@mui/icons-material/Check";
+import CodeIcon from "@mui/icons-material/Code";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import DataObjectIcon from "@mui/icons-material/DataObject";
 import MonacoEditor from "@monaco-editor/react";
 import * as Blockly from "blockly";
 import { toLineRanges, updateSignal } from "./codeDiff";
 import { getBlockLines } from "./blockCode";
+import {
+  ARDUINO_LANGUAGE,
+  ARDUINO_THEME,
+  registerArduino,
+} from "@/components/Pages/CodeEditor/arduinoLanguage";
+
+const MONO_FONT = "'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace";
+
+const editorOptions = {
+  readOnly: true,
+  domReadOnly: true,
+  fontFamily: MONO_FONT,
+  fontSize: 13,
+  lineHeight: 20,
+  minimap: { enabled: false },
+  scrollBeyondLastLine: false,
+  renderLineHighlight: "none",
+  padding: { top: 10, bottom: 10 },
+  lineNumbersMinChars: 3,
+  folding: false,
+  guides: { indentation: true },
+  automaticLayout: true,
+  contextmenu: false,
+  scrollbar: { verticalScrollbarSize: 8, horizontalScrollbarSize: 8 },
+};
 
 const signalStyles = (
   <GlobalStyles
     styles={{
       ".code-signal-line": {
-        backgroundColor: "rgba(76, 175, 80, 0.25)",
+        backgroundColor: "rgba(78, 175, 71, 0.16)",
       },
       ".code-signal-gutter": {
-        borderLeft: "4px solid #4caf50",
+        borderLeft: "3px solid #4EAF47",
         marginLeft: 3,
       },
       ".code-selected-line": {
-        backgroundColor: "rgba(33, 150, 243, 0.25)",
+        backgroundColor: "rgba(58, 176, 232, 0.16)",
       },
       ".code-selected-gutter": {
-        borderLeft: "4px solid #2196f3",
+        borderLeft: "3px solid #3ab0e8",
         marginLeft: 3,
       },
     }}
   />
 );
 
-const Accordion = styled(MuiAccordion)(({ theme }) => ({
-  border: `1px solid ${theme.palette.secondary.main}`,
-  boxShadow: "none",
-  "&:before": { display: "none" },
-  "&.Mui-expanded": {
-    margin: "auto",
-    // Expanded panel fills the remaining height of the card
-    flex: "1 1 0",
-    minHeight: 0,
-    display: "flex",
-    flexDirection: "column",
-  },
-  "&.Mui-expanded > .MuiCollapse-root": { flex: "1 1 0", minHeight: 0 },
-  "& .MuiCollapse-wrapper, & .MuiCollapse-wrapperInner, & .MuiAccordion-region":
-    { height: "100%" },
-}));
-
-const AccordionSummary = styled(MuiAccordionSummary)(({ theme }) => ({
-  backgroundColor: theme.palette.secondary.main,
-  borderBottom: "1px solid white",
-  marginBottom: "-1px",
-  minHeight: 50,
-  flexShrink: 0,
-  "&.Mui-expanded": { minHeight: 50 },
-  "& .MuiAccordionSummary-content.Mui-expanded": {
-    margin: "12px 0",
-  },
-}));
-
-const AccordionDetails = styled(MuiAccordionDetails)(() => ({
-  padding: 0,
-}));
-
 const CodeViewer = () => {
   const arduino = useSelector((s) => s.workspace.code.arduino);
   const xml = useSelector((s) => s.workspace.code.xml);
-  const [expandedPanel, setExpandedPanel] = useState("arduino");
+  // "arduino" (default, main focus) or "xml"
+  const [view, setView] = useState("arduino");
+  const [copied, setCopied] = useState(false);
 
   // Code signaling: highlight the lines added/changed by the last edit.
   // The highlight stays until the next edit that adds or changes code.
@@ -120,7 +119,7 @@ const CodeViewer = () => {
           isWholeLine: true,
           className: "code-signal-line",
           linesDecorationsClassName: "code-signal-gutter",
-          overviewRuler: { color: "#4caf50", position: 4 },
+          overviewRuler: { color: "#4EAF47", position: 4 },
         },
       })),
     );
@@ -142,7 +141,7 @@ const CodeViewer = () => {
           isWholeLine: true,
           className: "code-selected-line",
           linesDecorationsClassName: "code-selected-gutter",
-          overviewRuler: { color: "#2196f3", position: 4 },
+          overviewRuler: { color: "#3ab0e8", position: 4 },
         },
       })),
     );
@@ -254,9 +253,13 @@ const CodeViewer = () => {
     return () => cancelAnimationFrame(frame);
   }, [arduino]);
 
-  const handleChange = (panel) => (_, isExpanded) => {
-    setExpandedPanel(isExpanded ? panel : false);
+  const copyCode = () => {
+    navigator.clipboard?.writeText(view === "arduino" ? arduino : xml);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1500);
   };
+
+  const isArduino = view === "arduino";
 
   return (
     <Card
@@ -265,73 +268,142 @@ const CodeViewer = () => {
         minHeight: 0,
         display: "flex",
         flexDirection: "column",
+        borderRadius: 3,
+        boxShadow: 3,
+        border: 1,
+        borderColor: "divider",
       }}
     >
       {signalStyles}
-      <Accordion
-        style={{ width: "100%" }}
-        expanded={expandedPanel === "arduino"}
-        onChange={handleChange("arduino")}
-        sx={{ margin: 0 }}
-      >
-        <AccordionSummary>
-          <Typography
-            component="span"
-            sx={{ fontSize: 20, fontWeight: "bold", mr: 1, width: 35 }}
-          >
-            {"{ }"}
-          </Typography>
-          <Typography id="codeviewer-headline" sx={{ m: "auto 5px 2px 0" }}>
-            {Blockly.Msg.codeviewer_arduino}
-          </Typography>
-        </AccordionSummary>
-        <AccordionDetails
-          sx={{
-            height: "100%",
-            bgcolor: "background.paper",
-          }}
-        >
-          <MonacoEditor
-            height="100%"
-            defaultLanguage="cpp"
-            value={arduino}
-            onMount={handleEditorMount}
-            options={{ readOnly: true, fontSize: 16 }}
-          />
-        </AccordionDetails>
-      </Accordion>
 
-      <Accordion
-        square
-        expanded={expandedPanel === "xml"}
-        onChange={handleChange("xml")}
-        sx={{ margin: 0 }}
+      {/* Header */}
+      <Box
+        sx={{
+          display: "flex",
+          alignItems: "center",
+          gap: 1,
+          px: 1.5,
+          py: 1,
+          bgcolor: "background.grey",
+          borderBottom: 1,
+          borderColor: "divider",
+          flexShrink: 0,
+        }}
       >
-        <AccordionSummary>
-          <Typography
-            component="span"
-            sx={{ fontSize: 20, fontWeight: "bold", mr: 1, width: 35 }}
-          >
-            {"<>"}
-          </Typography>
-          <Typography sx={{ m: "auto 5px 2px 0" }}>
-            {Blockly.Msg.codeviewer_xml}
-          </Typography>
-        </AccordionSummary>
-        <AccordionDetails
+        <Box
           sx={{
-            height: "100%",
-            bgcolor: "background.paper",
+            width: 32,
+            height: 32,
+            borderRadius: 2,
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            bgcolor: isArduino ? "primary.main" : "grey.600",
+            color: "common.white",
+            flexShrink: 0,
+            transition: "background-color 0.2s ease-in-out",
           }}
         >
+          {isArduino ? (
+            <CodeIcon fontSize="small" />
+          ) : (
+            <DataObjectIcon fontSize="small" />
+          )}
+        </Box>
+        <Typography
+          id="codeviewer-headline"
+          variant="subtitle1"
+          fontWeight={600}
+          noWrap
+          sx={{ flex: 1, minWidth: 0 }}
+        >
+          {isArduino
+            ? Blockly.Msg.codeviewer_arduino
+            : Blockly.Msg.codeviewer_xml}
+        </Typography>
+
+        <ToggleButtonGroup
+          size="small"
+          exclusive
+          value={view}
+          onChange={(_, value) => value && setView(value)}
+          aria-label={Blockly.Msg.codeviewer_switch}
+          sx={{
+            bgcolor: "background.paper",
+            "& .MuiToggleButton-root": {
+              textTransform: "none",
+              px: 1.25,
+              py: 0.25,
+              fontSize: 13,
+              fontWeight: 600,
+              lineHeight: 1.6,
+            },
+            "& .Mui-selected": {
+              bgcolor: "primary.main !important",
+              color: "primary.contrastText !important",
+            },
+          }}
+        >
+          <ToggleButton value="arduino" data-testid="codeviewer-arduino">
+            Arduino
+          </ToggleButton>
+          <ToggleButton value="xml" data-testid="codeviewer-xml">
+            XML
+          </ToggleButton>
+        </ToggleButtonGroup>
+
+        <Tooltip
+          title={
+            copied ? Blockly.Msg.codeviewer_copied : Blockly.Msg.codeviewer_copy
+          }
+          arrow
+        >
+          <IconButton
+            size="small"
+            onClick={copyCode}
+            aria-label={Blockly.Msg.codeviewer_copy}
+            sx={{ color: copied ? "primary.main" : "text.secondary" }}
+          >
+            {copied ? (
+              <CheckIcon fontSize="small" />
+            ) : (
+              <ContentCopyIcon fontSize="small" />
+            )}
+          </IconButton>
+        </Tooltip>
+      </Box>
+
+      {/* Arduino code stays mounted so the code signaling keeps its state */}
+      <Box
+        sx={{
+          flex: "1 1 0",
+          minHeight: 0,
+          display: isArduino ? "block" : "none",
+        }}
+      >
+        <MonacoEditor
+          height="100%"
+          language={ARDUINO_LANGUAGE}
+          theme={ARDUINO_THEME}
+          beforeMount={registerArduino}
+          value={arduino}
+          onMount={handleEditorMount}
+          options={editorOptions}
+        />
+      </Box>
+
+      {!isArduino && (
+        <Box sx={{ flex: "1 1 0", minHeight: 0 }}>
           <MonacoEditor
             height="100%"
             defaultLanguage="xml"
+            theme={ARDUINO_THEME}
+            beforeMount={registerArduino}
             value={xml}
-            options={{ readOnly: true }}
+            options={{ ...editorOptions, wordWrap: "on" }}
           />
-        </AccordionDetails>
-      </Accordion>
+        </Box>
+      )}
     </Card>
   );
 };

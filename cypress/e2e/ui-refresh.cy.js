@@ -115,6 +115,29 @@ describe("UI refresh", () => {
     );
   });
 
+  it("[CodeViewer] shows Arduino by default and switches to XML", () => {
+    cy.visit("/");
+    cy.get('[data-testid="board-card-MCU-S2"]', { timeout: 8000 }).click();
+
+    cy.get("#codeviewer-headline").should("contain.text", "Arduino");
+    cy.get('[data-testid="codeviewer-arduino"]').should(
+      "have.attr",
+      "aria-pressed",
+      "true",
+    );
+    cy.get(".monaco-editor .view-lines", { timeout: 10000 }).should(
+      "contain.text",
+      "setup",
+    );
+
+    cy.get('[data-testid="codeviewer-xml"]').click();
+    cy.get("#codeviewer-headline").should("contain.text", "XML");
+    cy.get(".monaco-editor .view-lines").should("contain.text", "xml");
+
+    cy.get('[data-testid="codeviewer-arduino"]').click();
+    cy.get("#codeviewer-headline").should("contain.text", "Arduino");
+  });
+
   it("[NotFound] links back to the start page", () => {
     cy.visit("/this-page-does-not-exist");
 

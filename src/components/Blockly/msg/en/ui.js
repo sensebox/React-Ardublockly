@@ -762,4 +762,9 @@ export const UI = {
   serial_reconnect_failed: "Automatic reconnect failed. Please connect again.",
   codeeditor_no_blockly_code:
     "There is no Blockly code yet. Create a program in the Blockly editor first.",
+  codeviewer_switch: "Switch view",
+  codeviewer_copy: "Copy code",
+  codeviewer_copied: "Copied!",
+  tooltip_documentation: "Open documentation",
+  tooltip_select_block: "Click on a block to learn more about it here.",
 };

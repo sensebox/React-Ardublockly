@@ -782,4 +782,10 @@ export const UI = {
     "Automatisches Verbinden fehlgeschlagen. Bitte verbinde dich erneut.",
   codeeditor_no_blockly_code:
     "Es gibt noch keinen Blockly-Code. Erstelle zuerst ein Programm im Blockly-Editor.",
+  codeviewer_switch: "Ansicht wechseln",
+  codeviewer_copy: "Code kopieren",
+  codeviewer_copied: "Kopiert!",
+  tooltip_documentation: "Zur Dokumentation",
+  tooltip_select_block:
+    "Klicke auf einen Block, um hier mehr über ihn zu erfahren.",
 };
