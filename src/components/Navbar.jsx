@@ -173,6 +173,7 @@ const Navbar = () => {
   };
 
   const isHome = location.pathname === "/";
+  const isCodeEditor = location.pathname === "/codeeditor";
   const isTeachable =
     location.pathname === "/teachable" ||
     location.pathname === "/teachable/image" ||
@@ -317,7 +318,7 @@ const Navbar = () => {
               </div>
             )}
 
-            {isHome && serialSupported && (
+            {(isHome || isCodeEditor) && serialSupported && (
               <div style={{ padding: "12px" }}>
                 {deviceConnected ? (
                   <Tooltip title={Blockly.Msg.navbar_disconnect_device} arrow>

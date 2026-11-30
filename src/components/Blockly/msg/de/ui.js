@@ -772,4 +772,12 @@ export const UI = {
     "Noch keine Ausgabe. Verbinde deine senseBox, um ihre Daten hier zu sehen.",
   serial_unsupported:
     "Dein Browser unterstützt den seriellen Monitor nicht. Nutze Chrome oder Edge.",
+  codeeditor_upload_code: "Kompilieren und hochladen",
+  codeeditor_connected_to: "Verbunden mit",
+  codeeditor_not_connected: "Kein Gerät verbunden",
+  serial_upload_paused: "Verbindung für den Upload getrennt",
+  serial_reconnecting: "Verbinde erneut …",
+  serial_reconnected: "Wieder verbunden",
+  serial_reconnect_failed:
+    "Automatisches Verbinden fehlgeschlagen. Bitte verbinde dich erneut.",
 };

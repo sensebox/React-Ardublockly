@@ -753,4 +753,11 @@ export const UI = {
   serial_empty: "No output yet. Connect your senseBox to see its data here.",
   serial_unsupported:
     "Your browser does not support the serial monitor. Please use Chrome or Edge.",
+  codeeditor_upload_code: "Compile and upload",
+  codeeditor_connected_to: "Connected to",
+  codeeditor_not_connected: "No device connected",
+  serial_upload_paused: "Disconnected for the upload",
+  serial_reconnecting: "Reconnecting …",
+  serial_reconnected: "Reconnected",
+  serial_reconnect_failed: "Automatic reconnect failed. Please connect again.",
 };

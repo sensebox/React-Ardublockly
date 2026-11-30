@@ -16,7 +16,10 @@ import MenuItem from "@mui/material/MenuItem";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import CheckIcon from "@mui/icons-material/Check";
+import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
 import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
+import CheckCircleIcon from "@mui/icons-material/CheckCircle";
+import UsbIcon from "@mui/icons-material/Usb";
 import DeveloperBoardIcon from "@mui/icons-material/DeveloperBoard";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
@@ -35,6 +38,9 @@ import { setBoard } from "@/actions/boardAction";
 import Dialog from "@/components/ui/Dialog";
 import DeviceSelection from "@/components/DeviceSelection";
 import CompilationDialog from "@/components/Workspace/ToolbarItems/CompilationDialog/CompilationDialog";
+import UploadProgressDialog from "@/components/Workspace/ToolbarItems/CompileAndUploadDialog/UploadProgressDialog";
+import ConnectDeviceDialog from "@/components/Workspace/ToolbarItems/CompileAndUploadDialog/ConnectDeviceDialog";
+import { useFlash } from "@/components/Workspace/ToolbarItems/CompileAndUploadDialog/useFlash";
 import {
   BOARD_OPTIONS,
   getBoardLabel,
@@ -76,6 +82,20 @@ const formatSource = (code) => {
   });
 
   return formattedCode.replace(/\n\s*\n\s*\n/g, "\n\n").trim();
+};
+
+// Outlined "chip" buttons for board and device (like the Arduino IDE selector)
+const chipButtonSx = {
+  textTransform: "none",
+  borderRadius: 2,
+  border: 1,
+  borderColor: "divider",
+  bgcolor: "background.paper",
+  color: "text.primary",
+  fontWeight: 600,
+  px: 1.5,
+  whiteSpace: "nowrap",
+  "&:hover": { bgcolor: "action.hover", borderColor: "primary.main" },
 };
 
 /** Small text button with icon used in the editor toolbar. */
@@ -142,6 +162,9 @@ const CodeEditor = () => {
   const editorRef = useRef(null);
   const fileInputRef = useRef(null);
   const saveTimer = useRef(null);
+  const serialRef = useRef(null);
+  // Serial monitor was connected before an upload → reconnect afterwards.
+  const reopenSerialRef = useRef(false);
 
   const [saveState, setSaveState] = useState("saved"); // "saving" | "saved"
   const [cursor, setCursor] = useState({ line: 1, column: 1 });
@@ -149,6 +172,26 @@ const CodeEditor = () => {
   const [compileCode, setCompileCode] = useState(null);
   const [panel, setPanel] = useState(null); // null | "serial" | "libraries" | "osem"
   const [boardAnchor, setBoardAnchor] = useState(null);
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [connectOpen, setConnectOpen] = useState(false);
+
+  // Device connection + direct upload, shared with the Blockly editor.
+  const {
+    supported: flashSupported,
+    connected,
+    deviceLabel,
+    status: flashStatus,
+    startFlash,
+    resetFlashState,
+    resetDevice,
+    setSketchSource,
+  } = useFlash();
+
+  // Flash the code of this editor instead of the Blockly workspace.
+  useEffect(() => {
+    setSketchSource(() => editorRef.current?.getValue() ?? "");
+    return () => setSketchSource(null);
+  }, [setSketchSource]);
 
   const hasOsemBoxes = Array.isArray(user?.boxes) && user.boxes.length > 0;
 
@@ -191,6 +234,46 @@ const CodeEditor = () => {
 
   const getBlocklyCode = () => setCode(store.getState().workspace.code.arduino);
 
+  // Same flow as in Blockly: connected → compile and upload directly,
+  // otherwise compile and offer the binary for download.
+  const handleCompile = async () => {
+    if (connected) {
+      // The serial monitor would block the port the upload needs.
+      if (serialRef.current?.isConnected()) {
+        reopenSerialRef.current = true;
+        await serialRef.current.pauseForUpload();
+      }
+      setUploadOpen(true);
+      startFlash().catch(() => {
+        // Errors are shown inside the upload progress dialog.
+      });
+    } else {
+      setCompileCode(editorRef.current?.getValue() || "");
+    }
+  };
+
+  // Reopen the serial monitor after a successful upload.
+  useEffect(() => {
+    if (!reopenSerialRef.current) return;
+    if (flashStatus === "done") {
+      reopenSerialRef.current = false;
+      setPanel("serial");
+      serialRef.current?.reconnect();
+    } else if (flashStatus === "error") {
+      reopenSerialRef.current = false;
+    }
+  }, [flashStatus]);
+
+  const closeUpload = () => {
+    reopenSerialRef.current = false;
+    setUploadOpen(false);
+    resetFlashState();
+  };
+
+  const compileLabel = connected
+    ? Blockly.Msg.codeeditor_upload_code
+    : Blockly.Msg.codeeditor_compile_code;
+
   const togglePanel = (name) =>
     setPanel((current) => (current === name ? null : name));
 
@@ -226,13 +309,11 @@ const CodeEditor = () => {
             borderColor: "divider",
           }}
         >
-          <Tooltip title={Blockly.Msg.codeeditor_compile_code} arrow>
+          <Tooltip title={compileLabel} arrow>
             <IconButton
               id="compile"
-              aria-label={Blockly.Msg.codeeditor_compile_code}
-              onClick={() =>
-                setCompileCode(editorRef.current?.getValue() || "")
-              }
+              aria-label={compileLabel}
+              onClick={handleCompile}
               sx={{
                 width: 40,
                 height: 40,
@@ -246,7 +327,7 @@ const CodeEditor = () => {
                 },
               }}
             >
-              <CheckRoundedIcon />
+              {connected ? <ArrowForwardRoundedIcon /> : <CheckRoundedIcon />}
             </IconButton>
           </Tooltip>
 
@@ -255,22 +336,7 @@ const CodeEditor = () => {
             startIcon={<DeveloperBoardIcon />}
             endIcon={<ExpandMoreIcon />}
             data-testid="codeeditor-board"
-            sx={{
-              textTransform: "none",
-              borderRadius: 2,
-              border: 1,
-              borderColor: "divider",
-              bgcolor: "background.paper",
-              color: "text.primary",
-              fontWeight: 600,
-              px: 1.5,
-              ml: 0.5,
-              whiteSpace: "nowrap",
-              "&:hover": {
-                bgcolor: "action.hover",
-                borderColor: "primary.main",
-              },
-            }}
+            sx={{ ...chipButtonSx, ml: 0.5 }}
           >
             {selectedBoard
               ? getBoardLabel(selectedBoard)
@@ -309,6 +375,33 @@ const CodeEditor = () => {
               </MenuItem>
             ))}
           </Menu>
+
+          {flashSupported &&
+            (connected ? (
+              <Tooltip title={Blockly.Msg.navbar_disconnect_device} arrow>
+                <Button
+                  onClick={resetDevice}
+                  startIcon={<CheckCircleIcon />}
+                  data-testid="codeeditor-device"
+                  sx={{
+                    ...chipButtonSx,
+                    borderColor: "primary.main",
+                    color: "primary.main",
+                  }}
+                >
+                  {deviceLabel || Blockly.Msg.navbar_device_connected}
+                </Button>
+              </Tooltip>
+            ) : (
+              <Button
+                onClick={() => setConnectOpen(true)}
+                startIcon={<UsbIcon />}
+                data-testid="codeeditor-device"
+                sx={chipButtonSx}
+              >
+                {Blockly.Msg.navbar_connect_device}
+              </Button>
+            ))}
 
           <Divider orientation="vertical" flexItem sx={{ mx: 0.5 }} />
 
@@ -467,6 +560,7 @@ const CodeEditor = () => {
           onTabChange={setPanel}
           onClose={() => setPanel(null)}
           onLoadCode={setCode}
+          serialRef={serialRef}
         />
 
         {/* Status bar */}
@@ -486,6 +580,23 @@ const CodeEditor = () => {
           <Typography variant="caption" sx={{ fontWeight: 600 }}>
             {selectedBoard ? getBoardLabel(selectedBoard) : "–"}
           </Typography>
+          {flashSupported && (
+            <Box sx={{ display: "flex", alignItems: "center", gap: 0.75 }}>
+              <Box
+                sx={{
+                  width: 7,
+                  height: 7,
+                  borderRadius: "50%",
+                  bgcolor: connected ? "#b9f6ca" : "rgba(255,255,255,0.45)",
+                }}
+              />
+              <Typography variant="caption">
+                {connected
+                  ? `${Blockly.Msg.codeeditor_connected_to} ${deviceLabel}`
+                  : Blockly.Msg.codeeditor_not_connected}
+              </Typography>
+            </Box>
+          )}
           <Box sx={{ flex: 1 }} />
           <Typography variant="caption">
             {Blockly.Msg.codeeditor_line} {cursor.line},{" "}
@@ -515,6 +626,12 @@ const CodeEditor = () => {
           openIno(e.target.files[0]);
           e.target.value = "";
         }}
+      />
+
+      <UploadProgressDialog open={uploadOpen} onClose={closeUpload} />
+      <ConnectDeviceDialog
+        open={connectOpen}
+        onClose={() => setConnectOpen(false)}
       />
 
       <CompilationDialog

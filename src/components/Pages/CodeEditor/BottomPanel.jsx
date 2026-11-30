@@ -170,6 +170,7 @@ export default function BottomPanel({
   onTabChange,
   onClose,
   onLoadCode,
+  serialRef,
 }) {
   const user = useSelector((state) => state.auth.user);
   const compilerUrl = useSelector((state) => state.general.compiler);
@@ -257,7 +258,7 @@ export default function BottomPanel({
               height: "100%",
             }}
           >
-            <SerialMonitor />
+            <SerialMonitor ref={serialRef} />
           </Box>
           <Box sx={{ display: activeTab === "libraries" ? "block" : "none" }}>
             <LibrariesList libraries={libraries} />
