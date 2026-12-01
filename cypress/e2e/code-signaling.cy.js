@@ -152,9 +152,21 @@ describe("Code signaling", () => {
     );
     cy.get(".code-selected-line").should("not.exist");
 
-    cy.get('.blocklyWorkspace g[data-id="delay1"] > .blocklyPath')
-      .first()
-      .click(5, 5, { force: true });
+    // The app reloads the workspace XML a few times after startup (init, board
+    // and language change). A reload right after the click replaces the block
+    // and clears the selection, so click again until the highlight shows up
+    const clickBlock = (attempt = 1) => {
+      cy.get('.blocklyWorkspace g[data-id="delay1"] > .blocklyPath')
+        .first()
+        .click(5, 5, { force: true });
+      cy.wait(500);
+      cy.get("body").then(($body) => {
+        if ($body.find(".code-selected-line").length === 0 && attempt < 5) {
+          clickBlock(attempt + 1);
+        }
+      });
+    };
+    clickBlock();
     cy.get(".code-selected-line").should("have.length", 1);
     // Only one kind of highlight is shown at a time
     cy.get(".code-signal-line").should("not.exist");
