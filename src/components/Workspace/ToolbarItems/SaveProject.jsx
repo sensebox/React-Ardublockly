@@ -9,6 +9,8 @@ import axios from "axios";
 import Snackbar from "../../Snackbar";
 import Dialog from "../../ui/Dialog";
 import ToolbarIconButton from "./ToolbarIconButton";
+import BoardTagSelect from "../../Pages/Gallery/BoardTagSelect";
+import { toGalleryBoard } from "../../Pages/Gallery/galleryBoards";
 
 import Button from "@mui/material/Button";
 import TextField from "@mui/material/TextField";
@@ -41,11 +43,13 @@ export default function SaveProject({ style, project, projectType }) {
   const xml = useSelector((state) => state.workspace.code.xml);
   const message = useSelector((state) => state.message);
   const user = useSelector((state) => state.auth.user);
+  const selectedBoard = useSelector((state) => state.board.board);
 
   const [menuAnchor, setMenuAnchor] = useState(null);
   // null | "description" | "saveAsOwn"
   const [dialog, setDialog] = useState(null);
   const [description, setLocalDescription] = useState(storedDescription);
+  const [boards, setBoards] = useState([]);
   const [snackbar, setSnackbar] = useState({
     open: false,
     key: 0,
@@ -68,9 +72,12 @@ export default function SaveProject({ style, project, projectType }) {
 
   const isOwner = !project || user?.email === project.creator;
 
-  const saveProject = (type, galleryDescription) => {
+  const saveProject = (type, galleryDescription, galleryBoards) => {
     const body = { xml, title: project?.title || name };
-    if (type === "gallery") body.description = galleryDescription;
+    if (type === "gallery") {
+      body.description = galleryDescription;
+      body.boards = galleryBoards;
+    }
     axios
       .post(`${import.meta.env.VITE_BLOCKLY_API}/${type}`, body)
       .then((res) => {
@@ -111,7 +118,7 @@ export default function SaveProject({ style, project, projectType }) {
   const confirmGallery = () => {
     dispatch(setDescription(description));
     setDialog(null);
-    saveProject("gallery", description);
+    saveProject("gallery", description, boards);
   };
 
   return (
@@ -155,7 +162,11 @@ export default function SaveProject({ style, project, projectType }) {
           onClick={() => {
             setMenuAnchor(null);
             if (projectType === "gallery") update();
-            else setDialog("description");
+            else {
+              const board = toGalleryBoard(selectedBoard);
+              setBoards(board ? [board] : []);
+              setDialog("description");
+            }
           }}
         >
           <ListItemIcon>
@@ -211,8 +222,9 @@ export default function SaveProject({ style, project, projectType }) {
           label={Blockly.Msg.rename_label_description}
           value={description || ""}
           onChange={(e) => setLocalDescription(e.target.value)}
-          sx={{ mt: 1 }}
+          sx={{ mt: 1, mb: 2 }}
         />
+        <BoardTagSelect value={boards} onChange={setBoards} />
       </Dialog>
 
       <Dialog
