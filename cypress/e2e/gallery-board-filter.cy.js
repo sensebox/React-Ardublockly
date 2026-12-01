@@ -9,14 +9,23 @@ const CARD_LINK = 'a[href^="/gallery/"]';
 // Rewrites the boards of the real gallery response. The real creators are kept,
 // so the allowed-authors filter of the gallery still applies.
 const visitGallery = ({ board, boardsFor }) => {
-  cy.intercept("GET", "**/gallery", (req) => {
-    req.continue((res) => {
-      res.body.galleries = res.body.galleries.map((g, i) => ({
-        ...g,
-        boards: boardsFor(i),
-      }));
-    });
-  }).as("getGallery");
+  // Only the API call (JSON), not the page request for /gallery (HTML)
+  cy.intercept(
+    {
+      method: "GET",
+      url: "**/gallery",
+      headers: { accept: /application\/json/ },
+    },
+    (req) => {
+      req.continue((res) => {
+        if (!Array.isArray(res.body?.galleries)) return;
+        res.body.galleries = res.body.galleries.map((g, i) => ({
+          ...g,
+          boards: boardsFor(i),
+        }));
+      });
+    },
+  ).as("getGallery");
 
   cy.visit("/gallery", {
     onBeforeLoad(win) {
