@@ -53,6 +53,10 @@ describe("Blockly Editor Page Tests", () => {
     cy.get('a[href^="/gallery/"]', { timeout: 10000 }).first().click();
     cy.url({ timeout: 10000 }).should("match", /\/gallery\/.+/);
 
+    // fresh session: the board selection dialog opens first
+    cy.get('img[alt="Sensebox MCU"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+
     cy.get("#navbar-selected-board").should("be.visible").click();
     cy.get("#navbarBoardSelect").contains("li", "MCU-S2").click();
     cy.get("#navbar-selected-board").should("contain", "MCU-S2");
@@ -269,6 +273,9 @@ describe("Blockly Editor Page Tests", () => {
   it("[Blockly] undoes the last workspace change via toolbar button", () => {
     cy.visit("/");
     cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+    // let the reload after board selection finish – it clears the undo stack
+    cy.wait(500);
 
     const block = () =>
       cy.get(".blocklyBlockCanvas > .blocklyDraggable").first();
