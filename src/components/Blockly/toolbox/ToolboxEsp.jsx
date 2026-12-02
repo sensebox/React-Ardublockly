@@ -3,6 +3,7 @@ import QwiicButtonCategory from "./QwiicButtonCategory";
 import { Block, Value, Field, Shadow, Category, Label } from "..";
 import { getColour } from "../helpers/colour";
 import * as Blockly from "blockly/core";
+import { starterDesign } from "../fields/displayDesign";
 
 export const ToolboxEsp = () => {
   return (
@@ -259,6 +260,9 @@ export const ToolboxEsp = () => {
               <Field name="NUM">0</Field>
             </Block>
           </Value>
+        </Block>
+        <Block type="sensebox_display_designer">
+          <mutation design={JSON.stringify(starterDesign())} />
         </Block>
       </Category>
 
