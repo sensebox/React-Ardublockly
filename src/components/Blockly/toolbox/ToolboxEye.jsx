@@ -9,7 +9,6 @@ import {
   AI_MODEL_TYPE_SPELL,
 } from "../helpers/aiModel";
 import * as Blockly from "blockly/core";
-import { starterDesign } from "../fields/displayDesign";
 
 export const ToolboxEye = () => {
   const aiModel = useSelector((state) => state.general.aiModel);
@@ -270,9 +269,6 @@ export const ToolboxEye = () => {
               <Field name="NUM">0</Field>
             </Block>
           </Value>
-        </Block>
-        <Block type="sensebox_display_designer">
-          <mutation design={JSON.stringify(starterDesign())} />
         </Block>
       </Category>
 
