@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Box, Button, Typography } from "@mui/material";
+import { Box, Button, Typography, useTheme } from "@mui/material";
+import { darken } from "@mui/material/styles";
 import { useSelector } from "react-redux";
 import { getReinforcementTranslations } from "./translations";
 import BeliefsBubble from "./BeliefsBubble";
@@ -28,6 +29,7 @@ const agentImage = (phase, agentMove, good) => {
 const ReinforcementLearningTool = () => {
   const language = useSelector((s) => s.general.language);
   const t = getReinforcementTranslations(language);
+  const theme = useTheme();
 
   const [beliefs, setBeliefs] = useState(createInitialBeliefs);
   const [phase, setPhase] = useState("choose");
@@ -132,28 +134,36 @@ const ReinforcementLearningTool = () => {
               display: { xs: ratingEnabled ? "flex" : "none", md: "flex" },
               visibility: ratingEnabled ? "visible" : "hidden",
               flexDirection: { xs: "row", md: "column" },
+              mb: { xs: 3, md: 0 },
               gap: 2,
             }}
           >
+            {/* The user won = punishment, the agent won = reward */}
+            <Button
+              data-testid="rps-rate-bad"
+              variant="contained"
+              size="large"
+              onClick={() => handleRate(false)}
+              startIcon={<span aria-hidden>👎</span>}
+              sx={{
+                bgcolor: theme.palette.primary.error,
+                color: theme.palette.primary.contrastText,
+                "&:hover": {
+                  bgcolor: darken(theme.palette.primary.error, 0.15),
+                },
+              }}
+            >
+              {t.rating.userWon}
+            </Button>
             <Button
               data-testid="rps-rate-good"
               variant="contained"
-              color="success"
+              color="primary"
               size="large"
               onClick={() => handleRate(true)}
               startIcon={<span aria-hidden>👍</span>}
             >
-              {t.rating.good}
-            </Button>
-            <Button
-              data-testid="rps-rate-bad"
-              variant="contained"
-              color="error"
-              size="large"
-              onClick={() => handleRate(false)}
-              startIcon={<span aria-hidden>👎</span>}
-            >
-              {t.rating.bad}
+              {t.rating.agentWon}
             </Button>
           </Box>
 
