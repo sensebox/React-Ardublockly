@@ -47,9 +47,9 @@ export const teachableSenseboxTranslations_en = {
       button: "Get Started",
     },
     reinforcementCard: {
-      title: "Reinforcement Learning",
-      topic: "Learning through reward and punishment",
-      hardware: "None, runs directly in the browser",
+      title: "Rock, Paper, Scissors",
+      topic: "Reinforcement Learning with Bandits",
+      hardware: "-",
       context:
         "In reinforcement learning, an agent learns from feedback instead of from ready-made examples. This is how robots learn to walk and computers learn to play games like chess or Go, and chatbots are also improved with ratings from humans.",
       button: "Get Started",

@@ -2,7 +2,7 @@
 export const reinforcementTranslations_de = {
   title: "Reinforcement Learning",
   description:
-    "Dieser Agent weiß nicht, wie man Schere, Stein, Papier spielt. Bring es ihm mit Reinforcement Learning bei.",
+    "Dieser Agent weiß nicht, wie man Schnick, Schnack, Schnuck spielt. Bring es ihm mit Reinforcement Learning bei.",
   moves: {
     rock: "Stein",
     paper: "Papier",

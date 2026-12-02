@@ -47,9 +47,9 @@ export const teachableSenseboxTranslations_de = {
       button: "Starten",
     },
     reinforcementCard: {
-      title: "Reinforcement Learning",
-      topic: "Bestärkendes Lernen durch Belohnung und Bestrafung",
-      hardware: "Keine, läuft direkt im Browser",
+      title: "Schnick, Schnack, Schnuck",
+      topic: "Bestärkendes Lernen mit Banditen",
+      hardware: "-",
       context:
         "Beim Reinforcement Learning lernt ein Agent aus Rückmeldungen statt aus fertigen Beispielen. So lernen zum Beispiel Roboter laufen, Computer Spiele wie Schach oder Go spielen, und auch Chatbots werden mit Bewertungen von Menschen verbessert.",
       button: "Starten",

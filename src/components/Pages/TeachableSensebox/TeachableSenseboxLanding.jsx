@@ -18,7 +18,7 @@ import {
   PhotoCamera as CameraIcon,
   Gesture as GestureIcon,
   Explore as OrientationIcon,
-  SmartToy as ReinforcementIcon,
+  BackHand as ReinforcementIcon,
   ExpandMore as ExpandMoreIcon,
 } from "@mui/icons-material";
 import { useSelector } from "react-redux";
@@ -176,6 +176,9 @@ const TeachableSenseboxLanding = () => {
                     gridTemplateRows: "subgrid",
                     rowGap: 0,
                     alignItems: "stretch",
+                    // Full card width even with short texts (ButtonBase centers
+                    // the content, which would shrink the column to fit it)
+                    gridTemplateColumns: "minmax(0, 1fr)",
                     // No darkening on hover (the shadow already signals it),
                     // but keep the highlight for keyboard focus
                     "&:hover:not(.Mui-focusVisible) .MuiCardActionArea-focusHighlight":

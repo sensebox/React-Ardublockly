@@ -1,8 +1,8 @@
 {
   "reportFormat": "CTRF",
   "specVersion": "0.2.0",
-  "reportId": "0712b1aa-8292-4013-9084-ce735ce56032",
-  "timestamp": "2026-12-02T14:29:30.353Z",
+  "reportId": "97842738-3e1e-4217-ab99-915d81de6ba9",
+  "timestamp": "2026-12-02T14:55:42.647Z",
   "generatedBy": "cypress-ctrf-json-reporter",
   "results": {
     "tool": {
@@ -15,17 +15,17 @@
       "skipped": 0,
       "pending": 0,
       "other": 0,
-      "start": 1796221770550,
-      "stop": 1796221774642
+      "start": 1796223342853,
+      "stop": 1796223346958
     },
     "tests": [
       {
         "testId": "ctrf:cypress:v1:46033fba0624251d68ee57776bb814bcfc3df563002ef2004c54c9bb6636e916",
-        "executionId": "eb16aec3-6aed-4ec6-8a0c-0126b3a398aa",
-        "attemptId": "d8075dee-f8b5-47f7-9c4a-b86fa71d4250",
+        "executionId": "7eb7362f-5c64-4c55-adc2-58445a4e72f1",
+        "attemptId": "d0303246-48b9-474e-8dd4-c9f872d92203",
         "name": "tmp screens landing",
         "status": "passed",
-        "duration": 2407,
+        "duration": 2438,
         "rawStatus": "passed",
         "type": "e2e",
         "filePath": "cypress/e2e/zz-tmp-screens.cy.js",
