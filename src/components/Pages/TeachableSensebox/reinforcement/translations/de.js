@@ -1,8 +1,8 @@
 // src/components/Pages/TeachableSensebox/reinforcement/translations/de.js
 export const reinforcementTranslations_de = {
-  title: "Reinforcement Learning",
+  title: "Bestärkendes Lernen",
   description:
-    "Dieser Agent weiß nicht, wie man Schnick, Schnack, Schnuck spielt. Bring es ihm mit Reinforcement Learning bei.",
+    "Dieser Agent weiß nicht, wie man Schnick, Schnack, Schnuck spielt. Bring es ihm mit Bestärkendem Lernen bei.",
   moves: {
     rock: "Stein",
     paper: "Papier",

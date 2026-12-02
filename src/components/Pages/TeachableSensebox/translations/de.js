@@ -51,7 +51,7 @@ export const teachableSenseboxTranslations_de = {
       topic: "Bestärkendes Lernen mit Banditen",
       hardware: "-",
       context:
-        "Beim Reinforcement Learning lernt ein Agent aus Rückmeldungen statt aus fertigen Beispielen. So lernen zum Beispiel Roboter laufen, Computer Spiele wie Schach oder Go spielen, und auch Chatbots werden mit Bewertungen von Menschen verbessert.",
+        "Beim Bestärkenden Lernen lernt ein Agent aus Rückmeldungen statt aus fertigen Beispielen. So lernen zum Beispiel Roboter laufen, Computer Spiele wie Schach oder Go spielen, und auch Chatbots werden mit Bewertungen von Menschen verbessert.",
       button: "Starten",
     },
     tutorials: {
