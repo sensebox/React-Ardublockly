@@ -182,7 +182,8 @@ const Navbar = () => {
     location.pathname === "/teachable" ||
     location.pathname === "/teachable/image" ||
     location.pathname === "/teachable/spell" ||
-    location.pathname === "/teachable/orientation";
+    location.pathname === "/teachable/orientation" ||
+    location.pathname === "/teachable/reinforcement";
   const isAssessment =
     /^\/tutorial\/.{1,}$/.test(location.pathname) &&
     !tutorialIsLoading &&

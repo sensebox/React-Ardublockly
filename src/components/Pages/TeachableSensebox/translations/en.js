@@ -46,6 +46,14 @@ export const teachableSenseboxTranslations_en = {
         "This does not necessarily require a machine learning model, but since both the sensor data and the possible orientations are simple, they are well suited for teaching about basic model structures.",
       button: "Get Started",
     },
+    reinforcementCard: {
+      title: "Reinforcement Learning",
+      topic: "Learning through reward and punishment",
+      hardware: "None, runs directly in the browser",
+      context:
+        "In reinforcement learning, an agent learns from feedback instead of from ready-made examples. This is how robots learn to walk and computers learn to play games like chess or Go, and chatbots are also improved with ratings from humans.",
+      button: "Get Started",
+    },
     tutorials: {
       title: "Tutorials",
       viewTutorial: "View Tutorial",

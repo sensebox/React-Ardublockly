@@ -31,6 +31,7 @@ import ImageClassification from "@/components/Pages/TeachableSensebox/image/Imag
 import TeachableSenseboxLanding from "@/components/Pages/TeachableSensebox/TeachableSenseboxLanding";
 import SpellClassification from "@/components/Pages/TeachableSensebox/spell/SpellClassification";
 import OrientationClassification from "@/components/Pages/TeachableSensebox/orientation/OrientationClassification";
+import ReinforcementLearning from "@/components/Pages/TeachableSensebox/reinforcement/ReinforcementLearning";
 import BasicWithSerial from "../Pages/Basic/BasicWithSerial";
 import BasicProject from "../Pages/Basic/BasicProject";
 function AppRoutes({ platform, visitPage, setPlatform }) {
@@ -151,6 +152,14 @@ function AppRoutes({ platform, visitPage, setPlatform }) {
           element={
             <PublicRoute>
               <OrientationClassification />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/teachable/reinforcement"
+          element={
+            <PublicRoute>
+              <ReinforcementLearning />
             </PublicRoute>
           }
         />

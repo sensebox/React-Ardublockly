@@ -46,6 +46,14 @@ export const teachableSenseboxTranslations_de = {
         "Ob dafür wirklich ein Machine Learning Modell notwendig ist, sei dahin gestellt, aber da sowohl die Sensordaten als auch die möglichen Orientierungen simpel sind, eignen sie sich gut zur Vermittlung grundlegender Modelle.",
       button: "Starten",
     },
+    reinforcementCard: {
+      title: "Reinforcement Learning",
+      topic: "Bestärkendes Lernen durch Belohnung und Bestrafung",
+      hardware: "Keine, läuft direkt im Browser",
+      context:
+        "Beim Reinforcement Learning lernt ein Agent aus Rückmeldungen statt aus fertigen Beispielen. So lernen zum Beispiel Roboter laufen, Computer Spiele wie Schach oder Go spielen, und auch Chatbots werden mit Bewertungen von Menschen verbessert.",
+      button: "Starten",
+    },
     tutorials: {
       title: "Tutorials",
       viewTutorial: "Tutorial anschauen",

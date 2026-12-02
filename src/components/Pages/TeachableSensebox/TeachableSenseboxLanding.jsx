@@ -18,6 +18,7 @@ import {
   PhotoCamera as CameraIcon,
   Gesture as GestureIcon,
   Explore as OrientationIcon,
+  SmartToy as ReinforcementIcon,
   ExpandMore as ExpandMoreIcon,
 } from "@mui/icons-material";
 import { useSelector } from "react-redux";
@@ -99,6 +100,12 @@ const TeachableSenseboxLanding = () => {
           image: "/media/teachable/text_recognition.png",
         },
       ],
+    },
+    {
+      key: "reinforcement",
+      Icon: ReinforcementIcon,
+      texts: t.landing.reinforcementCard,
+      path: "/teachable/reinforcement",
     },
   ];
 
