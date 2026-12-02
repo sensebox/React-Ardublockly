@@ -2,7 +2,7 @@
 export const reinforcementTranslations_de = {
   title: "Bestärkendes Lernen",
   description:
-    "Dieser Agent weiß nicht, wie man Schnick, Schnack, Schnuck spielt. Bring es ihm mit Bestärkendem Lernen bei.",
+    "Dieser Agent weiß nicht, wie man Schnick, Schnack, Schnuck spielt. Bringe ihm bei, wie er gewinnen kann.",
   moves: {
     rock: "Stein",
     paper: "Papier",

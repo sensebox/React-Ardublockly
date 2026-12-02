@@ -2,7 +2,7 @@
 export const reinforcementTranslations_en = {
   title: "Reinforcement Learning",
   description:
-    "This agent doesn't know how to play rock paper scissors. Teach it with reinforcement learning.",
+    "This agent doesn't know how to play rock paper scissors. Teach it how to win.",
   moves: {
     rock: "rock",
     paper: "paper",
