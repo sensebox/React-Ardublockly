@@ -25,6 +25,7 @@ export const reinforcementTranslations_de = {
   rating: {
     good: "Gut",
     bad: "Schlecht",
+    hint: "Wenn der Agent diese Runde gewonnen hat, gib ihm eine <good>👍 gute</good> Bewertung, um ihn zu bestärken. Wenn er nicht gewonnen hat, gib ihm eine <bad>👎 schlechte</bad> Bewertung, damit er diesen Zug seltener wählt.",
   },
   reset: "Agent zurücksetzen",
 };

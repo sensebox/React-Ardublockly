@@ -25,6 +25,7 @@ export const reinforcementTranslations_en = {
   rating: {
     good: "Good",
     bad: "Bad",
+    hint: "If the agent won this round, give it a <good>👍 good</good> rating to encourage it. If it did not win, give it a <bad>👎 bad</bad> rating to discourage it from this move.",
   },
   reset: "Reset agent",
 };

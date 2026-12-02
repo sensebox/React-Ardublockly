@@ -124,6 +124,30 @@ describe("Teachable reinforcement learning – rock paper scissors", () => {
     });
   });
 
+  it("[Teachable] explains the rating only the first time", () => {
+    cy.get('[data-testid="rps-rating-hint"]').should("not.be.visible");
+    cy.get('[data-testid="rps-move-rock"]').click();
+    cy.get('[data-testid="rps-rate-good"]', { timeout: 5000 }).should(
+      "be.visible",
+    );
+    cy.get('[data-testid="rps-rating-hint"]').should("be.visible");
+    cy.get('[data-testid="rps-rate-good"]').click();
+
+    cy.get('[data-testid="rps-move-paper"]', { timeout: 5000 }).click();
+    cy.get('[data-testid="rps-rate-good"]', { timeout: 5000 }).should(
+      "be.visible",
+    );
+    cy.get('[data-testid="rps-rating-hint"]').should("not.exist");
+
+    // A reset agent starts over, so the hint is shown again
+    cy.get('[data-testid="rps-reset"]').click();
+    cy.get('[data-testid="rps-move-rock"]').click();
+    cy.get('[data-testid="rps-rate-good"]', { timeout: 5000 }).should(
+      "be.visible",
+    );
+    cy.get('[data-testid="rps-rating-hint"]').should("be.visible");
+  });
+
   it("[Teachable] is linked from the machine learning page", () => {
     cy.visit("/teachable");
     cy.get('a[href="/teachable/reinforcement"]').click();

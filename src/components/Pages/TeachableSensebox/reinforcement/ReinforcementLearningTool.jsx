@@ -26,6 +26,29 @@ const agentImage = (phase, agentMove, good) => {
   return `${IMAGE_BASE}/rps-ready.png`;
 };
 
+// Renders "<good>…</good>" and "<bad>…</bad>" in a text in the page-wide
+// green and red, so the hint matches the colours of the rating buttons
+const renderRatingHint = (text, theme) =>
+  text.split(/(<good>.*?<\/good>|<bad>.*?<\/bad>)/).map((part, i) => {
+    const match = part.match(/^<(good|bad)>(.*)<\/\1>$/);
+    if (!match) return part;
+    return (
+      <Box
+        key={i}
+        component="span"
+        sx={{
+          fontWeight: "bold",
+          color:
+            match[1] === "good"
+              ? theme.palette.primary.main
+              : theme.palette.primary.error,
+        }}
+      >
+        {match[2]}
+      </Box>
+    );
+  });
+
 const ReinforcementLearningTool = () => {
   const language = useSelector((s) => s.general.language);
   const t = getReinforcementTranslations(language);
@@ -38,6 +61,8 @@ const ReinforcementLearningTool = () => {
   const [lastRatingGood, setLastRatingGood] = useState(null);
   // The rate buttons appear shortly after the agent revealed its move
   const [ratingEnabled, setRatingEnabled] = useState(false);
+  // Explain the rating until the user rated for the first time
+  const [hasRated, setHasRated] = useState(false);
   const timerRef = useRef(null);
 
   // Preload all agent images so switching between them doesn't flicker
@@ -71,6 +96,7 @@ const ReinforcementLearningTool = () => {
   const handleRate = (good) => {
     if (phase !== "rate" || !ratingEnabled) return;
     setRatingEnabled(false);
+    setHasRated(true);
     setBeliefs((prev) => updateBeliefs(prev, userMove, agentMove, good));
     setLastRatingGood(good);
     setPhase("feedback");
@@ -89,6 +115,7 @@ const ReinforcementLearningTool = () => {
     setAgentMove(null);
     setLastRatingGood(null);
     setRatingEnabled(false);
+    setHasRated(false);
     setPhase("choose");
   };
 
@@ -133,38 +160,55 @@ const ReinforcementLearningTool = () => {
               // Keep the column on wide screens so the agent doesn't move
               display: { xs: ratingEnabled ? "flex" : "none", md: "flex" },
               visibility: ratingEnabled ? "visible" : "hidden",
-              flexDirection: { xs: "row", md: "column" },
+              flexDirection: "column",
+              alignItems: { xs: "center", md: "stretch" },
               mb: { xs: 3, md: 0 },
               gap: 2,
             }}
           >
-            {/* The user won = punishment, the agent won = reward */}
-            <Button
-              data-testid="rps-rate-bad"
-              variant="contained"
-              size="large"
-              onClick={() => handleRate(false)}
-              startIcon={<span aria-hidden>👎</span>}
+            {!hasRated && (
+              <Typography
+                data-testid="rps-rating-hint"
+                variant="body2"
+                sx={{ maxWidth: 360, textAlign: { xs: "center", md: "left" } }}
+              >
+                {renderRatingHint(t.rating.hint, theme)}
+              </Typography>
+            )}
+            <Box
               sx={{
-                bgcolor: theme.palette.primary.error,
-                color: theme.palette.primary.contrastText,
-                "&:hover": {
-                  bgcolor: darken(theme.palette.primary.error, 0.15),
-                },
+                display: "flex",
+                flexDirection: { xs: "row", md: "column" },
+                gap: 2,
               }}
             >
-              {t.rating.userWon}
-            </Button>
-            <Button
-              data-testid="rps-rate-good"
-              variant="contained"
-              color="primary"
-              size="large"
-              onClick={() => handleRate(true)}
-              startIcon={<span aria-hidden>👍</span>}
-            >
-              {t.rating.agentWon}
-            </Button>
+              <Button
+                data-testid="rps-rate-bad"
+                variant="contained"
+                size="large"
+                onClick={() => handleRate(false)}
+                startIcon={<span aria-hidden>👎</span>}
+                sx={{
+                  bgcolor: theme.palette.primary.error,
+                  color: theme.palette.primary.contrastText,
+                  "&:hover": {
+                    bgcolor: darken(theme.palette.primary.error, 0.15),
+                  },
+                }}
+              >
+                {t.rating.bad}
+              </Button>
+              <Button
+                data-testid="rps-rate-good"
+                variant="contained"
+                color="primary"
+                size="large"
+                onClick={() => handleRate(true)}
+                startIcon={<span aria-hidden>👍</span>}
+              >
+                {t.rating.good}
+              </Button>
+            </Box>
           </Box>
 
           <Box
