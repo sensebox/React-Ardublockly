@@ -20,6 +20,7 @@ export const ToolboxEsp = () => {
         <Block type="sensebox_sensor_sps30" />
         <Block type="sensebox_sensor_dps310" />
         <Block type="sensebox_sensor_bme680_bsec" />
+        <Block type="sensebox_sensor_max17048" />
         <Block type="sensebox_scd30" />
         <Block type="sensebox_gps" />
         <Block type="sensebox_sensor_ultrasonic_ranger" />
