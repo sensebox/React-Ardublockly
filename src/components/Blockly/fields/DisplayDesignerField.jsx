@@ -5,10 +5,6 @@ import {
   Box,
   Button,
   Checkbox,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
   FormControlLabel,
   IconButton,
   List,
@@ -22,6 +18,8 @@ import {
   Tooltip,
   Typography,
 } from "@mui/material";
+import { ThemeProvider } from "@mui/material/styles";
+import DashboardCustomizeIcon from "@mui/icons-material/DashboardCustomize";
 import HighlightAltIcon from "@mui/icons-material/HighlightAlt";
 import HorizontalRuleIcon from "@mui/icons-material/HorizontalRule";
 import CropSquareIcon from "@mui/icons-material/CropSquare";
@@ -45,10 +43,31 @@ import {
   shapeBounds,
   shapeElements,
 } from "@/components/Blockly/fields/displayDesign";
+import Dialog from "@/components/ui/Dialog";
+import theme from "@/theme";
 
 const message = (key) => Blockly.Msg[`sensebox_display_designer_${key}`];
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 const SELECTION_COLOR = "#ffca3a";
+
+// Styles shared with the other dialogs (see ui/Dialog, ResetWorkspace, CodeViewer)
+const textButtonSx = { textTransform: "none" };
+const primaryButtonSx = { textTransform: "none", fontWeight: 600 };
+const toggleGroupSx = {
+  flexWrap: "wrap",
+  bgcolor: "background.paper",
+  "& .Mui-selected": {
+    bgcolor: "primary.main !important",
+    color: "primary.contrastText !important",
+  },
+};
+const panelSx = {
+  borderRadius: 3,
+  border: 1,
+  borderColor: "divider",
+  p: 2,
+};
+const panelTitleSx = { fontWeight: 600, mb: 1.5 };
 
 const TOOLS = [
   { key: "select", icon: <HighlightAltIcon /> },
@@ -542,265 +561,293 @@ function DisplayDesignerEditor({ block, onClose }) {
       onClose={onClose}
       fullWidth
       maxWidth="lg"
-      aria-labelledby="display-designer-title"
+      icon={<DashboardCustomizeIcon />}
+      title={message("title")}
+      subtitle={message("hint")}
+      actions={
+        <>
+          <Button
+            color="error"
+            sx={textButtonSx}
+            onClick={() => {
+              setShapes([]);
+              setSelectedId(null);
+            }}
+          >
+            {message("clear_all")}
+          </Button>
+          <Box sx={{ flex: 1 }} />
+          <Button sx={textButtonSx} onClick={onClose}>
+            {message("cancel")}
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            disableElevation
+            sx={primaryButtonSx}
+            onClick={save}
+          >
+            {message("save")}
+          </Button>
+        </>
+      }
     >
-      <DialogTitle id="display-designer-title">{message("title")}</DialogTitle>
-      <DialogContent dividers>
-        <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
-          <Stack spacing={1.5} sx={{ flex: "2 1 0", minWidth: 0 }}>
-            <Typography variant="body2">{message("hint")}</Typography>
-            <Stack
-              direction="row"
-              spacing={1}
-              alignItems="center"
-              useFlexGap
-              flexWrap="wrap"
+      <Stack direction={{ xs: "column", md: "row" }} spacing={2}>
+        <Stack spacing={1.5} sx={{ flex: "2 1 0", minWidth: 0 }}>
+          <Stack
+            direction="row"
+            spacing={1}
+            alignItems="center"
+            useFlexGap
+            flexWrap="wrap"
+          >
+            <ToggleButtonGroup
+              exclusive
+              size="small"
+              value={tool}
+              onChange={(event, value) => value && setTool(value)}
+              sx={toggleGroupSx}
             >
-              <ToggleButtonGroup
-                exclusive
-                size="small"
-                value={tool}
-                onChange={(event, value) => value && setTool(value)}
-                sx={{ flexWrap: "wrap" }}
-              >
-                {TOOLS.map(({ key, icon }) => (
-                  <Tooltip key={key} title={message(`tool_${key}`)}>
-                    <ToggleButton
-                      value={key}
-                      aria-label={message(`tool_${key}`)}
-                      data-tool={key}
-                    >
-                      {icon}
-                    </ToggleButton>
-                  </Tooltip>
-                ))}
-              </ToggleButtonGroup>
-              <FormControlLabel
-                control={
-                  <Checkbox
-                    checked={grid}
-                    onChange={(event) => setGrid(event.target.checked)}
-                  />
-                }
-                label={message("grid")}
-              />
-            </Stack>
-            <Box
-              sx={{
-                p: 1,
-                bgcolor: "#444",
-                borderRadius: 1,
-                lineHeight: 0,
+              {TOOLS.map(({ key, icon }) => (
+                <Tooltip key={key} title={message(`tool_${key}`)}>
+                  <ToggleButton
+                    value={key}
+                    aria-label={message(`tool_${key}`)}
+                    data-tool={key}
+                  >
+                    {icon}
+                  </ToggleButton>
+                </Tooltip>
+              ))}
+            </ToggleButtonGroup>
+            <FormControlLabel
+              control={
+                <Checkbox
+                  checked={grid}
+                  color="primary"
+                  onChange={(event) => setGrid(event.target.checked)}
+                />
+              }
+              label={message("grid")}
+            />
+          </Stack>
+          <Box
+            sx={{
+              p: 1,
+              bgcolor: "#444",
+              borderRadius: 2,
+              lineHeight: 0,
+            }}
+          >
+            <svg
+              ref={svg}
+              tabIndex={0}
+              role="application"
+              aria-label={message("canvas")}
+              data-testid="display-designer-canvas"
+              viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
+              onPointerDown={onCanvasPointerDown}
+              onPointerMove={onPointerMove}
+              onPointerUp={endDrag}
+              onPointerCancel={endDrag}
+              onLostPointerCapture={endDrag}
+              onKeyDown={onKeyDown}
+              style={{
+                width: "100%",
+                aspectRatio: `${WIDTH} / ${HEIGHT}`,
+                background: PIXEL_OFF,
+                cursor: tool === "select" ? "default" : "crosshair",
+                touchAction: "none",
+                userSelect: "none",
+                outline: "none",
               }}
             >
-              <svg
-                ref={svg}
-                tabIndex={0}
-                role="application"
-                aria-label={message("canvas")}
-                data-testid="display-designer-canvas"
-                viewBox={`0 0 ${WIDTH} ${HEIGHT}`}
-                onPointerDown={onCanvasPointerDown}
-                onPointerMove={onPointerMove}
-                onPointerUp={endDrag}
-                onPointerCancel={endDrag}
-                onLostPointerCapture={endDrag}
-                onKeyDown={onKeyDown}
-                style={{
-                  width: "100%",
-                  aspectRatio: `${WIDTH} / ${HEIGHT}`,
-                  background: PIXEL_OFF,
-                  cursor: tool === "select" ? "default" : "crosshair",
-                  touchAction: "none",
-                  userSelect: "none",
-                  outline: "none",
-                }}
-              >
-                {grid && (
-                  <g stroke="#333" strokeWidth={0.2} pointerEvents="none">
-                    {Array.from({ length: WIDTH / 8 - 1 }, (_, index) => (
-                      <line
-                        key={`v${index}`}
-                        x1={(index + 1) * 8}
-                        y1={0}
-                        x2={(index + 1) * 8}
-                        y2={HEIGHT}
-                      />
-                    ))}
-                    {Array.from({ length: HEIGHT / 8 - 1 }, (_, index) => (
-                      <line
-                        key={`h${index}`}
-                        x1={0}
-                        y1={(index + 1) * 8}
-                        x2={WIDTH}
-                        y2={(index + 1) * 8}
-                      />
-                    ))}
-                  </g>
-                )}
-                <g pointerEvents="none">
-                  {shapes.map((shape) => (
-                    <ShapeView key={shape.id} shape={shape} />
+              {grid && (
+                <g stroke="#333" strokeWidth={0.2} pointerEvents="none">
+                  {Array.from({ length: WIDTH / 8 - 1 }, (_, index) => (
+                    <line
+                      key={`v${index}`}
+                      x1={(index + 1) * 8}
+                      y1={0}
+                      x2={(index + 1) * 8}
+                      y2={HEIGHT}
+                    />
+                  ))}
+                  {Array.from({ length: HEIGHT / 8 - 1 }, (_, index) => (
+                    <line
+                      key={`h${index}`}
+                      x1={0}
+                      y1={(index + 1) * 8}
+                      x2={WIDTH}
+                      y2={(index + 1) * 8}
+                    />
                   ))}
                 </g>
-                {tool === "select" && (
-                  <g>
-                    {shapes.map((shape) => {
-                      const box = shapeBounds(shape);
-                      return (
-                        <rect
-                          key={shape.id}
-                          data-shape={shape.id}
-                          x={box.x - 1}
-                          y={box.y - 1}
-                          width={box.w + 2}
-                          height={box.h + 2}
-                          fill="transparent"
-                          style={{ cursor: "move" }}
-                          onPointerDown={(event) =>
-                            onShapePointerDown(event, shape)
-                          }
-                        />
-                      );
-                    })}
-                  </g>
-                )}
-                {selected && (
-                  <g>
-                    <rect
-                      x={bounds.x - 0.5}
-                      y={bounds.y - 0.5}
-                      width={bounds.w + 1}
-                      height={bounds.h + 1}
-                      fill="none"
-                      stroke={SELECTION_COLOR}
-                      strokeWidth={0.4}
-                      strokeDasharray="1.5 1"
-                      pointerEvents="none"
-                    />
-                    {shapeHandles(selected).map(([handle, x, y]) => (
+              )}
+              <g pointerEvents="none">
+                {shapes.map((shape) => (
+                  <ShapeView key={shape.id} shape={shape} />
+                ))}
+              </g>
+              {tool === "select" && (
+                <g>
+                  {shapes.map((shape) => {
+                    const box = shapeBounds(shape);
+                    return (
                       <rect
-                        key={handle}
-                        data-handle={handle}
-                        x={x - 1.25}
-                        y={y - 1.25}
-                        width={3.5}
-                        height={3.5}
-                        fill={SELECTION_COLOR}
-                        style={{ cursor: "nwse-resize" }}
+                        key={shape.id}
+                        data-shape={shape.id}
+                        x={box.x - 1}
+                        y={box.y - 1}
+                        width={box.w + 2}
+                        height={box.h + 2}
+                        fill="transparent"
+                        style={{ cursor: "move" }}
                         onPointerDown={(event) =>
-                          onHandlePointerDown(event, handle)
+                          onShapePointerDown(event, shape)
                         }
                       />
-                    ))}
-                  </g>
-                )}
-              </svg>
-            </Box>
-            <Typography variant="caption">{message("canvas_hint")}</Typography>
-          </Stack>
-
-          <Stack spacing={2} sx={{ flex: "1 1 0", minWidth: 260 }}>
-            <Box>
-              <Typography variant="subtitle2" gutterBottom>
-                {message("properties")}
-              </Typography>
-              {selected ? (
-                <Stack spacing={1.5}>
-                  <ShapeProperties
-                    shape={selected}
-                    onChange={(shape) => updateShape(selected.id, () => shape)}
+                    );
+                  })}
+                </g>
+              )}
+              {selected && (
+                <g>
+                  <rect
+                    x={bounds.x - 0.5}
+                    y={bounds.y - 0.5}
+                    width={bounds.w + 1}
+                    height={bounds.h + 1}
+                    fill="none"
+                    stroke={SELECTION_COLOR}
+                    strokeWidth={0.4}
+                    strokeDasharray="1.5 1"
+                    pointerEvents="none"
                   />
-                  <Stack direction="row" spacing={0.5}>
-                    <Tooltip title={message("front")}>
-                      <IconButton
-                        aria-label={message("front")}
-                        onClick={() => reorderSelected(true)}
-                      >
-                        <FlipToFrontIcon />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title={message("back")}>
-                      <IconButton
-                        aria-label={message("back")}
-                        onClick={() => reorderSelected(false)}
-                      >
-                        <FlipToBackIcon />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title={message("duplicate")}>
-                      <IconButton
-                        aria-label={message("duplicate")}
-                        onClick={duplicateSelected}
-                      >
-                        <ContentCopyIcon />
-                      </IconButton>
-                    </Tooltip>
-                    <Tooltip title={message("delete")}>
-                      <IconButton
-                        aria-label={message("delete")}
-                        onClick={deleteSelected}
-                      >
-                        <DeleteIcon />
-                      </IconButton>
-                    </Tooltip>
-                  </Stack>
-                </Stack>
-              ) : (
-                <Typography variant="body2" color="text.secondary">
-                  {message("nothing_selected")}
-                </Typography>
-              )}
-            </Box>
-            <Box>
-              <Typography variant="subtitle2">{message("elements")}</Typography>
-              {shapes.length === 0 ? (
-                <Typography variant="body2" color="text.secondary">
-                  {message("no_elements")}
-                </Typography>
-              ) : (
-                <List dense sx={{ maxHeight: 220, overflow: "auto" }}>
-                  {[...shapes].reverse().map((shape) => (
-                    <ListItemButton
-                      key={shape.id}
-                      selected={shape.id === selectedId}
-                      onClick={() => {
-                        setTool("select");
-                        setSelectedId(shape.id);
-                      }}
-                    >
-                      <ListItemText
-                        primary={shapeLabel(shape)}
-                        secondary={
-                          isPlaceholder(shape)
-                            ? message("placeholder_input")
-                            : null
-                        }
-                      />
-                    </ListItemButton>
+                  {shapeHandles(selected).map(([handle, x, y]) => (
+                    <rect
+                      key={handle}
+                      data-handle={handle}
+                      x={x - 1.25}
+                      y={y - 1.25}
+                      width={3.5}
+                      height={3.5}
+                      fill={SELECTION_COLOR}
+                      style={{ cursor: "nwse-resize" }}
+                      onPointerDown={(event) =>
+                        onHandlePointerDown(event, handle)
+                      }
+                    />
                   ))}
-                </List>
+                </g>
               )}
-            </Box>
-          </Stack>
+            </svg>
+          </Box>
+          <Typography variant="caption" sx={{ color: "text.secondary" }}>
+            {message("canvas_hint")}
+          </Typography>
         </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button
-          color="error"
-          onClick={() => {
-            setShapes([]);
-            setSelectedId(null);
-          }}
-        >
-          {message("clear_all")}
-        </Button>
-        <Box sx={{ flex: 1 }} />
-        <Button onClick={onClose}>{message("cancel")}</Button>
-        <Button variant="contained" onClick={save}>
-          {message("save")}
-        </Button>
-      </DialogActions>
+
+        <Stack spacing={2} sx={{ flex: "1 1 0", minWidth: 260 }}>
+          <Box sx={panelSx}>
+            <Typography variant="subtitle2" sx={panelTitleSx}>
+              {message("properties")}
+            </Typography>
+            {selected ? (
+              <Stack spacing={1.5}>
+                <ShapeProperties
+                  shape={selected}
+                  onChange={(shape) => updateShape(selected.id, () => shape)}
+                />
+                <Stack direction="row" spacing={0.5}>
+                  <Tooltip title={message("front")}>
+                    <IconButton
+                      aria-label={message("front")}
+                      onClick={() => reorderSelected(true)}
+                    >
+                      <FlipToFrontIcon />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title={message("back")}>
+                    <IconButton
+                      aria-label={message("back")}
+                      onClick={() => reorderSelected(false)}
+                    >
+                      <FlipToBackIcon />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title={message("duplicate")}>
+                    <IconButton
+                      aria-label={message("duplicate")}
+                      onClick={duplicateSelected}
+                    >
+                      <ContentCopyIcon />
+                    </IconButton>
+                  </Tooltip>
+                  <Tooltip title={message("delete")}>
+                    <IconButton
+                      aria-label={message("delete")}
+                      onClick={deleteSelected}
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                  </Tooltip>
+                </Stack>
+              </Stack>
+            ) : (
+              <Typography variant="body2" color="text.secondary">
+                {message("nothing_selected")}
+              </Typography>
+            )}
+          </Box>
+          <Box sx={panelSx}>
+            <Typography variant="subtitle2" sx={panelTitleSx}>
+              {message("elements")}
+            </Typography>
+            {shapes.length === 0 ? (
+              <Typography variant="body2" color="text.secondary">
+                {message("no_elements")}
+              </Typography>
+            ) : (
+              <List
+                dense
+                disablePadding
+                sx={{
+                  maxHeight: 220,
+                  overflow: "auto",
+                  "& .MuiListItemButton-root": { borderRadius: 2 },
+                  "& .MuiListItemButton-root.Mui-selected": {
+                    bgcolor: "rgba(78, 175, 71, 0.12)",
+                  },
+                  "& .MuiListItemButton-root.Mui-selected:hover": {
+                    bgcolor: "rgba(78, 175, 71, 0.2)",
+                  },
+                }}
+              >
+                {[...shapes].reverse().map((shape) => (
+                  <ListItemButton
+                    key={shape.id}
+                    selected={shape.id === selectedId}
+                    onClick={() => {
+                      setTool("select");
+                      setSelectedId(shape.id);
+                    }}
+                  >
+                    <ListItemText
+                      primary={shapeLabel(shape)}
+                      secondary={
+                        isPlaceholder(shape)
+                          ? message("placeholder_input")
+                          : null
+                      }
+                    />
+                  </ListItemButton>
+                ))}
+              </List>
+            )}
+          </Box>
+        </Stack>
+      </Stack>
     </Dialog>
   );
 }
@@ -821,11 +868,14 @@ export default class DisplayDesignerField extends Blockly.Field {
     this.editorContainer_ = document.createElement("div");
     document.body.appendChild(this.editorContainer_);
     this.editorRoot_ = createRoot(this.editorContainer_);
+    // Rendered outside the App tree, so the app theme has to be provided here
     this.editorRoot_.render(
-      <DisplayDesignerEditor
-        block={this.getSourceBlock()}
-        onClose={() => this.closeEditor_()}
-      />,
+      <ThemeProvider theme={theme}>
+        <DisplayDesignerEditor
+          block={this.getSourceBlock()}
+          onClose={() => this.closeEditor_()}
+        />
+      </ThemeProvider>,
     );
   }
 
