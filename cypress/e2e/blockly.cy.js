@@ -353,6 +353,70 @@ describe("Blockly Editor Page Tests", () => {
       });
   });
 
+  it("[Blockly] resizes the code column via drag handle", () => {
+    cy.viewport(1400, 900);
+    cy.visit("/");
+    cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+
+    const column = () => cy.get('[data-testid="code-resize-handle"]').parent();
+    const pointer = {
+      eventConstructor: "PointerEvent",
+      pointerId: 1,
+      isPrimary: true,
+      pointerType: "mouse",
+      button: 0,
+      buttons: 1,
+      force: true,
+    };
+
+    column()
+      .invoke("outerWidth")
+      .then((initialWidth) => {
+        cy.get('[data-testid="code-resize-handle"]').then(($handle) => {
+          const rect = $handle[0].getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + 100;
+          cy.wrap($handle).trigger("pointerdown", {
+            ...pointer,
+            clientX: x,
+            clientY: y,
+          });
+          // drag 200px to the left → code column gets wider
+          cy.window()
+            .trigger("pointermove", {
+              ...pointer,
+              clientX: x - 200,
+              clientY: y,
+            })
+            .trigger("pointerup", {
+              ...pointer,
+              buttons: 0,
+              clientX: x - 200,
+              clientY: y,
+            });
+        });
+
+        column()
+          .invoke("outerWidth")
+          .should("be.greaterThan", initialWidth + 100);
+
+        // the width survives a reload
+        cy.window()
+          .its("localStorage")
+          .invoke("getItem", "codeViewerWidth")
+          .should("not.be.null");
+        cy.reload();
+        column()
+          .invoke("outerWidth")
+          .should("be.greaterThan", initialWidth + 100);
+
+        // double-click resets to the default
+        cy.get('[data-testid="code-resize-handle"]').dblclick({ force: true });
+        column().invoke("outerWidth").should("be.closeTo", initialWidth, 5);
+      });
+  });
+
   it("[Blockly] undo after page reload keeps the workspace", () => {
     cy.visit("/");
     cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();

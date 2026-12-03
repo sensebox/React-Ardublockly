@@ -91,6 +91,8 @@ export const UI = {
   tooltip_share_blocks: "Blöcke teilen",
   tooltip_show_code: "Code anzeigen",
   tooltip_hide_code: "Code ausblenden",
+  tooltip_resize_code:
+    "Ziehen, um die Breite anzupassen. Doppelklick setzt sie zurück.",
   tooltip_delete_project: "Projekt löschen",
   tooltip_project_name: "Name des Projektes",
   tooltip_download_project: "Projekt herunterladen",

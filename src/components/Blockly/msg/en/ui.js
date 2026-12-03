@@ -89,6 +89,7 @@ export const UI = {
   tooltip_share_blocks: "Share blocks",
   tooltip_show_code: "Show code",
   tooltip_hide_code: "Hide code",
+  tooltip_resize_code: "Drag to change the width. Double-click to reset.",
   tooltip_delete_project: "Delete project",
   tooltip_project_name: "Project name",
   tooltip_download_project: "Download project",

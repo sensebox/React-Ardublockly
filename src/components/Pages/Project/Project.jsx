@@ -80,6 +80,8 @@ class Project extends Component {
           minHeight: 0,
           display: "flex",
           flexDirection: "column",
+          // same gap to the navbar as the tab bar on the plain editor
+          paddingTop: 16,
         }}
       >
         {this.props.type !== "share" ? (
