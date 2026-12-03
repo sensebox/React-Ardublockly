@@ -1,361 +1,265 @@
-import React, { Component } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { connect } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
+import { useNavigate } from "react-router-dom";
 import { updateProject, setDescription } from "../../../actions/projectActions";
 
 import axios from "axios";
-import { withRouterV6 } from "../../../helpers/withRouter";
 
 import Snackbar from "../../Snackbar";
 import Dialog from "../../ui/Dialog";
+import ToolbarIconButton from "./ToolbarIconButton";
+import BoardTagSelect from "../../Pages/Gallery/BoardTagSelect";
+import { toGalleryBoard } from "../../Pages/Gallery/galleryBoards";
 
-import withStyles from "@mui/styles/withStyles";
 import Button from "@mui/material/Button";
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
 import TextField from "@mui/material/TextField";
+import ListItemIcon from "@mui/material/ListItemIcon";
+import ListItemText from "@mui/material/ListItemText";
 import Menu from "@mui/material/Menu";
 import MenuItem from "@mui/material/MenuItem";
+import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
+import CollectionsOutlinedIcon from "@mui/icons-material/CollectionsOutlined";
+import SaveOutlinedIcon from "@mui/icons-material/SaveOutlined";
+import PersonOutlineIcon from "@mui/icons-material/PersonOutline";
 
 import { faSave } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import * as Blockly from "blockly/core";
 
-const styles = (theme) => ({
-  button: {
-    backgroundColor: theme.palette.primary.main,
-    color: theme.palette.primary.contrastText,
-    width: "40px",
-    height: "40px",
-    "&:hover": {
-      backgroundColor: theme.palette.primary.main,
-      color: theme.palette.primary.contrastText,
-    },
-  },
-});
+const MESSAGE_SNACKBARS = {
+  PROJECT_UPDATE_SUCCESS: ["messages_PROJECT_UPDATE_SUCCESS", "success"],
+  GALLERY_UPDATE_SUCCESS: ["messages_GALLERY_UPDATE_SUCCESS", "success"],
+  PROJECT_UPDATE_FAIL: ["messages_PROJECT_UPDATE_FAIL", "error"],
+  GALLERY_UPDATE_FAIL: ["messages_GALLERY_UPDATE_FAIL", "error"],
+};
 
-class SaveProject extends Component {
-  constructor(props) {
-    super(props);
-    this.inputRef = React.createRef();
-    this.state = {
-      title: "",
-      content: "",
-      open: false,
-      description: props.description,
-      snackbar: false,
-      type: "",
-      key: "",
-      message: "",
-      menuOpen: false,
-      anchor: "",
-      projectType: props.projectType,
-      dialogType: "description", // "description" or "saveAsOwn"
-    };
-  }
+export default function SaveProject({ style, project, projectType }) {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const name = useSelector((state) => state.workspace.name);
+  const storedDescription = useSelector((state) => state.project.description);
+  const xml = useSelector((state) => state.workspace.code.xml);
+  const message = useSelector((state) => state.message);
+  const user = useSelector((state) => state.auth.user);
+  const selectedBoard = useSelector((state) => state.board.board);
 
-  componentDidUpdate(props) {
-    if (props.projectType !== this.props.projectType) {
-      this.setState({ projectType: this.props.projectType });
+  const [menuAnchor, setMenuAnchor] = useState(null);
+  // null | "description" | "saveAsOwn"
+  const [dialog, setDialog] = useState(null);
+  const [description, setLocalDescription] = useState(storedDescription);
+  const [boards, setBoards] = useState([]);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    key: 0,
+    message: "",
+    type: "success",
+  });
+  const prevMessage = useRef(message);
+
+  const showSnackbar = (text, type = "success") =>
+    setSnackbar({ open: true, key: Date.now(), message: text, type });
+
+  useEffect(() => setLocalDescription(storedDescription), [storedDescription]);
+
+  useEffect(() => {
+    if (prevMessage.current === message) return;
+    prevMessage.current = message;
+    const entry = MESSAGE_SNACKBARS[message.id];
+    if (entry) showSnackbar(Blockly.Msg[entry[0]], entry[1]);
+  }, [message]);
+
+  const isOwner = !project || user?.email === project.creator;
+
+  const saveProject = (type, galleryDescription, galleryBoards) => {
+    const body = { xml, title: project?.title || name };
+    if (type === "gallery") {
+      body.description = galleryDescription;
+      body.boards = galleryBoards;
     }
-    if (props.description !== this.props.description) {
-      this.setState({ description: this.props.description });
-    }
-    if (this.props.message !== props.message) {
-      if (this.props.message.id === "PROJECT_UPDATE_SUCCESS") {
-        this.setState({
-          snackbar: true,
-          key: Date.now(),
-          message: Blockly.Msg.messages_PROJECT_UPDATE_SUCCESS,
-          type: "success",
-        });
-      } else if (this.props.message.id === "GALLERY_UPDATE_SUCCESS") {
-        this.setState({
-          snackbar: true,
-          key: Date.now(),
-          message: Blockly.Msg.messages_GALLERY_UPDATE_SUCCESS,
-          type: "success",
-        });
-      } else if (this.props.message.id === "PROJECT_UPDATE_FAIL") {
-        this.setState({
-          snackbar: true,
-          key: Date.now(),
-          message: Blockly.Msg.messages_PROJECT_UPDATE_FAIL,
-          type: "error",
-        });
-      } else if (this.props.message.id === "GALLERY_UPDATE_FAIL") {
-        this.setState({
-          snackbar: true,
-          key: Date.now(),
-          message: Blockly.Msg.messages_GALLERY_UPDATE_FAIL,
-          type: "error",
-        });
-      }
-    }
-  }
-
-  toggleMenu = (e) => {
-    this.setState({
-      menuOpen: !this.state.menuOpen,
-      anchor: e.currentTarget,
-    });
-  };
-
-  toggleDialog = () => {
-    this.setState({ open: !this.state, title: "", content: "" });
-  };
-
-  saveProject = () => {
-    var body = {
-      xml: this.props.xml,
-      title: this.props.project?.title || this.props.name,
-    };
-    if (this.state.projectType === "gallery") {
-      body.description = this.state.description;
-    }
-    const config = {
-      success: (res) => {
-        var project = res.data[this.state.projectType];
-        this.setState({
-          snackbar: true,
-          key: Date.now(),
-          message: Blockly.Msg.messages_PROJECT_SAVE_SUCCESS,
-          type: "success",
-        });
-        this.props.navigate(`/${this.state.projectType}/${project._id}`);
-      },
-      error: (err) => {
-        this.setState({
-          snackbar: true,
-          key: Date.now(),
-          message: `${Blockly.Msg.messages_gallery_save_fail_1} ${this.state.projectType === "gallery" ? "Galerie-" : ""} ${Blockly.Msg.messages_gallery_save_fail_2}`,
-          type: "error",
-        });
-        window.scrollTo(0, 0);
-      },
-    };
     axios
-      .post(
-        `${import.meta.env.VITE_BLOCKLY_API}/${this.state.projectType}`,
-        body,
-        config,
-      )
+      .post(`${import.meta.env.VITE_BLOCKLY_API}/${type}`, body)
       .then((res) => {
-        res.config.success(res);
+        const saved = res.data[type];
+        showSnackbar(Blockly.Msg.messages_PROJECT_SAVE_SUCCESS);
+        navigate(`/${type}/${saved._id}`);
       })
-      .catch((err) => {
-        err.config.error(err);
+      .catch(() => {
+        showSnackbar(
+          `${Blockly.Msg.messages_gallery_save_fail_1} ${
+            type === "gallery" ? Blockly.Msg.save_gallery_prefix : ""
+          }${Blockly.Msg.messages_gallery_save_fail_2}`,
+          "error",
+        );
+        window.scrollTo(0, 0);
       });
   };
 
-  setDescription = (e) => {
-    this.setState({ description: e.target.value });
+  const update = () => dispatch(updateProject(projectType, project._id));
+
+  const handleClick = (e) => {
+    if (project && !isOwner) {
+      setDialog("saveAsOwn");
+    } else if (user.blocklyRole !== "user") {
+      setMenuAnchor(e.currentTarget);
+    } else if (project) {
+      update();
+    } else {
+      saveProject("project");
+    }
   };
 
-  workspaceDescription = () => {
-    this.props.setDescription(this.state.description);
-    this.setState({ projectType: "gallery" }, () => this.saveProject());
+  const closeDialog = () => {
+    setDialog(null);
+    setLocalDescription(storedDescription);
   };
 
-  render() {
-    return (
-      <div style={this.props.style}>
-        <Tooltip
-          title={
-            this.state.projectType === "project"
-              ? Blockly.Msg.tooltip_update_project
-              : Blockly.Msg.tooltip_save_project
-          }
-          arrow
-        >
-          <IconButton
-            className={this.props.classes.button}
-            onClick={
-              this.props.project &&
-              this.props.user.email !== this.props.project.creator
-                ? () => {
-                    this.setState({
-                      open: true,
-                      dialogType: "saveAsOwn",
-                      title: "Projekt als eigenes Projekt speichern",
-                      content:
-                        "Du bist nicht der Ersteller dieses Projekts. Möchtest du es als dein eigenes Projekt speichern?",
-                    });
-                  }
-                : this.props.user.blocklyRole !== "user" &&
-                    (!this.props.project ||
-                      this.props.user.email === this.props.project.creator)
-                  ? (e) => this.toggleMenu(e)
-                  : this.props.project
-                    ? () =>
-                        this.props.updateProject(
-                          this.state.projectType,
-                          this.props.project._id,
-                        )
-                    : () => {
-                        this.setState({ projectType: "project" }, () =>
-                          this.saveProject(),
-                        );
-                      }
-            }
-            size="large"
-          >
-            <FontAwesomeIcon icon={faSave} size="xs" />
-          </IconButton>
-        </Tooltip>
-        <Menu
-          anchorEl={this.state.anchor}
-          anchorOrigin={{
-            vertical: "bottom",
-            horizontal: "left",
+  const confirmGallery = () => {
+    dispatch(setDescription(description));
+    setDialog(null);
+    saveProject("gallery", description, boards);
+  };
+
+  return (
+    <div style={style}>
+      <ToolbarIconButton
+        title={
+          projectType === "project"
+            ? Blockly.Msg.tooltip_update_project
+            : Blockly.Msg.tooltip_save_project
+        }
+        onClick={handleClick}
+      >
+        <FontAwesomeIcon icon={faSave} size="xs" />
+      </ToolbarIconButton>
+
+      <Menu
+        anchorEl={menuAnchor}
+        open={Boolean(menuAnchor)}
+        onClose={() => setMenuAnchor(null)}
+        anchorOrigin={{ vertical: "bottom", horizontal: "left" }}
+        transformOrigin={{ vertical: "top", horizontal: "left" }}
+        PaperProps={{ sx: { borderRadius: 2, mt: 1, minWidth: 240 } }}
+      >
+        <MenuItem
+          onClick={() => {
+            setMenuAnchor(null);
+            if (projectType === "project") update();
+            else saveProject("project");
           }}
-          keepMounted
-          transformOrigin={{
-            vertical: "top",
-            horizontal: "left",
-          }}
-          open={this.state.menuOpen}
-          onClose={this.toggleMenu}
         >
-          <MenuItem
-            onClick={
-              this.state.projectType === "project"
-                ? (e) => {
-                    this.toggleMenu(e);
-                    this.props.updateProject(
-                      this.state.projectType,
-                      this.props.project._id,
-                    );
-                  }
-                : (e) => {
-                    this.toggleMenu(e);
-                    this.setState({ projectType: "project" }, () =>
-                      this.saveProject(),
-                    );
-                  }
-            }
-          >
-            {this.state.projectType === "project"
+          <ListItemIcon>
+            <FolderOutlinedIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {projectType === "project"
               ? Blockly.Msg.tooltip_update_project
               : Blockly.Msg.tooltip_create_project}
-          </MenuItem>
-          <MenuItem
-            onClick={
-              this.state.projectType === "gallery"
-                ? (e) => {
-                    this.toggleMenu(e);
-                    this.props.updateProject(
-                      this.state.projectType,
-                      this.props.project._id,
-                    );
-                  }
-                : (e) => {
-                    this.toggleMenu(e);
-                    this.setState({
-                      open: true,
-                      dialogType: "description",
-                      title: "Projektbeschreibung ergänzen",
-                      content:
-                        "Bitte gib eine Beschreibung für das Galerie-Projekt ein und bestätige deine Angabe mit einem Klick auf 'Eingabe'.",
-                    });
-                  }
-            }
-          >
-            {this.state.projectType === "gallery"
-              ? "Galerie-Projekt aktualisieren"
-              : "Galerie-Projekt erstellen"}
-          </MenuItem>
-        </Menu>
-
-        <Snackbar
-          open={this.state.snackbar}
-          message={this.state.message}
-          type={this.state.type}
-          snackbarKey={this.state.key}
-        />
-        <Dialog
-          open={this.state.open}
-          title={this.state.title}
-          content={this.state.content}
-          onClose={() => {
-            this.toggleDialog();
-            this.setState({ description: this.props.description });
-          }}
+          </ListItemText>
+        </MenuItem>
+        <MenuItem
           onClick={() => {
-            this.toggleDialog();
-            this.setState({ description: this.props.description });
+            setMenuAnchor(null);
+            if (projectType === "gallery") update();
+            else {
+              const board = toGalleryBoard(selectedBoard);
+              setBoards(board ? [board] : []);
+              setDialog("description");
+            }
           }}
-          button={"Abbrechen"}
         >
-          {this.state.dialogType === "description" ? (
-            <div style={{ marginTop: "10px" }}>
-              <TextField
-                variant="standard"
-                autoFocus
-                fullWidth
-                multiline
-                placeholder={"Projektbeschreibung"}
-                value={this.state.description}
-                onChange={this.setDescription}
-                style={{ marginBottom: "10px" }}
-              />
-              <Button
-                disabled={!this.state.description}
-                variant="contained"
-                color="primary"
-                onClick={() => {
-                  this.workspaceDescription();
-                  this.toggleDialog();
-                }}
-              >
-                Eingabe
-              </Button>
-            </div>
-          ) : (
-            <div style={{ marginTop: "10px" }}>
-              <Button
-                variant="contained"
-                color="primary"
-                onClick={() => {
-                  this.setState({ projectType: "project" }, () =>
-                    this.saveProject(),
-                  );
-                  this.toggleDialog();
-                }}
-              >
-                Als eigenes Projekt speichern
-              </Button>
-            </div>
-          )}
-        </Dialog>
-      </div>
-    );
-  }
+          <ListItemIcon>
+            <CollectionsOutlinedIcon fontSize="small" />
+          </ListItemIcon>
+          <ListItemText>
+            {projectType === "gallery"
+              ? Blockly.Msg.save_gallery_update
+              : Blockly.Msg.save_gallery_create}
+          </ListItemText>
+        </MenuItem>
+      </Menu>
+
+      <Snackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        type={snackbar.type}
+        snackbarKey={snackbar.key}
+        onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+      />
+
+      <Dialog
+        open={dialog === "description"}
+        maxWidth="sm"
+        fullWidth
+        icon={<CollectionsOutlinedIcon />}
+        title={Blockly.Msg.save_gallery_title}
+        subtitle={Blockly.Msg.save_gallery_text}
+        onClose={closeDialog}
+        actions={
+          <>
+            <Button onClick={closeDialog} sx={{ textTransform: "none" }}>
+              {Blockly.Msg.button_cancel}
+            </Button>
+            <Button
+              disabled={!description}
+              variant="contained"
+              disableElevation
+              onClick={confirmGallery}
+              startIcon={<SaveOutlinedIcon />}
+              sx={{ textTransform: "none", fontWeight: 600 }}
+            >
+              {Blockly.Msg.button_save}
+            </Button>
+          </>
+        }
+      >
+        <TextField
+          autoFocus
+          fullWidth
+          multiline
+          minRows={3}
+          label={Blockly.Msg.rename_label_description}
+          value={description || ""}
+          onChange={(e) => setLocalDescription(e.target.value)}
+          sx={{ mt: 1, mb: 2 }}
+        />
+        <BoardTagSelect value={boards} onChange={setBoards} />
+      </Dialog>
+
+      <Dialog
+        open={dialog === "saveAsOwn"}
+        maxWidth="xs"
+        fullWidth
+        icon={<PersonOutlineIcon />}
+        title={Blockly.Msg.save_own_title}
+        content={Blockly.Msg.save_own_text}
+        onClose={closeDialog}
+        actions={
+          <>
+            <Button onClick={closeDialog} sx={{ textTransform: "none" }}>
+              {Blockly.Msg.button_cancel}
+            </Button>
+            <Button
+              variant="contained"
+              disableElevation
+              onClick={() => {
+                setDialog(null);
+                saveProject("project");
+              }}
+              sx={{ textTransform: "none", fontWeight: 600 }}
+            >
+              {Blockly.Msg.save_own_button}
+            </Button>
+          </>
+        }
+      />
+    </div>
+  );
 }
 
 SaveProject.propTypes = {
-  updateProject: PropTypes.func.isRequired,
-  setDescription: PropTypes.func.isRequired,
-  name: PropTypes.string,
-  description: PropTypes.string.isRequired,
-  xml: PropTypes.string.isRequired,
-  message: PropTypes.object.isRequired,
-  user: PropTypes.object,
+  style: PropTypes.object,
   project: PropTypes.object,
-  navigate: PropTypes.func.isRequired,
+  projectType: PropTypes.string,
 };
-
-const mapStateToProps = (state) => ({
-  name: state.workspace.name,
-  description: state.project.description,
-  xml: state.workspace.code.xml,
-  message: state.message,
-  user: state.auth.user,
-});
-
-export default withRouterV6(
-  connect(mapStateToProps, { updateProject, setDescription })(
-    withStyles(styles, { withTheme: true })(SaveProject),
-  ),
-);
