@@ -405,7 +405,8 @@ describe("Blockly Editor Page Tests", () => {
             clientY: y,
           });
           // drag 200px to the left → code column gets wider
-          cy.window()
+          // (fired on document; bubbles up to the window listeners)
+          cy.document()
             .trigger("pointermove", {
               ...pointer,
               clientX: x - 200,
