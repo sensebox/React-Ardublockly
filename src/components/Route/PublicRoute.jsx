@@ -1,23 +1,14 @@
 // src/components/Route/PublicRoute.jsx
-import React from "react";
-import { connect } from "react-redux";
 import PropTypes from "prop-types";
 
-function PublicRoute({ children, progress }) {
-  if (progress) {
-    return null; // oder Loader
-  }
-
+// Public pages don't depend on the auth state, so they render immediately.
+// Loading the user (e.g. via a stored token) happens in the background.
+function PublicRoute({ children }) {
   return children;
 }
 
 PublicRoute.propTypes = {
-  progress: PropTypes.bool,
   children: PropTypes.node.isRequired,
 };
 
-const mapStateToProps = (state) => ({
-  progress: state.auth.progress,
-});
-
-export default connect(mapStateToProps)(PublicRoute);
+export default PublicRoute;

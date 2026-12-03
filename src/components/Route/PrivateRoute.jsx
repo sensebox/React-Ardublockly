@@ -1,13 +1,14 @@
 import React from "react";
 import PropTypes from "prop-types";
 import { connect } from "react-redux";
+import RouteLoader from "./RouteLoader";
 import { Navigate, useLocation } from "react-router-dom";
 
 function PrivateRoute({ children, isAuthenticated, progress }) {
   const location = useLocation();
 
   if (progress) {
-    return null; // oder <LoadingSpinner />
+    return <RouteLoader />;
   }
 
   if (!isAuthenticated) {
