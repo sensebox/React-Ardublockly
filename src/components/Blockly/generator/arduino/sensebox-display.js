@@ -2,9 +2,12 @@ import * as Blockly from "blockly/core";
 import {
   barParts,
   cppText,
+  drawColor,
   emptyDesign,
+  HEIGHT,
   inputName,
   needsCp437,
+  WIDTH,
 } from "@/components/Blockly/fields/displayDesign";
 
 /*Display Blocks*/
@@ -378,7 +381,7 @@ Blockly.Generator.Arduino.forBlock["sensebox_display_designer"] = function (
     ) || fallback;
   const text = (shape, content) =>
     `display.setTextSize(${shape.size});\n` +
-    `display.setTextColor(${shape.color});\n` +
+    `display.setTextColor(${drawColor(shape, design.inverted)});\n` +
     `display.setCursor(${shape.x}, ${shape.y});\n` +
     `display.print(${content});\n`;
 
@@ -393,11 +396,14 @@ Blockly.Generator.Arduino.forBlock["sensebox_display_designer"] = function (
   }
 
   let code = "";
-  if (block.getFieldValue("CLEAR") === "TRUE") {
+  if (design.inverted) {
+    // white background; it covers the old content, so no clearDisplay()
+    code += `display.fillRect(0, 0, ${WIDTH}, ${HEIGHT}, WHITE);\n`;
+  } else if (block.getFieldValue("CLEAR") === "TRUE") {
     code += "display.clearDisplay();\n";
   }
   design.shapes.forEach((shape) => {
-    const { color } = shape;
+    const color = drawColor(shape, design.inverted);
     switch (shape.type) {
       case "line":
         code += `display.drawLine(${shape.x1}, ${shape.y1}, ${shape.x2}, ${shape.y2}, ${color});\n`;

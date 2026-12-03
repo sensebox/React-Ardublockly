@@ -85,20 +85,6 @@ describe("Display designer block", () => {
     pointerAt($element, x, y, "pointerup", 0);
   };
 
-  // Drags on the 128 x 64 canvas, in display pixels
-  const dragOnCanvas = (from, to) => {
-    cy.get('[data-testid="display-designer-canvas"]').then(($svg) => {
-      const rect = $svg[0].getBoundingClientRect();
-      const at = (point) => [
-        rect.left + ((point.x + 0.5) / 128) * rect.width,
-        rect.top + ((point.y + 0.5) / 64) * rect.height,
-      ];
-      pointerAt($svg, ...at(from), "pointerdown", 1);
-      pointerAt($svg, ...at(to), "pointermove", 1);
-      pointerAt($svg, ...at(to), "pointerup", 0);
-    });
-  };
-
   const generatedCode = (check) =>
     cy.window({ timeout: 10000 }).should((win) => {
       expect(win.monaco, "monaco loaded").to.exist;
@@ -171,19 +157,50 @@ describe("Display designer block", () => {
       timeout: 5000,
     }).should("be.visible");
 
-    // draw a rectangle from (10, 30) to (29, 41)
-    cy.get('[data-tool="rect"]').click();
-    dragOnCanvas({ x: 10, y: 30 }, { x: 29, y: 41 });
-    // place a new value placeholder with a single click
-    cy.get('[data-tool="value"]').click();
-    dragOnCanvas({ x: 60, y: 50 }, { x: 60, y: 50 });
-    cy.contains("li, div", "Wert 2").should("exist");
+    // the + buttons add elements in the middle of the display
+    cy.get('[data-add="rect"]').click();
+    cy.get('[data-testid="display-designer-toolbar"]').should("be.visible");
+    // move the selected rectangle with the arrow keys
+    cy.get('[data-testid="display-designer-canvas"]').type(
+      "{rightarrow}{rightarrow}{downarrow}",
+    );
+    // the element list shows the position
+    cy.contains("li", "Rechteck")
+      .find('[data-testid="element-position"]')
+      .should("have.text", "x 51 · y 25");
+    cy.get('[data-add="value"]').click();
+    cy.contains("li", "Wert 2").should("exist");
+    // texts are edited directly on the display (the keys go to a hidden
+    // input); a new text can be typed into right away
+    cy.get('[data-add="text"]').click();
+    cy.get('[data-testid="display-designer-text-input"]').should("have.focus");
+    cy.get('[data-testid="display-designer-text-input"]').type(
+      "{selectall}Hallo",
+      { force: true },
+    );
+    cy.get('[data-testid="display-designer-caret"]').should("exist");
+    cy.get('[data-testid="display-designer-text-input"]').type("{enter}", {
+      force: true,
+    });
+    cy.get('[data-testid="display-designer-text-input"]').should("not.exist");
+    // ... and in the element list
+    cy.get('[data-testid="element-title-input"]')
+      .filter((index, input) => input.value === "Hallo")
+      .clear()
+      .type("Hallo Welt{enter}");
+    // invert: white background, everything drawn in black
+    cy.get('[data-testid="display-designer-invert"]').click();
     cy.contains("button", "Übernehmen").click();
     cy.get('[data-testid="display-designer-canvas"]').should("not.exist");
 
     generatedCode((code) => {
-      expect(code).to.include("display.drawRect(10, 30, 20, 12, WHITE);");
-      expect(code).to.include("display.setCursor(60, 50);");
+      expect(code).to.include("display.fillRect(0, 0, 128, 64, WHITE);");
+      expect(code).not.to.include("display.clearDisplay();");
+      expect(code).to.include("display.drawRect(51, 25, 30, 16, BLACK);");
+      expect(code).to.include("display.setTextColor(BLACK);");
+      expect(code).to.include("display.setCursor(41, 25);");
+      expect(code).to.include("display.setCursor(52, 28);");
+      expect(code).to.include('display.print("Hallo Welt");');
       // the block attached to the existing placeholder is still connected
       expect(code).to.include("display.print(42);");
       expect(code).to.include('display.print("--");');
@@ -196,7 +213,8 @@ describe("Display designer block", () => {
     // one undo reverts the whole editing session
     cy.get(".undoWorkspace").click();
     generatedCode((code) => {
-      expect(code).not.to.include("display.drawRect(10, 30, 20, 12, WHITE);");
+      expect(code).not.to.include("display.drawRect(51, 25, 30, 16, BLACK);");
+      expect(code).to.include("display.clearDisplay();");
       expect(code).not.to.include('display.print("--");');
       expect(code).to.include("display.print(42);");
     });

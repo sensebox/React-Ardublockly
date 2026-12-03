@@ -9,6 +9,12 @@
  */
 
 import * as Blockly from "blockly/core";
+import {
+  OLED_HEIGHT,
+  OLED_WIDTH,
+  oledFrameMarkup,
+  oledPixelArea,
+} from "@/components/Blockly/helpers/oledFrame";
 
 export const WIDTH = 128;
 export const HEIGHT = 64;
@@ -19,7 +25,6 @@ export const BAR_STYLES = ["bar", "battery"];
 
 export const PIXEL_ON = "#ffffff";
 export const PIXEL_OFF = "#000000";
-export const PLACEHOLDER_COLOR = "#4fc3f7";
 
 const MAX_SHAPES = 100;
 const MAX_TEXT = 40;
@@ -30,6 +35,13 @@ export const isPlaceholder = (shape) => PLACEHOLDER_TYPES.includes(shape.type);
 export const inputName = (shape) => `VALUE${shape.id}`;
 export const placeholders = (design) => design.shapes.filter(isPlaceholder);
 export const emptyDesign = () => ({ shapes: [], nextId: 1 });
+
+/**
+ * Colour a shape is drawn with: an inverted design has a white background
+ * and swaps the colours of all its shapes.
+ */
+export const drawColor = (shape, inverted) =>
+  (shape.color === "BLACK") === Boolean(inverted) ? "WHITE" : "BLACK";
 
 const toInt = (value, fallback, min, max) => {
   const number = Math.round(Number(value));
@@ -183,7 +195,10 @@ export function sanitizeDesign(design) {
       nextId += 1;
     }
   });
-  return { shapes, nextId };
+  // only stored when set, so older designs keep their exact form
+  return design?.inverted === true
+    ? { shapes, nextId, inverted: true }
+    : { shapes, nextId };
 }
 
 export function parseDesign(text) {
@@ -279,8 +294,8 @@ export function barParts(shape, ratio) {
  * ({ tag, attrs, text }), so the same drawing is used by the React editor
  * and by the image preview on the block.
  */
-export function shapeElements(shape) {
-  const on = shape.color === "BLACK" ? PIXEL_OFF : PIXEL_ON;
+export function shapeElements(shape, inverted = false) {
+  const on = drawColor(shape, inverted) === "WHITE" ? PIXEL_ON : PIXEL_OFF;
   const outline = (x, y, w, h, stroke) => ({
     tag: "rect",
     attrs: {
@@ -358,20 +373,12 @@ export function shapeElements(shape) {
     case "text":
       return [text(shape.x, shape.y, shape.size, shape.text, on)];
     case "value":
-      return [
-        text(shape.x, shape.y, shape.size, shape.sample, PLACEHOLDER_COLOR),
-      ];
+      return [text(shape.x, shape.y, shape.size, shape.sample, on)];
     case "bar": {
       const parts = barParts(shape, 0.5);
       const elements = [
         outline(parts.body.x, parts.body.y, parts.body.w, parts.body.h, on),
-        filled(
-          parts.fill.x,
-          parts.fill.y,
-          parts.fill.w,
-          parts.fill.h,
-          PLACEHOLDER_COLOR,
-        ),
+        filled(parts.fill.x, parts.fill.y, parts.fill.w, parts.fill.h, on),
       ];
       if (parts.nub) {
         elements.push(
@@ -392,10 +399,22 @@ const escapeXml = (value) =>
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;");
 
-/** The design as an SVG data URI, used for the preview on the block. */
-export function designImage(design, scale = 2) {
+/** Where the 128 x 64 pixels sit on the drawing of the OLED module. */
+export const PIXEL_AREA = oledPixelArea(WIDTH, HEIGHT);
+
+/** Size in px of designImage when one display pixel is `scale` px wide. */
+export const designImageSize = (scale) => ({
+  width: Math.round((OLED_WIDTH / PIXEL_AREA.scale) * scale),
+  height: Math.round((OLED_HEIGHT / PIXEL_AREA.scale) * scale),
+});
+
+/**
+ * The design on the OLED module (same drawing as in senseBox:basic) as an
+ * SVG data URI, used for the preview on the block.
+ */
+export function designImage(design, scale = 1.5) {
   const elements = design.shapes
-    .flatMap(shapeElements)
+    .flatMap((shape) => shapeElements(shape, design.inverted))
     .map(({ tag, attrs, text }) => {
       const attributes = Object.entries(attrs)
         .map(([key, value]) => `${key}="${escapeXml(value)}"`)
@@ -405,13 +424,13 @@ export function designImage(design, scale = 2) {
         : `<${tag} ${attributes}>${escapeXml(text)}</${tag}>`;
     })
     .join("");
-  const width = WIDTH * scale + 4;
-  const height = HEIGHT * scale + 4;
+  const { width, height } = designImageSize(scale);
+  const { x, y, w, h } = PIXEL_AREA;
   const svg =
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="-2 -2 ${WIDTH + 4} ${HEIGHT + 4}">` +
-    `<rect x="-2" y="-2" width="${WIDTH + 4}" height="${HEIGHT + 4}" rx="2" fill="#444"/>` +
-    `<rect width="${WIDTH}" height="${HEIGHT}" fill="${PIXEL_OFF}"/>` +
-    `<svg x="0" y="0" width="${WIDTH}" height="${HEIGHT}" overflow="hidden">${elements}</svg>` +
+    `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${OLED_WIDTH} ${OLED_HEIGHT}">` +
+    oledFrameMarkup() +
+    `<svg x="${x}" y="${y}" width="${w}" height="${h}" viewBox="0 0 ${WIDTH} ${HEIGHT}" overflow="hidden">` +
+    `<rect width="${WIDTH}" height="${HEIGHT}" fill="${design.inverted ? PIXEL_ON : PIXEL_OFF}"/>${elements}</svg>` +
     `</svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svg)}`;
 }

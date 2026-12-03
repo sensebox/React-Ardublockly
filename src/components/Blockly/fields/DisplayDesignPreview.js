@@ -1,20 +1,21 @@
 import * as Blockly from "blockly/core";
 import {
   designImage,
+  designImageSize,
   emptyDesign,
-  HEIGHT,
-  WIDTH,
 } from "@/components/Blockly/fields/displayDesign";
 
-const SCALE = 2;
+// px per display pixel, roughly the size of the display blocks in senseBox:basic
+const SCALE = 1.5;
+const SIZE = designImageSize(SCALE);
 
 /** A derived preview of the block's design; only the mutation is saved. */
 export default class DisplayDesignPreview extends Blockly.FieldImage {
   constructor() {
     super(
       designImage(emptyDesign(), SCALE),
-      WIDTH * SCALE + 4,
-      HEIGHT * SCALE + 4,
+      SIZE.width,
+      SIZE.height,
       Blockly.Msg.sensebox_display_designer_open,
       (field) => {
         field.getSourceBlock().getField("EDITOR").showEditor();
