@@ -303,7 +303,7 @@ export const UI = {
   settings_language_en: "Englisch",
   settings_renderer: "Renderer",
   settings_renderer_text:
-    "Der eingestellte Renderer bestimmt das Aussehen der Blöcke. Es kann zwischen 'Geras' und 'Zelos' unterschieden werden, wobei 'Zelos' insbesondere für eine Touch-Anwendung geeignet ist.",
+    "Der eingestellte Renderer bestimmt das Aussehen der Blöcke. Es kann zwischen 'Thrasos' und 'Zelos' gewählt werden, wobei 'Zelos' insbesondere für eine Touch-Anwendung geeignet ist.",
   settings_statistics: "Statistiken",
   settings_statistics_text:
     "Die Anzeige von Statistiken zur Nutzung der Blöcke oberhalb der Arbeitsfläche kann ein- oder ausgeblendet werden.",
@@ -755,7 +755,7 @@ export const UI = {
     "Diese Webseite verwendet Cookies, um die Nutzung zu verbessern.",
   cookies_button: "Okay!",
   messages_login_error: "Gib eine E-Mail-Adresse und ein Passwort ein.",
-  settings_renderer_geras_hint: "Klassischer Blockly-Look",
+  settings_renderer_thrasos_hint: "Klassischer Blockly-Look",
   settings_renderer_zelos_hint: "Größere Blöcke, ideal für Touch",
   codeeditor_board_select: "Board auswählen",
   codeeditor_serial_monitor: "Serieller Monitor",

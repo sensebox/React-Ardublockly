@@ -69,6 +69,28 @@ describe("Blockly Editor Page Tests", () => {
     });
   });
 
+  it("[Gallery] shows breadcrumbs and toolbar in one bar", () => {
+    // wide enough for breadcrumbs and the full toolbar in one row
+    cy.viewport(1400, 900);
+    cy.visit("/gallery");
+
+    cy.get('a[href^="/gallery/"]', { timeout: 10000 }).first().click();
+    cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+
+    cy.get('nav[aria-label="breadcrumb"]').should("be.visible");
+    cy.get(".workspaceFunc").should("be.visible");
+    // both sit in the same row of the bar
+    cy.get('nav[aria-label="breadcrumb"]').then(($nav) => {
+      cy.get(".workspaceFunc").then(($toolbar) => {
+        const nav = $nav[0].getBoundingClientRect();
+        const toolbar = $toolbar[0].getBoundingClientRect();
+        expect(nav.top).to.be.lessThan(toolbar.bottom);
+        expect(toolbar.top).to.be.lessThan(nav.bottom);
+      });
+    });
+  });
+
   it("[Blockly] visits the faq page", () => {
     cy.visit("/faq");
 

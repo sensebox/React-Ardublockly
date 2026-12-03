@@ -294,7 +294,7 @@ export const UI = {
   settings_language_en: "English",
   settings_renderer: "Renderer",
   settings_renderer_text:
-    "The selected renderer determines the appearance of the blocks. A distinction can be made between 'Geras' and 'Zelos', whereby 'Zelos' is particularly suitable for a touch application.",
+    "The selected renderer determines the appearance of the blocks. You can choose between 'Thrasos' and 'Zelos', whereby 'Zelos' is particularly suitable for a touch application.",
   settings_statistics: "Statistics",
   settings_statistics_text:
     "The display of statistics on the usage of the blocks above the workspace can be shown or hidden.",
@@ -736,7 +736,7 @@ export const UI = {
   cookies_text: "This website uses cookies to enhance the user experience.",
   cookies_button: "Okay!",
   button_save: "Save",
-  settings_renderer_geras_hint: "Classic Blockly look",
+  settings_renderer_thrasos_hint: "Classic Blockly look",
   settings_renderer_zelos_hint: "Larger blocks, ideal for touch",
   codeeditor_board_select: "Select board",
   codeeditor_serial_monitor: "Serial monitor",

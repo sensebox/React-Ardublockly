@@ -80,22 +80,29 @@ class Project extends Component {
           minHeight: 0,
           display: "flex",
           flexDirection: "column",
-          // same gap to the navbar as the tab bar on the plain editor
+          // same gap to the navbar as the bar on the plain editor
           paddingTop: 16,
         }}
       >
-        {this.props.type !== "share" ? (
-          <Breadcrumbs
-            content={[
-              { link: `/${this.props.type}`, title: data },
-              {
-                link: this.props.location.pathname,
-                title: this.props.project.title,
-              },
-            ]}
-          />
-        ) : null}
-        <Home project={this.props.project} projectType={this.props.type} />
+        <Home
+          project={this.props.project}
+          projectType={this.props.type}
+          // breadcrumbs sit in the bar above the workspace
+          leading={
+            this.props.type !== "share" ? (
+              <Breadcrumbs
+                sx={{ mb: 0 }}
+                content={[
+                  { link: `/${this.props.type}`, title: data },
+                  {
+                    link: this.props.location.pathname,
+                    title: this.props.project.title,
+                  },
+                ]}
+              />
+            ) : null
+          }
+        />
       </div>
     ) : null;
   }

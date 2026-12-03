@@ -5,7 +5,6 @@ import * as Blockly from "blockly/core";
 import {
   Box,
   Button,
-  Divider,
   IconButton,
   InputBase,
   Tab,
@@ -21,6 +20,7 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 import Dialog from "@/components/ui/Dialog";
+import WorkspaceBar from "./WorkspaceBar";
 import {
   addTab,
   closeAllTabs,
@@ -161,30 +161,7 @@ function WorkspaceTabs({ actions }) {
 
   return (
     // Browser-like tab strip: rounded, bordered tabs on a tinted bar
-    <Box
-      sx={{
-        display: "flex",
-        alignItems: "center",
-        // the actions move below the tabs once both don't fit in one row
-        flexWrap: "wrap",
-        gap: 1,
-        p: 0.5,
-        borderRadius: 2.5,
-        bgcolor: "action.hover",
-        border: 1,
-        borderColor: "divider",
-      }}
-    >
-      {/* flex-basis 0: the tabs scroll instead of pushing the actions away */}
-      <Box
-        sx={{
-          flex: "1 1 0",
-          minWidth: 260,
-          display: "flex",
-          alignItems: "center",
-          gap: 1,
-        }}
-      >
+    <WorkspaceBar actions={actions}>
         <Tabs
           value={activeId}
           onChange={(event, id) => dispatch(switchTab(id))}
@@ -408,22 +385,6 @@ function WorkspaceTabs({ actions }) {
             {Blockly.Msg.tabs_close_all}
           </Button>
         )}
-      </Box>
-
-      {actions && (
-        <Box
-          sx={{
-            ml: "auto",
-            flexShrink: 0,
-            display: "flex",
-            alignItems: "center",
-            gap: 1,
-          }}
-        >
-          <Divider orientation="vertical" flexItem sx={{ my: 0.5 }} />
-          {actions}
-        </Box>
-      )}
 
       <Dialog
         open={tabToClose !== null}
@@ -456,7 +417,7 @@ function WorkspaceTabs({ actions }) {
           </>
         }
       />
-    </Box>
+    </WorkspaceBar>
   );
 }
 

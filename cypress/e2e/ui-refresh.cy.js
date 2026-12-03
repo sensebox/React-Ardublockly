@@ -36,8 +36,29 @@ describe("UI refresh", () => {
       .should("eq", "MCU");
   });
 
+  it("[Settings] falls back to Thrasos when Geras was stored", () => {
+    cy.visit("/settings", {
+      onBeforeLoad(win) {
+        win.localStorage.setItem("renderer", "geras");
+      },
+    });
+    cy.get('[data-testid="renderer-thrasos"]').should(
+      "have.attr",
+      "aria-checked",
+      "true",
+    );
+  });
+
   it("[Settings] selects a renderer via preview card and toggles switches", () => {
     cy.visit("/settings");
+
+    // Thrasos is the default, Geras is no longer offered
+    cy.get('[data-testid="renderer-thrasos"]').should(
+      "have.attr",
+      "aria-checked",
+      "true",
+    );
+    cy.get('[data-testid="renderer-geras"]').should("not.exist");
 
     cy.get('[data-testid="renderer-zelos"]').click();
     cy.get('[data-testid="renderer-zelos"]').should(
@@ -45,12 +66,16 @@ describe("UI refresh", () => {
       "aria-checked",
       "true",
     );
-    cy.get('[data-testid="renderer-geras"]').click();
-    cy.get('[data-testid="renderer-geras"]').should(
+    cy.get('[data-testid="renderer-thrasos"]').click();
+    cy.get('[data-testid="renderer-thrasos"]').should(
       "have.attr",
       "aria-checked",
       "true",
     );
+    cy.window()
+      .its("localStorage")
+      .invoke("getItem", "renderer")
+      .should("eq", "thrasos");
 
     // MUI switch inputs are visually hidden (opacity 0)
     cy.get("#sounds-selector").check({ force: true }).should("be.checked");

@@ -9,6 +9,7 @@ import { getActiveTab, setTabsEnabled } from "@/actions/tabActions";
 import WorkspaceStats from "../Workspace/WorkspaceStats";
 import WorkspaceToolbar from "../Workspace/WorkspaceToolbar";
 import WorkspaceTabs from "../Workspace/WorkspaceTabs";
+import WorkspaceBar from "../Workspace/WorkspaceBar";
 import BlocklyWindow from "../Blockly/BlocklyWindow";
 import CodeViewer from "../Workspace/CodeViewer";
 import DeviceSelection from "../DeviceSelection";
@@ -54,7 +55,9 @@ const saveCodeWidth = (value) => {
   }
 };
 
-function Home({ project, projectType }) {
+// `leading` is shown on the left of the bar when there are no tabs
+// (e.g. the breadcrumbs of a project)
+function Home({ project, projectType, leading = null }) {
   const dispatch = useDispatch();
   const store = useStore();
   // Tabs are only available on the plain editor, not for loaded projects
@@ -164,6 +167,20 @@ function Home({ project, projectType }) {
     maxWidth: { md: `${percent}%` },
   });
 
+  const barActions = (
+    <>
+      {statistics && <WorkspaceStats inline />}
+      <Box className="workspaceFunc">
+        <WorkspaceToolbar
+          project={project}
+          projectType={projectType}
+          // the name is edited in the tab on the plain editor
+          hideName={showTabs}
+        />
+      </Box>
+    </>
+  );
+
   const handleToggleDialog = () => {
     setOpen((prev) => !prev);
   };
@@ -188,43 +205,14 @@ function Home({ project, projectType }) {
         pb: 1,
       }}
     >
-      {showTabs ? (
-        // Tabs, statistics and toolbar share one bar
-        <Box sx={{ mt: 2, mb: 2 }}>
-          <WorkspaceTabs
-            actions={
-              <>
-                {statistics && <WorkspaceStats inline />}
-                <Box className="workspaceFunc">
-                  <WorkspaceToolbar
-                    project={project}
-                    projectType={projectType}
-                    hideName
-                  />
-                </Box>
-              </>
-            }
-          />
-        </Box>
-      ) : (
-        // flow-root keeps the floated stats/toolbar inside this box
-        <Box sx={{ display: "flow-root" }}>
-          {/* Workspace Stats */}
-          {statistics && (
-            <Box sx={{ float: "left", height: "40px", position: "relative" }}>
-              <WorkspaceStats />
-            </Box>
-          )}
-
-          {/* Toolbar */}
-          <Box
-            className="workspaceFunc"
-            sx={{ float: "right", height: "40px", mb: 2 }}
-          >
-            <WorkspaceToolbar project={project} projectType={projectType} />
-          </Box>
-        </Box>
-      )}
+      {/* Tabs or breadcrumbs, statistics and toolbar share one bar */}
+      <Box sx={{ mt: showTabs ? 2 : 0, mb: 2 }}>
+        {showTabs ? (
+          <WorkspaceTabs actions={barActions} />
+        ) : (
+          <WorkspaceBar actions={barActions}>{leading}</WorkspaceBar>
+        )}
+      </Box>
 
       {/* Blockly Workspace */}
       <Grid ref={rowRef} container spacing={2} sx={{ flex: 1, minHeight: 0 }}>
