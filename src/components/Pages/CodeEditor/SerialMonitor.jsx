@@ -348,7 +348,7 @@ const SerialMonitor = forwardRef(function SerialMonitor(props, ref) {
             "'JetBrains Mono', 'Fira Code', Menlo, Consolas, monospace",
           fontSize: 13,
           lineHeight: 1.6,
-          color: "#434F54",
+          color: "code.foreground",
           whiteSpace: "pre-wrap",
           wordBreak: "break-all",
         }}
@@ -362,7 +362,7 @@ const SerialMonitor = forwardRef(function SerialMonitor(props, ref) {
             {lines.map((line, i) => (
               <div key={i}>
                 {showTimestamps && (
-                  <Box component="span" sx={{ color: "#95A5A6", mr: 1.5 }}>
+                  <Box component="span" sx={{ color: "code.muted", mr: 1.5 }}>
                     {formatTime(line.time)} →
                   </Box>
                 )}

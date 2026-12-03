@@ -29,6 +29,11 @@ const theme = createTheme({
       warning: "#FFA000",
       warningDark: "#b37000",
       border: "#DDDDDD",
+      successLight: "#b9f6ca",
+    },
+    code: {
+      foreground: "#434F54",
+      muted: "#95A5A6",
     },
   },
   components: {

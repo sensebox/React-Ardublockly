@@ -11,6 +11,7 @@ import * as Blockly from "blockly/core";
 
 import { createNameId } from "mnemonic-id";
 import { initialXml } from "../../Blockly/initialXml.js";
+import { withoutUndo } from "../../Blockly/helpers/withoutUndo.js";
 
 import Snackbar from "../../Snackbar.jsx";
 import Dialog from "../../ui/Dialog.jsx";
@@ -35,11 +36,17 @@ export default function ResetWorkspace({ style, assessment }) {
 
   const resetWorkspace = () => {
     const workspace = Blockly.getMainWorkspace();
-    Blockly.Events.disable(); // https://groups.google.com/forum/#!topic/blockly/m7e3g0TC75Y
-    // if events are disabled, then the workspace will be cleared AND the blocks are not in the trashcan
     const xmlDom = Blockly.utils.xml.textToDom(initialXml);
-    Blockly.Xml.clearWorkspaceAndLoadFromXml(xmlDom, workspace);
-    Blockly.Events.enable();
+    // clear the undo history, otherwise undo would restore the old workspace
+    withoutUndo(workspace, () => {
+      Blockly.Events.disable(); // https://groups.google.com/forum/#!topic/blockly/m7e3g0TC75Y
+      // if events are disabled, then the workspace will be cleared AND the blocks are not in the trashcan
+      try {
+        Blockly.Xml.clearWorkspaceAndLoadFromXml(xmlDom, workspace);
+      } finally {
+        Blockly.Events.enable();
+      }
+    });
     workspace.options.maxBlocks = Infinity;
     dispatch(onChangeCode());
     dispatch(clearStats());
@@ -69,6 +76,7 @@ export default function ResetWorkspace({ style, assessment }) {
         </Button>
       ) : (
         <ToolbarIconButton
+          className="resetWorkspace"
           title={Blockly.Msg.tooltip_reset_workspace}
           onClick={() => setOpen(true)}
         >

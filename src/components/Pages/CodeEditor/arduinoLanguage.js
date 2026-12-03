@@ -4,8 +4,14 @@
  * teal, Arduino functions orange, comments grey.
  */
 
+import theme from "@/theme";
+
 export const ARDUINO_LANGUAGE = "arduino";
 export const ARDUINO_THEME = "arduino-light";
+
+// Text and comment colours, shared with the serial monitor via the MUI theme.
+const FOREGROUND = theme.palette.code.foreground;
+const MUTED = theme.palette.code.muted;
 
 const keywords = [
   "if",
@@ -334,27 +340,27 @@ export function registerArduino(monaco) {
       { token: "constant", foreground: "00979D" },
       { token: "predefined", foreground: "D35400" },
       { token: "predefined.function", foreground: "D35400" },
-      { token: "function", foreground: "434F54" },
-      { token: "identifier", foreground: "434F54" },
-      { token: "comment", foreground: "95A5A6", fontStyle: "italic" },
+      { token: "function", foreground: FOREGROUND.slice(1) },
+      { token: "identifier", foreground: FOREGROUND.slice(1) },
+      { token: "comment", foreground: MUTED.slice(1), fontStyle: "italic" },
       { token: "string", foreground: "005C5F" },
       { token: "string.include", foreground: "005C5F" },
       { token: "string.char", foreground: "005C5F" },
       { token: "string.escape", foreground: "00979D" },
       { token: "number", foreground: "8A7B52" },
-      { token: "operator", foreground: "434F54" },
-      { token: "delimiter", foreground: "434F54" },
+      { token: "operator", foreground: FOREGROUND.slice(1) },
+      { token: "delimiter", foreground: FOREGROUND.slice(1) },
     ],
     colors: {
       "editor.background": "#FFFFFF",
-      "editor.foreground": "#434F54",
+      "editor.foreground": FOREGROUND,
       "editor.lineHighlightBackground": "#F2F7F7",
       "editor.lineHighlightBorder": "#00000000",
       "editor.selectionBackground": "#7FCBCD66",
       "editor.inactiveSelectionBackground": "#7FCBCD33",
-      "editorCursor.foreground": "#434F54",
+      "editorCursor.foreground": FOREGROUND,
       "editorLineNumber.foreground": "#B8C2C4",
-      "editorLineNumber.activeForeground": "#434F54",
+      "editorLineNumber.activeForeground": FOREGROUND,
       "editorIndentGuide.background": "#ECF1F1",
       "editorIndentGuide.activeBackground": "#C9D2D2",
       "editorBracketMatch.background": "#7FCBCD40",

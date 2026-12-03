@@ -43,17 +43,24 @@ export default function OpenProject({ style }) {
       const workspace = Blockly.getMainWorkspace();
       if (!workspace) return;
 
-      workspace.clear();
-      dispatch(clearStats());
-
+      // record clearing and loading as one undo step, so a single undo
+      // restores the previous program
+      const previousGroup = Blockly.Events.getGroup();
+      Blockly.Events.setGroup(true);
       try {
-        Blockly.Xml.domToWorkspace(xmlDom, workspace);
-      } catch (e) {
-        console.error("XML could not be loaded:", e);
-      }
+        workspace.clear();
+        try {
+          Blockly.Xml.domToWorkspace(xmlDom, workspace);
+        } catch (e) {
+          console.error("XML could not be loaded:", e);
+        }
 
-      // Ensure start block exists after loading project
-      ensureStartBlock(workspace);
+        // Ensure start block exists after loading project
+        ensureStartBlock(workspace);
+      } finally {
+        Blockly.Events.setGroup(previousGroup || false);
+      }
+      dispatch(clearStats());
 
       setPending(null);
       setSnackbar({

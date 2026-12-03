@@ -375,6 +375,119 @@ describe("Blockly Editor Page Tests", () => {
       });
   });
 
+  it("[Blockly] undo after reset does not restore the previous workspace", () => {
+    cy.visit("/");
+    cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+    // let the reload after board selection finish – it clears the undo stack
+    cy.wait(500);
+
+    const blocks = () => cy.get(".blocklyBlockCanvas > .blocklyDraggable");
+    const block = () => blocks().first();
+
+    // drag the setup/loop block by (dx, dy) with real PointerEvents
+    const dragBlock = (dx, dy) =>
+      block()
+        .find(".blocklyPath")
+        .first()
+        .then(($path) => {
+          const rect = $path[0].getBoundingClientRect();
+          const x = rect.left + 20;
+          const y = rect.top + 20;
+          const pointer = {
+            eventConstructor: "PointerEvent",
+            pointerId: 1,
+            isPrimary: true,
+            pointerType: "mouse",
+            button: 0,
+            buttons: 1,
+            bubbles: true,
+            force: true,
+          };
+
+          cy.wrap($path).trigger("pointerdown", {
+            ...pointer,
+            clientX: x,
+            clientY: y,
+          });
+          cy.document()
+            .trigger("pointermove", {
+              ...pointer,
+              clientX: x + 30,
+              clientY: y + 30,
+            })
+            .trigger("pointermove", {
+              ...pointer,
+              clientX: x + dx,
+              clientY: y + dy,
+            })
+            .trigger("pointerup", {
+              ...pointer,
+              buttons: 0,
+              clientX: x + dx,
+              clientY: y + dy,
+            });
+        });
+
+    block()
+      .invoke("attr", "transform")
+      .then((initialTransform) => {
+        // two moves: undoing the second one would leave the block at the
+        // first drag position, which differs from the reset position
+        dragBlock(150, 120);
+        block().should("not.have.attr", "transform", initialTransform);
+        block()
+          .invoke("attr", "transform")
+          .then((firstMoveTransform) => {
+            dragBlock(100, 80);
+            block().should("not.have.attr", "transform", firstMoveTransform);
+          });
+
+        cy.get(".resetWorkspace").click();
+        cy.get('[role="dialog"] .MuiButton-containedError').click();
+        block().should("have.attr", "transform", initialTransform);
+
+        cy.get(".undoWorkspace").click();
+
+        // the moves from before the reset must not be replayed
+        blocks().should("have.length", 1);
+        block().should("have.attr", "transform", initialTransform);
+      });
+  });
+
+  it("[Blockly] undo after opening a file restores the previous program", () => {
+    cy.visit("/");
+    cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+    // let the reload after board selection finish – it clears the undo stack
+    cy.wait(500);
+
+    const xml = `<xml xmlns="https://developers.google.com/blockly/xml" board="MCU-S2">
+  <block type="arduino_functions" id="start" x="27" y="16"></block>
+  <block type="time_delay" id="delay" x="400" y="16"></block>
+</xml>`;
+    cy.get("#open-blocks").selectFile(
+      {
+        contents: Cypress.Buffer.from(xml),
+        fileName: "project.xml",
+        mimeType: "text/xml",
+      },
+      { force: true },
+    );
+    cy.get('[role="dialog"] .MuiButton-contained').click();
+
+    const blocks = () => cy.get(".blocklyBlockCanvas > .blocklyDraggable");
+    blocks().should("have.length", 2);
+    cy.get(".blocklyBlockCanvas .time_delay").should("exist");
+
+    cy.get(".undoWorkspace").click();
+
+    // one undo reverts the whole load: back to the initial setup/loop block
+    blocks().should("have.length", 1);
+    cy.get(".blocklyBlockCanvas .arduino_functions").should("exist");
+    cy.get(".blocklyBlockCanvas .time_delay").should("not.exist");
+  });
+
   it("[Blockly] resizes the code column via drag handle", () => {
     cy.viewport(1400, 900);
     cy.visit("/");

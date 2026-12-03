@@ -9,6 +9,8 @@ import {
   ToggleButtonGroup,
   Tooltip,
   Typography,
+  alpha,
+  useTheme,
 } from "@mui/material";
 import CheckIcon from "@mui/icons-material/Check";
 import CodeIcon from "@mui/icons-material/Code";
@@ -46,26 +48,27 @@ const editorOptions = {
 
 const signalStyles = (
   <GlobalStyles
-    styles={{
+    styles={(theme) => ({
       ".code-signal-line": {
-        backgroundColor: "rgba(78, 175, 71, 0.16)",
+        backgroundColor: alpha(theme.palette.senseboxColors.green, 0.16),
       },
       ".code-signal-gutter": {
-        borderLeft: "3px solid #4EAF47",
+        borderLeft: `3px solid ${theme.palette.senseboxColors.green}`,
         marginLeft: 3,
       },
       ".code-selected-line": {
-        backgroundColor: "rgba(58, 176, 232, 0.16)",
+        backgroundColor: alpha(theme.palette.senseboxColors.blue, 0.16),
       },
       ".code-selected-gutter": {
-        borderLeft: "3px solid #3ab0e8",
+        borderLeft: `3px solid ${theme.palette.senseboxColors.blue}`,
         marginLeft: 3,
       },
-    }}
+    })}
   />
 );
 
 const CodeViewer = () => {
+  const theme = useTheme();
   const arduino = useSelector((s) => s.workspace.code.arduino);
   const xml = useSelector((s) => s.workspace.code.xml);
   // "arduino" (default, main focus) or "xml"
@@ -119,7 +122,10 @@ const CodeViewer = () => {
           isWholeLine: true,
           className: "code-signal-line",
           linesDecorationsClassName: "code-signal-gutter",
-          overviewRuler: { color: "#4EAF47", position: 4 },
+          overviewRuler: {
+            color: theme.palette.senseboxColors.green,
+            position: 4,
+          },
         },
       })),
     );
@@ -141,7 +147,10 @@ const CodeViewer = () => {
           isWholeLine: true,
           className: "code-selected-line",
           linesDecorationsClassName: "code-selected-gutter",
-          overviewRuler: { color: "#3ab0e8", position: 4 },
+          overviewRuler: {
+            color: theme.palette.senseboxColors.blue,
+            position: 4,
+          },
         },
       })),
     );

@@ -5,6 +5,7 @@ import * as Blockly from "blockly/core";
 import { saveAs } from "file-saver";
 
 import Box from "@mui/material/Box";
+import { alpha } from "@mui/material/styles";
 import Button from "@mui/material/Button";
 import CircularProgress from "@mui/material/CircularProgress";
 import Divider from "@mui/material/Divider";
@@ -608,7 +609,9 @@ const CodeEditor = () => {
                   width: 7,
                   height: 7,
                   borderRadius: "50%",
-                  bgcolor: connected ? "#b9f6ca" : "rgba(255,255,255,0.45)",
+                  bgcolor: connected
+                    ? "feedback.successLight"
+                    : (theme) => alpha(theme.palette.common.white, 0.45),
                 }}
               />
               <Typography variant="caption">
