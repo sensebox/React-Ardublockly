@@ -43,8 +43,9 @@ const Separator = () => (
 /**
  * Compact pill-style breadcrumb trail.
  * `content` is a list of `{ link, title }`, the last entry is the current page.
+ * `sx` is merged into the outer nav (e.g. to drop the bottom margin).
  */
-export default function Breadcrumbs({ content }) {
+export default function Breadcrumbs({ content, sx }) {
   if (!content || content.length === 0) return null;
 
   const parents = content.slice(0, -1);
@@ -58,6 +59,8 @@ export default function Breadcrumbs({ content }) {
         display: "flex",
         mb: 2.5,
         maxWidth: "100%",
+        minWidth: 0,
+        ...sx,
       }}
     >
       <Box

@@ -11,11 +11,11 @@ import Typography from "@mui/material/Typography";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 
 // --- Block shapes for the preview -----------------------------------------
-// Simplified outlines of a statement block in each renderer: Geras has
+// Simplified outlines of a statement block in each renderer: Thrasos has
 // square corners and a small angular notch, Zelos rounded corners and a
 // wide, soft notch.
 
-const gerasPath = (x, y, w, h) =>
+const thrasosPath = (x, y, w, h) =>
   `M${x},${y} h8 l6,6 h8 l6,-6 H${x + w} V${y + h} H${x + 28} l-6,6 h-8 l-6,-6 H${x} Z`;
 
 const zelosPath = (x, y, w, h, r = 8) =>
@@ -49,7 +49,7 @@ function RendererPreview({ renderer }) {
         return (
           <g key={i}>
             <path
-              d={isZelos ? zelosPath(x, y, w, h) : gerasPath(x, y, w, h)}
+              d={isZelos ? zelosPath(x, y, w, h) : thrasosPath(x, y, w, h)}
               fill={color}
               stroke="rgba(0,0,0,0.25)"
               strokeWidth={isZelos ? 0.75 : 1}
@@ -84,7 +84,11 @@ function RendererPreview({ renderer }) {
 // --- Selector ---------------------------------------------------------------
 
 const OPTIONS = [
-  { value: "geras", label: "Geras", hintKey: "settings_renderer_geras_hint" },
+  {
+    value: "thrasos",
+    label: "Thrasos",
+    hintKey: "settings_renderer_thrasos_hint",
+  },
   { value: "zelos", label: "Zelos", hintKey: "settings_renderer_zelos_hint" },
 ];
 

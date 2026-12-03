@@ -8,6 +8,7 @@ import { ToolboxMcu } from "./ToolboxMcu";
 import { ToolboxEsp } from "./ToolboxEsp";
 import { ToolboxEye } from "./ToolboxEye";
 import { getColour } from "../helpers/colour";
+import { installFlyoutGroupBoxes } from "../helpers/flyoutGroupBox";
 import { Search } from "..";
 import "./ToolboxSearchCategory";
 import "./toolbox_styles.css";
@@ -252,6 +253,30 @@ const Toolbox = ({ workspace, toolbox }) => {
       }
     };
   }, [workspace, toolbox, selectedBoard, language, dispatch, aiModel?.code]);
+
+  // --- Highlight block groups (e.g. senseBox:edu S2 sensors) with a box ---
+  useEffect(() => {
+    if (!workspace) return;
+
+    let removeFlyoutGroupBoxes = null;
+    let retryTimeout = null;
+    let attempts = 0;
+
+    const install = () => {
+      const flyout = workspace.getToolbox?.()?.getFlyout?.();
+      if (flyout) {
+        removeFlyoutGroupBoxes = installFlyoutGroupBoxes(flyout);
+      } else if (attempts++ < 50) {
+        retryTimeout = setTimeout(install, 100);
+      }
+    };
+    install();
+
+    return () => {
+      clearTimeout(retryTimeout);
+      if (removeFlyoutGroupBoxes) removeFlyoutGroupBoxes();
+    };
+  }, [workspace]);
 
   const handleFileSelect = (event) => {
     const file = event.target.files[0];
