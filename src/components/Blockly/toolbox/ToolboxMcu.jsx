@@ -1,10 +1,13 @@
 import React from "react";
+import { useSelector } from "react-redux";
 import QwiicButtonCategory from "./QwiicButtonCategory";
 import { Block, Value, Field, Shadow, Category, Sep, Label, Button } from "..";
 import { getColour } from "../helpers/colour";
 import * as Blockly from "blockly/core";
 
 export const ToolboxMcu = () => {
+  // ToolboxMcu is shared by MCU and Mini; only the MCU comes as senseBox:edu
+  const isMcu = useSelector((state) => state.board.board) === "MCU";
   return (
     <>
       {/* ============================== SENSORS ============================== */}
@@ -12,20 +15,52 @@ export const ToolboxMcu = () => {
         name={Blockly.Msg.toolbox_sensors}
         colour={getColour().sensebox}
       >
-        <Block type="sensebox_sensor_temp_hum" />
-        <Block type="sensebox_sensor_uv_light" />
-        <Block type="sensebox_sensor_bmx055_accelerometer" />
-        <Block type="sensebox_sensor_icm20948" />
-        <Block type="sensebox_sensor_sds011" />
-        <Block type="sensebox_sensor_sps30" />
-        <Block type="sensebox_sensor_pressure" />
-        <Block type="sensebox_sensor_dps310" />
-        <Block type="sensebox_sensor_bme680_bsec" />
-        <Block type="sensebox_scd30" />
-        <Block type="sensebox_gps" />
-        <Block type="sensebox_sensor_ultrasonic_ranger" />
-        <Block type="sensebox_sensor_sound" />
-        <Block type="sensebox_button" />
+        {isMcu ? (
+          <>
+            {/* -------- Included in senseBox:edu -------- */}
+            <Label
+              text={Blockly.Msg.toolbox_label_edu_sensors}
+              web-class="toolboxLabelKit"
+            />
+            <Block type="sensebox_sensor_temp_hum" />
+            <Block type="sensebox_sensor_uv_light" />
+            <Block type="sensebox_sensor_dps310" />
+            <Block type="sensebox_sensor_ultrasonic_ranger" />
+            <Block type="sensebox_sensor_sound" />
+            <Block type="sensebox_button" />
+            <Sep gap="32" />
+            {/* -------- Other sensors -------- */}
+            <Label
+              text={Blockly.Msg.toolbox_label_other_sensors}
+              web-class="toolboxLabelOtherSensors"
+            />
+            <Block type="sensebox_sensor_bmx055_accelerometer" />
+            <Block type="sensebox_sensor_icm20948" />
+            <Block type="sensebox_sensor_sds011" />
+            <Block type="sensebox_sensor_sps30" />
+            <Block type="sensebox_sensor_pressure" />
+            <Block type="sensebox_sensor_bme680_bsec" />
+            <Block type="sensebox_scd30" />
+            <Block type="sensebox_gps" />
+          </>
+        ) : (
+          <>
+            <Block type="sensebox_sensor_temp_hum" />
+            <Block type="sensebox_sensor_uv_light" />
+            <Block type="sensebox_sensor_bmx055_accelerometer" />
+            <Block type="sensebox_sensor_icm20948" />
+            <Block type="sensebox_sensor_sds011" />
+            <Block type="sensebox_sensor_sps30" />
+            <Block type="sensebox_sensor_pressure" />
+            <Block type="sensebox_sensor_dps310" />
+            <Block type="sensebox_sensor_bme680_bsec" />
+            <Block type="sensebox_scd30" />
+            <Block type="sensebox_gps" />
+            <Block type="sensebox_sensor_ultrasonic_ranger" />
+            <Block type="sensebox_sensor_sound" />
+            <Block type="sensebox_button" />
+          </>
+        )}
         <Block type="sensebox_sensor_truebner_smt50" />
         <Block type="sensebox_sensor_watertemperature" />
         <Block type="sensebox_rg15_rainsensor" />
