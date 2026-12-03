@@ -29,6 +29,8 @@ import { useEffect, useState } from "react";
 import { Edit } from "@mui/icons-material";
 import { workspaceName } from "@/actions/workspaceActions";
 import BlocklyPreviewGenerator from "@/components/Gallery/BlocklyPreviewGenerator";
+import BoardTagSelect from "./BoardTagSelect";
+import BoardRibbon from "./BoardRibbon";
 
 const GalleryItem = ({ project }) => {
   const theme = useTheme();
@@ -45,11 +47,15 @@ const GalleryItem = ({ project }) => {
     project.description ?? "",
   );
 
+  const [boardsInput, setBoardsInput] = useState(project.boards ?? []);
+
   const [optimisticTitle, setOptimisticTitle] = useState(null);
   const [optimisticDesc, setOptimisticDesc] = useState(null);
+  const [optimisticBoards, setOptimisticBoards] = useState(null);
 
   const displayTitle = optimisticTitle ?? project.title;
   const displayDesc = optimisticDesc ?? project.description;
+  const displayBoards = optimisticBoards ?? project.boards ?? [];
 
   useEffect(() => {
     console.log(project);
@@ -61,6 +67,7 @@ const GalleryItem = ({ project }) => {
   const handleOpenRename = () => {
     setTitleInput(project.title ?? "");
     setDescriptionInput(project.description ?? ""); // ⬅️ neu
+    setBoardsInput(displayBoards);
     setOpenRename(true);
   };
 
@@ -71,11 +78,19 @@ const GalleryItem = ({ project }) => {
     // sofort anzeigen
     setOptimisticTitle(t);
     setOptimisticDesc(d);
+    setOptimisticBoards(boardsInput);
 
     // Redux-State befüllen, dann speichern
     dispatch(workspaceName(t));
     dispatch(setDescription(d));
-    dispatch(updateProject("gallery", project._id));
+    // send the project's own xml, otherwise the currently open workspace
+    // would overwrite the gallery project's code
+    dispatch(
+      updateProject("gallery", project._id, {
+        xml: project.xml,
+        boards: boardsInput,
+      }),
+    );
 
     setOpenRename(false);
   };
@@ -88,10 +103,12 @@ const GalleryItem = ({ project }) => {
           height: "100%",
           display: "flex",
           flexDirection: "column",
+          position: "relative",
           transition: "transform 0.2s, box-shadow 0.2s",
           "&:hover": { boxShadow: 6 },
         }}
       >
+        <BoardRibbon boards={displayBoards} />
         <CardActionArea
           component={Link}
           to={`/gallery/${project._id}`}
@@ -313,6 +330,7 @@ const GalleryItem = ({ project }) => {
             multiline
             minRows={3}
           />
+          <BoardTagSelect value={boardsInput} onChange={setBoardsInput} />
         </Box>
       </Dialog>
     </Grid>

@@ -6,7 +6,10 @@ import {
   FormControlLabel,
   Grid,
   IconButton,
+  InputLabel,
+  MenuItem,
   Pagination,
+  Select,
   TextField,
   Typography,
   useTheme,
@@ -17,6 +20,8 @@ import GalleryItem from "./GalleryItem";
 import Breadcrumbs from "@/components/ui/Breadcrumbs";
 import * as Blockly from "blockly";
 import { ArrowBackIos, ArrowForwardIos } from "@mui/icons-material";
+import { BOARD_OPTIONS } from "@/components/Blockly/helpers/boardOptions";
+import { projectMatchesBoard, toGalleryBoard } from "./galleryBoards";
 
 const PROJECTS_PER_PAGE = 12;
 
@@ -25,6 +30,7 @@ const GalleryHome = () => {
   const theme = useTheme();
   const projects = useSelector((state) => state.project.projects);
   const user = useSelector((state) => state.auth.user);
+  const selectedBoard = useSelector((state) => state.board.board);
 
   const allowedAuthors = [
     ...import.meta.env.VITE_PROJECTS_ALLOWED_AUTHORS.split(","),
@@ -34,6 +40,15 @@ const GalleryHome = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [onlyMyProjects, setOnlyMyProjects] = useState(false);
+  // "" = all boards
+  const [boardFilter, setBoardFilter] = useState(() =>
+    toGalleryBoard(selectedBoard),
+  );
+
+  useEffect(() => {
+    setBoardFilter(toGalleryBoard(selectedBoard));
+    setCurrentPage(1);
+  }, [selectedBoard]);
 
   useEffect(() => {
     dispatch(getProjects("gallery"));
@@ -45,6 +60,7 @@ const GalleryHome = () => {
       const isOwn = !onlyMyProjects || (user && project.creator === user.email);
       return isAllowed && isOwn;
     })
+    .filter((project) => projectMatchesBoard(project, boardFilter))
     .filter((project) =>
       project.title.toLowerCase().includes(searchQuery.toLowerCase()),
     );
@@ -92,6 +108,33 @@ const GalleryHome = () => {
           }}
           sx={{ flex: "0 1 80%" }}
         />
+
+        <FormControl sx={{ minWidth: 200 }}>
+          <InputLabel id="gallery-board-filter-label" shrink>
+            {Blockly.Msg.gallery_filter_board}
+          </InputLabel>
+          <Select
+            labelId="gallery-board-filter-label"
+            id="gallery-board-filter"
+            label={Blockly.Msg.gallery_filter_board}
+            value={boardFilter}
+            displayEmpty
+            notched
+            onChange={(e) => {
+              setBoardFilter(e.target.value);
+              setCurrentPage(1);
+            }}
+          >
+            <MenuItem value="">
+              {Blockly.Msg.gallery_filter_all_boards}
+            </MenuItem>
+            {BOARD_OPTIONS.map((board) => (
+              <MenuItem key={board.value} value={board.value}>
+                {board.label}
+              </MenuItem>
+            ))}
+          </Select>
+        </FormControl>
 
         {user && (
           <Box sx={{ display: "flex", alignItems: "center", gap: 1, ml: 2 }}>
