@@ -82,12 +82,6 @@ function Home({ project, projectType }) {
     Blockly.svgResize(workspace);
   });
 
-  // When viewing a project/gallery item, breadcrumbs add ~45px height
-  // and the tab bar on the plain editor ~44px
-  const workspaceHeight = project
-    ? "calc(100vh - 245px)"
-    : "calc(100vh - 244px)";
-
   const handleToggleDialog = () => {
     setOpen((prev) => !prev);
   };
@@ -102,34 +96,46 @@ function Home({ project, projectType }) {
   };
 
   return (
-    <Box>
-      {/* Workspace Stats */}
-      {statistics && (
-        <Box sx={{ float: "left", height: "40px", position: "relative" }}>
-          <WorkspaceStats />
-        </Box>
-      )}
+    // Fills the space between navbar and footer; the workspace takes the rest
+    <Box
+      sx={{
+        flex: 1,
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        pb: 1,
+      }}
+    >
+      {/* flow-root keeps the floated stats/toolbar inside this box */}
+      <Box sx={{ display: "flow-root" }}>
+        {/* Workspace Stats */}
+        {statistics && (
+          <Box sx={{ float: "left", height: "40px", position: "relative" }}>
+            <WorkspaceStats />
+          </Box>
+        )}
 
-      {/* Toolbar */}
-      <Box
-        className="workspaceFunc"
-        sx={{ float: "right", height: "40px", mb: 2 }}
-      >
-        <WorkspaceToolbar
-          project={project}
-          projectType={projectType}
-          hideName={showTabs}
-        />
+        {/* Toolbar */}
+        <Box
+          className="workspaceFunc"
+          sx={{ float: "right", height: "40px", mb: 2 }}
+        >
+          <WorkspaceToolbar
+            project={project}
+            projectType={projectType}
+            hideName={showTabs}
+          />
+        </Box>
+
+        {showTabs && (
+          <Box sx={{ clear: "both", mb: 1 }}>
+            <WorkspaceTabs />
+          </Box>
+        )}
       </Box>
 
-      {showTabs && (
-        <Box sx={{ clear: "both", mb: 1 }}>
-          <WorkspaceTabs />
-        </Box>
-      )}
-
       {/* Blockly Workspace */}
-      <Grid style={{ height: workspaceHeight }} container spacing={2}>
+      <Grid container spacing={2} sx={{ flex: 1, minHeight: 0 }}>
         <Grid item xs={12} md={codeOn ? 8 : 12} sx={{ position: "relative" }}>
           <Tooltip
             title={
@@ -162,9 +168,12 @@ function Home({ project, projectType }) {
             </IconButton>
           </Tooltip>
 
-          <Box className="blocklyWindow">
+          <Box
+            className="blocklyWindow"
+            sx={{ height: "100%", "& > div": { height: "100%" } }}
+          >
             <BlocklyWindow
-              blocklyCSS={{ height: workspaceHeight }}
+              blocklyCSS={{ height: "100%" }}
               initialXml={project ? project.xml : initialXml}
             />
           </Box>
@@ -175,7 +184,7 @@ function Home({ project, projectType }) {
             {/* Same height as the Blockly workspace so both columns line up */}
             <Box
               sx={{
-                height: workspaceHeight,
+                height: "100%",
                 display: "flex",
                 flexDirection: "column",
                 gap: 2,

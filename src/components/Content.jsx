@@ -7,7 +7,6 @@ import { En } from "./Blockly/msg/en";
 import Navbar from "./Navbar";
 import Routes from "./Route/Routes";
 import Cookies from "./Cookies";
-import Footer from "./Footer";
 import { setBoardHelper } from "./Blockly/helpers/board";
 import { FlashProvider } from "./Workspace/ToolbarItems/CompileAndUploadDialog/useFlash";
 
@@ -51,7 +50,6 @@ const Content = () => {
         </div>
       </FlashProvider>
       <Cookies />
-      <Footer />
     </div>
   );
 };

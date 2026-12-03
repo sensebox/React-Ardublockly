@@ -111,6 +111,23 @@ describe("Blockly Editor Page Tests", () => {
     // check if compile button exists
     cy.get('button[aria-label="Compile code"]').should("exist");
   });
+
+  it("[Blockly] shows legal links in the sidebar instead of a footer", () => {
+    cy.visit("/");
+    cy.get('img[alt="Sensebox ESP"]').click();
+
+    cy.get("footer").should("not.exist");
+
+    cy.get("button").find("svg.fa-bars").parents("button").click();
+    cy.get(".MuiDrawer-paper").within(() => {
+      cy.get('a[href="/impressum"]').should("be.visible");
+      cy.get('a[href="/privacy"]').should("be.visible");
+      cy.get('a[href="https://sensebox.de"]')
+        .should("be.visible")
+        .and("have.attr", "target", "_blank");
+      cy.get('a[href="/news"]').should("not.exist");
+    });
+  });
   // ✅ Extended board selection test (case-insensitive)
   boards.forEach((board) => {
     it(`[Blockly] selects ${board.name}`, () => {

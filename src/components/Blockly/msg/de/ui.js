@@ -467,6 +467,11 @@ export const UI = {
   navbar_account: "Konto",
   navbar_logout: "Abmelden",
   navbar_settings: "Einstellungen",
+  navbar_group_code: "Programmieren",
+  navbar_group_learn: "Lernen & Entdecken",
+  navbar_impressum: "Impressum",
+  navbar_privacy: "Datenschutz",
+  navbar_sensebox_website: "sensebox.de",
 
   navbar_connect_device: "senseBox verbinden",
   navbar_connecting_device: "Verbinde …",

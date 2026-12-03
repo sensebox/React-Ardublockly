@@ -74,7 +74,14 @@ class Project extends Component {
         <CircularProgress color="primary" />
       </Backdrop>
     ) : this.props.project ? (
-      <div>
+      <div
+        style={{
+          flex: 1,
+          minHeight: 0,
+          display: "flex",
+          flexDirection: "column",
+        }}
+      >
         {this.props.type !== "share" ? (
           <Breadcrumbs
             content={[
