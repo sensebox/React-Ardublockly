@@ -16,8 +16,6 @@ import MenuItem from "@mui/material/MenuItem";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
 import CheckIcon from "@mui/icons-material/Check";
-import ArrowForwardRoundedIcon from "@mui/icons-material/ArrowForwardRounded";
-import CheckRoundedIcon from "@mui/icons-material/CheckRounded";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import UsbIcon from "@mui/icons-material/Usb";
 import DeveloperBoardIcon from "@mui/icons-material/DeveloperBoard";
@@ -32,6 +30,8 @@ import RouterOutlinedIcon from "@mui/icons-material/RouterOutlined";
 import SaveAltIcon from "@mui/icons-material/SaveAlt";
 import TerminalIcon from "@mui/icons-material/Terminal";
 import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faClipboardCheck, faUpload } from "@fortawesome/free-solid-svg-icons";
 
 import store from "@/store";
 import { setBoard } from "@/actions/boardAction";
@@ -46,6 +46,8 @@ import {
   BOARD_OPTIONS,
   getBoardLabel,
 } from "@/components/Blockly/helpers/boardOptions";
+
+import ToolbarIconButton from "@/components/Workspace/ToolbarItems/ToolbarIconButton";
 
 import BottomPanel from "./BottomPanel";
 import {
@@ -296,14 +298,24 @@ const CodeEditor = () => {
     setPanel((current) => (current === name ? null : name));
 
   return (
-    <Box sx={{ pb: 3 }}>
+    // Fills the space below the navbar with the same bottom gap as the
+    // Blockly workspace (see Home.jsx)
+    <Box
+      sx={{
+        flex: 1,
+        minHeight: 0,
+        display: "flex",
+        flexDirection: "column",
+        pb: 1,
+      }}
+    >
       <DeviceSelection />
 
       <Box
         sx={{
           display: "flex",
           flexDirection: "column",
-          height: { md: "calc(100vh - 140px)" },
+          flex: { md: 1 },
           minHeight: 560,
           borderRadius: 3,
           border: 1,
@@ -327,27 +339,18 @@ const CodeEditor = () => {
             borderColor: "divider",
           }}
         >
-          <Tooltip title={compileLabel} arrow>
-            <IconButton
-              id="compile"
-              aria-label={compileLabel}
-              onClick={handleCompile}
-              sx={{
-                width: 40,
-                height: 40,
-                bgcolor: "primary.main",
-                color: "primary.contrastText",
-                boxShadow: "0 2px 8px rgba(78,175,71,0.35)",
-                transition: "all 0.2s ease-in-out",
-                "&:hover": {
-                  bgcolor: "primary.dark",
-                  transform: "scale(1.06)",
-                },
-              }}
-            >
-              {connected ? <ArrowForwardRoundedIcon /> : <CheckRoundedIcon />}
-            </IconButton>
-          </Tooltip>
+          {/* same compile button as the Blockly toolbar */}
+          <ToolbarIconButton
+            id="compile"
+            title={compileLabel}
+            onClick={handleCompile}
+            color="button.compile"
+          >
+            <FontAwesomeIcon
+              icon={connected ? faUpload : faClipboardCheck}
+              size="xs"
+            />
+          </ToolbarIconButton>
 
           <Button
             onClick={(e) => setBoardAnchor(e.currentTarget)}
