@@ -41,9 +41,11 @@ describe("MAX17048 battery gauge block", () => {
         .should("exist");
 
       cy.get('button[aria-label="Compile code"]').click();
+      // The MCU-Eye (ESP32-S3) build takes ~20s on an idle compiler, so leave
+      // headroom for a busy compiler service.
       cy.wait("@compile", {
         requestTimeout: 30000,
-        responseTimeout: 30000,
+        responseTimeout: 90000,
       }).then((interception) => {
         const { sketch } = interception.request.body;
         expect(sketch).to.include('#include "Adafruit_MAX1704X.h"');
