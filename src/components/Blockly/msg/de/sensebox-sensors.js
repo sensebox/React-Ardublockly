@@ -271,6 +271,17 @@ Die Messwerte für Temperatur, Luftfeuchtigkeit und Luftdruck können direkt ver
    */
   senseBox_icm20948: "Beschleunigungs-/Gyroskopsensor (ICM20948)",
   /**
+   * MAX17048 Akku-Ladestandsanzeige
+   */
+  senseBox_max17048: "Akku-Ladestand",
+  senseBox_max17048_value_voltage: "Spannung in V",
+  senseBox_max17048_value_soc: "Ladestand in %",
+  senseBox_max17048_value_chargerate: "Laderate in %/h",
+  senseBox_max17048_tooltip:
+    "Der MAX17048 misst den Zustand eines angeschlossenen LiPo-Akkus. Schließe ihn an einen der I2C-Anschlüsse an. Er liefert die Akkuspannung in Volt, den Ladestand in Prozent und die Laderate in Prozent pro Stunde (positiv beim Laden, negativ beim Entladen).",
+  senseBox_max17048_helpurl:
+    "https://docs.sensebox.de/docs/hardware/sensors/max17048", // TODO: docs page does not exist yet
+  /**
    * Camera
    */
   sensebox_eye_camera: "Kamerabild",

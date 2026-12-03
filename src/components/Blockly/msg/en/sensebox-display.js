@@ -73,4 +73,68 @@ export const DISPLAY = {
     "With this block you can draw a camera image on the display.",
   senseBox_display_helpurl:
     "https://docs.sensebox.de/en/blockly/blockly-display/",
+  /**
+   * Display designer
+   */
+  sensebox_display_designer: "Display design",
+  sensebox_display_designer_open: "Edit design…",
+  sensebox_display_designer_clear: "Clear display first",
+  sensebox_display_designer_tooltip:
+    "Design the screen in the display designer: draw lines, rectangles, circles and texts. Placeholders for values, bars and battery level become inputs on the block where you can attach e.g. sensor values. Put the block into “Print on display”.",
+  sensebox_display_designer_title: "Display designer",
+  sensebox_display_designer_hint:
+    "Add elements with + and move them right on the display. Click a selected text to type right on the display. Double-click other elements to open their settings.",
+  sensebox_display_designer_canvas: "Display canvas",
+  sensebox_display_designer_canvas_hint:
+    "Arrow keys move the selected element (with Shift by 8 pixels), Delete removes it.",
+  sensebox_display_designer_grid: "Grid",
+  sensebox_display_designer_invert: "Invert",
+  sensebox_display_designer_invert_tip:
+    "White background, black text and shapes",
+  sensebox_display_designer_elements: "Elements",
+  sensebox_display_designer_no_elements:
+    "Nothing on the display yet. Add something with + above.",
+  sensebox_display_designer_placeholder_input: "Input on the block",
+  sensebox_display_designer_clear_all: "Clear all",
+  sensebox_display_designer_cancel: "Cancel",
+  sensebox_display_designer_save: "Apply",
+  sensebox_display_designer_front: "Bring to front",
+  sensebox_display_designer_back: "Send to back",
+  sensebox_display_designer_duplicate: "Duplicate",
+  sensebox_display_designer_delete: "Delete",
+  sensebox_display_designer_settings: "Settings",
+  sensebox_display_designer_edit_text: "Change text",
+  sensebox_display_designer_click_to_edit: "Click to change",
+  sensebox_display_designer_size_smaller: "Smaller text",
+  sensebox_display_designer_size_larger: "Larger text",
+  sensebox_display_designer_add_text: "Text",
+  sensebox_display_designer_add_value: "Value",
+  sensebox_display_designer_add_bar: "Bar",
+  sensebox_display_designer_add_battery: "Battery",
+  sensebox_display_designer_add_line: "Line",
+  sensebox_display_designer_add_rect: "Rectangle",
+  sensebox_display_designer_add_circle: "Circle",
+  sensebox_display_designer_add_text_tip: "Add a fixed text",
+  sensebox_display_designer_add_value_tip:
+    "Placeholder for a value – adds an input to the block, e.g. for a sensor value",
+  sensebox_display_designer_add_bar_tip:
+    "Bar that shows a value – adds an input to the block",
+  sensebox_display_designer_add_battery_tip:
+    "Battery level symbol – adds an input to the block",
+  sensebox_display_designer_add_line_tip: "Add a line",
+  sensebox_display_designer_add_rect_tip: "Add a rectangle",
+  sensebox_display_designer_add_circle_tip: "Add a circle",
+  sensebox_display_designer_prop_text: "Text",
+  sensebox_display_designer_prop_name: "Name",
+  sensebox_display_designer_prop_name_hint: "Shown at the block input",
+  sensebox_display_designer_prop_sample: "Sample value",
+  sensebox_display_designer_prop_sample_hint:
+    "Preview only – the display shows the real value",
+  sensebox_display_designer_prop_min: "Minimum",
+  sensebox_display_designer_prop_max: "Maximum",
+  sensebox_display_designer_prop_filled: "Filled",
+  sensebox_display_designer_text_default: "Text",
+  sensebox_display_designer_value_default: "Value %1",
+  sensebox_display_designer_bar_default: "Bar %1",
+  sensebox_display_designer_battery_default: "Battery %1",
 };
