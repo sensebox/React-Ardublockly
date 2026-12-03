@@ -94,6 +94,8 @@ export const UI = {
   tooltip_share_blocks: "Blöcke teilen",
   tooltip_show_code: "Code anzeigen",
   tooltip_hide_code: "Code ausblenden",
+  tooltip_resize_code:
+    "Ziehen, um die Breite anzupassen. Doppelklick setzt sie zurück.",
   tooltip_delete_project: "Projekt löschen",
   tooltip_project_name: "Name des Projektes",
   tooltip_download_project: "Projekt herunterladen",
@@ -304,7 +306,7 @@ export const UI = {
   settings_language_en: "Englisch",
   settings_renderer: "Renderer",
   settings_renderer_text:
-    "Der eingestellte Renderer bestimmt das Aussehen der Blöcke. Es kann zwischen 'Geras' und 'Zelos' unterschieden werden, wobei 'Zelos' insbesondere für eine Touch-Anwendung geeignet ist.",
+    "Der eingestellte Renderer bestimmt das Aussehen der Blöcke. Es kann zwischen 'Thrasos' und 'Zelos' gewählt werden, wobei 'Zelos' insbesondere für eine Touch-Anwendung geeignet ist.",
   settings_statistics: "Statistiken",
   settings_statistics_text:
     "Die Anzeige von Statistiken zur Nutzung der Blöcke oberhalb der Arbeitsfläche kann ein- oder ausgeblendet werden.",
@@ -470,6 +472,11 @@ export const UI = {
   navbar_account: "Konto",
   navbar_logout: "Abmelden",
   navbar_settings: "Einstellungen",
+  navbar_group_code: "Programmieren",
+  navbar_group_learn: "Lernen & Entdecken",
+  navbar_impressum: "Impressum",
+  navbar_privacy: "Datenschutz",
+  navbar_sensebox_website: "sensebox.de",
 
   navbar_connect_device: "senseBox verbinden",
   navbar_connecting_device: "Verbinde …",
@@ -751,7 +758,7 @@ export const UI = {
     "Diese Webseite verwendet Cookies, um die Nutzung zu verbessern.",
   cookies_button: "Okay!",
   messages_login_error: "Gib eine E-Mail-Adresse und ein Passwort ein.",
-  settings_renderer_geras_hint: "Klassischer Blockly-Look",
+  settings_renderer_thrasos_hint: "Klassischer Blockly-Look",
   settings_renderer_zelos_hint: "Größere Blöcke, ideal für Touch",
   codeeditor_board_select: "Board auswählen",
   codeeditor_serial_monitor: "Serieller Monitor",

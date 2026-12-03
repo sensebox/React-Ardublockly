@@ -69,6 +69,28 @@ describe("Blockly Editor Page Tests", () => {
     });
   });
 
+  it("[Gallery] shows breadcrumbs and toolbar in one bar", () => {
+    // wide enough for breadcrumbs and the full toolbar in one row
+    cy.viewport(1400, 900);
+    cy.visit("/gallery");
+
+    cy.get('a[href^="/gallery/"]', { timeout: 10000 }).first().click();
+    cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+
+    cy.get('nav[aria-label="breadcrumb"]').should("be.visible");
+    cy.get(".workspaceFunc").should("be.visible");
+    // both sit in the same row of the bar
+    cy.get('nav[aria-label="breadcrumb"]').then(($nav) => {
+      cy.get(".workspaceFunc").then(($toolbar) => {
+        const nav = $nav[0].getBoundingClientRect();
+        const toolbar = $toolbar[0].getBoundingClientRect();
+        expect(nav.top).to.be.lessThan(toolbar.bottom);
+        expect(toolbar.top).to.be.lessThan(nav.bottom);
+      });
+    });
+  });
+
   it("[Blockly] visits the faq page", () => {
     cy.visit("/faq");
 
@@ -110,6 +132,23 @@ describe("Blockly Editor Page Tests", () => {
 
     // check if compile button exists
     cy.get('button[aria-label="Compile code"]').should("exist");
+  });
+
+  it("[Blockly] shows legal links in the sidebar instead of a footer", () => {
+    cy.visit("/");
+    cy.get('img[alt="Sensebox ESP"]').click();
+
+    cy.get("footer").should("not.exist");
+
+    cy.get("button").find("svg.fa-bars").parents("button").click();
+    cy.get(".MuiDrawer-paper").within(() => {
+      cy.get('a[href="/impressum"]').should("be.visible");
+      cy.get('a[href="/privacy"]').should("be.visible");
+      cy.get('a[href="https://sensebox.de"]')
+        .should("be.visible")
+        .and("have.attr", "target", "_blank");
+      cy.get('a[href="/news"]').should("not.exist");
+    });
   });
   // ✅ Extended board selection test (case-insensitive)
   boards.forEach((board) => {
@@ -333,6 +372,71 @@ describe("Blockly Editor Page Tests", () => {
         cy.get(".undoWorkspace").click();
 
         block().should("have.attr", "transform", initialTransform);
+      });
+  });
+
+  it("[Blockly] resizes the code column via drag handle", () => {
+    cy.viewport(1400, 900);
+    cy.visit("/");
+    cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+
+    const column = () => cy.get('[data-testid="code-resize-handle"]').parent();
+    const pointer = {
+      eventConstructor: "PointerEvent",
+      pointerId: 1,
+      isPrimary: true,
+      pointerType: "mouse",
+      button: 0,
+      buttons: 1,
+      force: true,
+    };
+
+    column()
+      .invoke("outerWidth")
+      .then((initialWidth) => {
+        cy.get('[data-testid="code-resize-handle"]').then(($handle) => {
+          const rect = $handle[0].getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + 100;
+          cy.wrap($handle).trigger("pointerdown", {
+            ...pointer,
+            clientX: x,
+            clientY: y,
+          });
+          // drag 200px to the left → code column gets wider
+          // (fired on document; bubbles up to the window listeners)
+          cy.document()
+            .trigger("pointermove", {
+              ...pointer,
+              clientX: x - 200,
+              clientY: y,
+            })
+            .trigger("pointerup", {
+              ...pointer,
+              buttons: 0,
+              clientX: x - 200,
+              clientY: y,
+            });
+        });
+
+        column()
+          .invoke("outerWidth")
+          .should("be.greaterThan", initialWidth + 100);
+
+        // the width survives a reload
+        cy.window()
+          .its("localStorage")
+          .invoke("getItem", "codeViewerWidth")
+          .should("not.be.null");
+        cy.reload();
+        column()
+          .invoke("outerWidth")
+          .should("be.greaterThan", initialWidth + 100);
+
+        // double-click resets to the default
+        cy.get('[data-testid="code-resize-handle"]').dblclick({ force: true });
+        column().invoke("outerWidth").should("be.closeTo", initialWidth, 5);
       });
   });
 
