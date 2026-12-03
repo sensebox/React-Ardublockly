@@ -169,7 +169,10 @@ describe("Display designer block", () => {
       .find('[data-testid="element-position"]')
       .should("have.text", "x 51 · y 25");
     cy.get('[data-add="value"]').click();
-    cy.contains("li", "Wert 2").should("exist");
+    // placeholder names are shown in editable inputs, not as text
+    cy.get('[data-testid="element-title-input"]').should(($inputs) =>
+      expect([...$inputs].map((input) => input.value)).to.include("Wert 2"),
+    );
     // texts are edited directly on the display (the keys go to a hidden
     // input); a new text can be typed into right away
     cy.get('[data-add="text"]').click();
