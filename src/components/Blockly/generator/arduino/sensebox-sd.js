@@ -140,10 +140,6 @@ Blockly.Generator.Arduino.forBlock["sensebox_esp32s2_sd_write_file"] =
   Blockly.Generator.Arduino.forBlock["sensebox_sd_write_file"];
 
 Blockly.Generator.Arduino.forBlock["sensebox_sd_osem"] = function () {
-  if (this.parentBlock_ != null) {
-    var filename = this.getSurroundParent().getFieldValue("Filename");
-  }
-
   var type = this.getFieldValue("type");
   var blocks = this.getDescendants();
   var branch = Blockly.Generator.Arduino.statementToCode(this, "DO");
@@ -187,7 +183,7 @@ void writeMeasurementsToSdCard(char* timeStamp) {
     for (uint8_t i = 0; i < num_measurements; i++) {
 sprintf_P(buffer, PSTR("%s,%9.2f,%s"), measurements[i].sensorId, measurements[i].value, timeStamp);         
       // transmit buffer to client
-      ${filename}.println(buffer);
+      sdFile.println(buffer);
     }
     // reset num_measurements
     num_measurements = 0;
@@ -204,13 +200,15 @@ void saveValues() {
 `;
     var code = "";
     code += branch;
-    code += "saveValues();";
+    code += "saveValues();\n";
   } else if (type === "Mobile") {
     /**
      * add mobile functions here
      */
-    Blockly.Generator.Arduino.libraries_["dtostrf.h"] =
-      "#include <avr/dtostrf.h>";
+    // dtostrf() lives in stdlib.h on ESP32, but in avr/dtostrf.h on SAMD21
+    Blockly.Generator.Arduino.libraries_["dtostrf.h"] = isEsp32s2Board()
+      ? "#include <stdlib.h>"
+      : "#include <avr/dtostrf.h>";
     var lat = Blockly.Generator.Arduino.valueToCode(
       this,
       "lat",
@@ -257,7 +255,7 @@ void writeMeasurementsToSdCard(char* timeStamp, int32_t latitudes, int32_t longi
             dtostrf(latitude, 8, 7, lat);
             sprintf_P(buffer, PSTR("%s,%9.2f,%s,%02s,%02s"),  measurements[i].sensorId, measurements[i].value, timeStamp, lng, lat);
             // transmit buffer to client
-            ${filename}.println(buffer);
+            sdFile.println(buffer);
             }
             // reset num_measurements
             num_measurements = 0;

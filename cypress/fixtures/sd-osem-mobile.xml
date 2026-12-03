@@ -1,0 +1,44 @@
+<xml xmlns="https://developers.google.com/blockly/xml" board="MCU-S2">
+  <block type="arduino_functions" id="start" x="27" y="16">
+    <statement name="LOOP_FUNC">
+      <block type="sensebox_sd_open_file" id="open">
+        <field name="extension">csv</field>
+        <value name="FILENAME">
+          <block type="text" id="fname">
+            <field name="TEXT">Data</field>
+          </block>
+        </value>
+        <statement name="SD">
+          <block type="sensebox_sd_osem" id="osem">
+            <field name="type">Mobile</field>
+            <value name="timeStamp">
+              <block type="text" id="ts">
+                <field name="TEXT">2026-01-01T00:00:00Z</field>
+              </block>
+            </value>
+            <value name="lat">
+              <block type="math_number" id="lat">
+                <field name="NUM">515000000</field>
+              </block>
+            </value>
+            <value name="lng">
+              <block type="math_number" id="lng">
+                <field name="NUM">76000000</field>
+              </block>
+            </value>
+            <statement name="DO">
+              <block type="sensebox_sd_save_for_osem" id="save">
+                <field name="SensorID">5f1a2b3c4d5e6f7a8b9c0abc</field>
+                <value name="Value">
+                  <block type="math_number" id="val">
+                    <field name="NUM">21.5</field>
+                  </block>
+                </value>
+              </block>
+            </statement>
+          </block>
+        </statement>
+      </block>
+    </statement>
+  </block>
+</xml>
