@@ -25,6 +25,7 @@ export const ToolboxEsp = () => {
         <Block type="sensebox_esp32s2_accelerometer" />
         <Block type="sensebox_tof_imager" />
         <Block type="sensebox_button" />
+        <Block type="sensebox_sensor_max17048" />
         <Sep gap="32" />
         {/* -------- Other sensors -------- */}
         <Label
@@ -33,7 +34,6 @@ export const ToolboxEsp = () => {
         />
         <Block type="sensebox_sensor_sps30" />
         <Block type="sensebox_sensor_bme680_bsec" />
-        <Block type="sensebox_sensor_max17048" />
         <Block type="sensebox_scd30" />
         <Block type="sensebox_gps" />
         <Block type="sensebox_sensor_ultrasonic_ranger" />

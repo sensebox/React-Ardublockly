@@ -273,7 +273,7 @@ Die Messwerte für Temperatur, Luftfeuchtigkeit und Luftdruck können direkt ver
   /**
    * MAX17048 Akku-Ladestandsanzeige
    */
-  senseBox_max17048: "Akku-Ladestand (MAX17048)",
+  senseBox_max17048: "Akku-Ladestand",
   senseBox_max17048_value_voltage: "Spannung in V",
   senseBox_max17048_value_soc: "Ladestand in %",
   senseBox_max17048_value_chargerate: "Laderate in %/h",

@@ -280,7 +280,7 @@ The measured values for temperature, humidity and air pressure can be used direc
   /**
    * MAX17048 battery fuel gauge
    */
-  senseBox_max17048: "Battery gauge (MAX17048)",
+  senseBox_max17048: "Battery level",
   senseBox_max17048_value_voltage: "Voltage in V",
   senseBox_max17048_value_soc: "Charge level in %",
   senseBox_max17048_value_chargerate: "Charge rate in %/h",

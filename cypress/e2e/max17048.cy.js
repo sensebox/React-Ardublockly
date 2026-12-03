@@ -14,7 +14,7 @@ describe("MAX17048 battery gauge block", () => {
       cy.get(".blocklyMainBackground", { timeout: 8000 }).should("exist");
       cy.contains(".blocklyToolboxCategory", /^Sensoren$/).click();
       cy.get(".blocklyFlyout .blocklyText")
-        .contains(/Akku-Ladestand\s+\(MAX17048\)/)
+        .contains(/^Akku-Ladestand$/)
         .should("exist");
     });
 
