@@ -776,4 +776,9 @@ export const UI = {
   codeviewer_copied: "Copied!",
   tooltip_documentation: "Open documentation",
   tooltip_select_block: "Click on a block to learn more about it here.",
+  docs_copy_xml: "Copy XML for documentation",
+  docs_open_in_blockly: "Open in Blockly",
+  open_link_invalid:
+    "The link doesn't contain a valid Blockly program. It may not have been copied completely.",
+  open_link_to_editor: "Go to the editor",
 };

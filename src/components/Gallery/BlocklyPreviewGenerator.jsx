@@ -6,6 +6,50 @@ import "@/components/Blockly/blocks/index";
 import "@/components/Blockly/generator/basic/index";
 import "@/components/Blockly/generator/arduino/index";
 
+// Styles that Blockly sets with CSS and that the SVG needs inline
+const INLINE_STYLE_PROPERTIES = [
+  "fill",
+  "fill-opacity",
+  "stroke",
+  "stroke-width",
+  "stroke-opacity",
+  "opacity",
+  "display",
+  "font-family",
+  "font-size",
+  "font-weight",
+  "dominant-baseline",
+  "text-anchor",
+  "white-space",
+];
+
+/**
+ * Copies the computed styles of all elements of `source` onto the same
+ * elements of its clone `target`.
+ * @param {Element} source rendered element
+ * @param {Element} target clone of source
+ */
+const inlineStyles = (source, target) => {
+  const sources = [source, ...source.querySelectorAll("*")];
+  const targets = [target, ...target.querySelectorAll("*")];
+  sources.forEach((element, i) => {
+    const computed = window.getComputedStyle(element);
+    const style = INLINE_STYLE_PROPERTIES.map(
+      (property) => `${property}:${computed.getPropertyValue(property)}`,
+    ).join(";");
+    targets[i].setAttribute("style", style);
+  });
+};
+
+// Previews are generated one after another: while a preview waits for
+// Blockly's events it is the main workspace, which some blocks use in onchange
+let previewQueue = Promise.resolve();
+const enqueuePreview = (task) => {
+  const run = previewQueue.then(task, task);
+  previewQueue = run.catch(() => {});
+  return run;
+};
+
 /**
  * BlocklyPreviewGenerator
  * Erstellt ein SVG-Preview eines Blockly-Programms aus XML
@@ -14,8 +58,9 @@ import "@/components/Blockly/generator/arduino/index";
  * @param {string} xml - Blockly XML String
  * @param {string} title - Titel des Projekts (wird bei Fehler angezeigt)
  * @param {function} onSvgGenerated - Callback mit dem generierten SVG (optional)
- * @param {number} maxWidth - Maximale Breite des Containers (optional)
- * @param {number} maxHeight - Maximale Höhe des Containers (optional)
+ * @param {?number} maxWidth - Maximale Breite des Containers (optional, null = keine)
+ * @param {?number} maxHeight - Maximale Höhe des Containers (optional, null = keine)
+ * @param {boolean} upscale - Kleine Programme vergrößern (optional, sonst nur verkleinern)
  * @returns {React.ReactElement}
  */
 const BlocklyPreviewGenerator = ({
@@ -24,6 +69,7 @@ const BlocklyPreviewGenerator = ({
   onSvgGenerated,
   maxWidth = 400,
   maxHeight = 300,
+  upscale = true,
 }) => {
   const containerRef = useRef(null);
   const [svg, setSvg] = useState("");
@@ -35,108 +81,87 @@ const BlocklyPreviewGenerator = ({
       return;
     }
 
-    try {
-      generatePreview();
-    } catch (err) {
+    let cancelled = false;
+    enqueuePreview(() => generatePreview(() => cancelled)).catch((err) => {
       console.error("Error generating preview:", err);
-      setError(err.message);
-    }
+      if (!cancelled) setError(err.message);
+    });
+    return () => {
+      cancelled = true;
+    };
   }, [xml]);
 
-  const generatePreview = () => {
-    // Erstelle einen isolierten Blockly-Workspace ohne UI
+  // isCancelled: true if the xml changed or the preview was removed meanwhile
+  const generatePreview = async (isCancelled) => {
+    if (isCancelled()) return;
+    // Render off-screen but not with display: none, so Blockly can measure
+    // the texts and the browser computes the styles of the blocks
     const container = document.createElement("div");
-    container.style.display = "none";
+    Object.assign(container.style, {
+      position: "fixed",
+      left: "-10000px",
+      top: "0",
+      width: "1000px",
+      height: "1000px",
+      visibility: "hidden",
+    });
     document.body.appendChild(container);
 
+    // inject() makes the preview the main workspace, restore it afterwards
+    const mainWorkspace = Blockly.getMainWorkspace();
+    let workspace;
     try {
-      // Injiziere Blockly in den unsichtbaren Container
-      const workspace = Blockly.inject(container, {
+      workspace = Blockly.inject(container, {
         media: __BLOCKLY_MEDIA_PATH__,
         renderer: "thrasos",
+        readOnly: true,
+        sounds: false,
       });
 
-      // Laden des XML mit Error-Handling
-      let dom;
       try {
-        dom = Blockly.utils.xml.textToDom(xml);
-        Blockly.Xml.domToWorkspace(dom, workspace);
+        Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), workspace);
       } catch (xmlError) {
-        workspace.dispose();
         throw new Error("Ungültiges XML-Format");
       }
+      // Wait for the change events (some blocks fill in fields in onchange,
+      // e.g. the variable type) and the re-rendering they cause
+      // (Blockly fires events in requestAnimationFrame + setTimeout)
+      await new Promise((resolve) =>
+        requestAnimationFrame(() => setTimeout(resolve, 0)),
+      );
+      await Blockly.renderManagement.finishQueuedRenders();
+      if (isCancelled()) return;
 
-      // Hole den SVG Canvas
-      const canvas = workspace.svgBlockCanvas_;
-      if (!canvas) {
-        throw new Error("Canvas nicht gefunden");
+      const canvas = workspace.getCanvas();
+      // Bounds in the coordinates of the canvas, without its transform
+      const bbox = canvas.getBBox();
+      if (!bbox.width || !bbox.height) {
+        throw new Error("Keine Blöcke gefunden");
       }
 
-      // Klone den Canvas und entferne Transform
+      // Copy the computed styles onto the clone, so the SVG looks like the
+      // blocks in the workspace without Blockly's stylesheets
       const clonedCanvas = canvas.cloneNode(true);
       clonedCanvas.removeAttribute("transform");
+      inlineStyles(canvas, clonedCanvas);
 
-      // Sammle Blockly CSS-Styles
-      let cssContent = "";
-      const styles = document.getElementsByTagName("style");
-      for (let i = 0; i < styles.length; i++) {
-        if (/^blockly.*$/.test(styles[i].id)) {
-          cssContent += styles[i].firstChild.data.replace(/\..* \./g, ".");
-        }
-      }
-
-      // Zusätzliche CSS für korrektes Rendering
-      cssContent += `
-        .blocklyPath {
-          fill-opacity: 1;
-        }
-        .blocklyPathDark {
-          display: flex;
-        }
-        .blocklyPathLight {
-          display: flex;
-        }
-        .blocklyText {
-          font-family: sans-serif;
-          font-size: 6pt;
-        }
-        .blocklyNonEditableText {
-          font-family: sans-serif;
-          font-size: 6pt;
-        }
-      `;
-
-      const css = `<defs><style type="text/css" xmlns="http://www.w3.org/1999/xhtml"><![CDATA[${cssContent}]]></style></defs>`;
-
-      // Berechne die genauen Bounds des Inhalts
-      const tempSvg = document.createElementNS(
-        "http://www.w3.org/2000/svg",
-        "svg",
-      );
-      tempSvg.style.position = "absolute";
-      tempSvg.style.left = "-9999px";
-      tempSvg.appendChild(clonedCanvas.cloneNode(true));
-      document.body.appendChild(tempSvg);
-
-      const bbox = tempSvg.getBBox();
-      document.body.removeChild(tempSvg);
-
-      // Padding um die Blöcke
       const padding = 5;
-      const finalX = bbox.x - padding;
-      const finalY = bbox.y - padding;
-      const finalWidth = bbox.width + padding * 2;
-      const finalHeight = bbox.height + padding * 2;
-
-      // Serialisiere den Canvas zu SVG
+      const width = bbox.width + padding * 2;
+      const height = bbox.height + padding * 2;
+      const viewBox = [bbox.x - padding, bbox.y - padding, width, height].join(
+        " ",
+      );
+      // Without upscale the SVG keeps its natural size and only shrinks
+      const size = upscale
+        ? 'style="width: 100%; height: 100%;"'
+        : `width="${width}" height="${height}" style="max-width: 100%; max-height: 100%;"`;
       const content = new XMLSerializer().serializeToString(clonedCanvas);
 
-      // Erstelle das finale SVG - ohne feste Größe, responsive mit viewBox
-      const svgString = `<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" 
-        viewBox="${finalX} ${finalY} ${finalWidth} ${finalHeight}"
+      // Responsive SVG
+      const svgString = `<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+        viewBox="${viewBox}"
         preserveAspectRatio="xMidYMid meet"
-        style="width: 100%; height: 100%;">
-        ${css}
+        ${size}>
         ${content}
       </svg>`;
 
@@ -147,10 +172,9 @@ const BlocklyPreviewGenerator = ({
       if (onSvgGenerated) {
         onSvgGenerated(svgString);
       }
-
-      // Dispose Workspace
-      workspace.dispose();
     } finally {
+      workspace?.dispose();
+      if (mainWorkspace) Blockly.common.setMainWorkspace(mainWorkspace);
       document.body.removeChild(container);
     }
   };
@@ -263,8 +287,8 @@ const BlocklyPreviewGenerator = ({
         justifyContent: "center",
         width: "100%",
         height: "100%",
-        maxWidth: `${maxWidth}px`,
-        maxHeight: `${maxHeight}px`,
+        maxWidth: maxWidth ? `${maxWidth}px` : undefined,
+        maxHeight: maxHeight ? `${maxHeight}px` : undefined,
         overflow: "hidden",
       }}
       dangerouslySetInnerHTML={{ __html: DOMPurify.sanitize(svg) }}
@@ -278,6 +302,7 @@ BlocklyPreviewGenerator.propTypes = {
   onSvgGenerated: PropTypes.func,
   maxWidth: PropTypes.number,
   maxHeight: PropTypes.number,
+  upscale: PropTypes.bool,
 };
 
 export default BlocklyPreviewGenerator;
