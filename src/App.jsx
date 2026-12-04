@@ -10,6 +10,7 @@ import theme from "./theme";
 
 import Content from "./components/Content";
 import EmbeddedBlockly from "./components/EmbeddedBlockly";
+import DocsEmbeddedBlockly from "./components/DocsEmbeddedBlockly";
 import RouteHandler from "./components/RouteHandler";
 import { setCompiler } from "./actions/generalActions";
 import BasicEmbedded from "./components/BasicBlockly/BasicEmbedded";
@@ -39,6 +40,10 @@ class App extends Component {
                   <Route
                     path="/embedded/share/:shareId"
                     element={<EmbeddedBlockly />}
+                  />
+                  <Route
+                    path="/embedded/docs"
+                    element={<DocsEmbeddedBlockly />}
                   />
                   <Route path="/embedded" element={<EmbeddedBlockly />} />
                   <Route path="/embeddedbasic" element={<BasicPage />} />

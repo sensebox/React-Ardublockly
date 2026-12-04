@@ -802,4 +802,9 @@ export const UI = {
   tooltip_documentation: "Zur Dokumentation",
   tooltip_select_block:
     "Klicke auf einen Block, um hier mehr über ihn zu erfahren.",
+  docs_copy_xml: "XML für die Doku kopieren",
+  docs_open_in_blockly: "In Blockly öffnen",
+  open_link_invalid:
+    "Der Link enthält kein gültiges Blockly-Programm. Er ist vielleicht unvollständig kopiert worden.",
+  open_link_to_editor: "Zum Editor",
 };

@@ -1,0 +1,22 @@
+<xml xmlns="https://developers.google.com/blockly/xml" board="MCU-S2">
+  <block type="arduino_functions" id="start" x="20" y="20"></block>
+  <block type="text_join" id="join" x="420" y="20" disabled-reasons="ORPHANED_BLOCK">
+    <mutation items="2"></mutation>
+  </block>
+  <block type="time_delay" id="wait" x="420" y="200" disabled-reasons="ORPHANED_BLOCK">
+    <value name="DELAY_TIME_MILI">
+      <block type="math_number" id="n1">
+        <field name="NUM">500</field>
+      </block>
+    </value>
+    <next>
+      <block type="time_delay" id="wait2">
+        <value name="DELAY_TIME_MILI">
+          <block type="math_number" id="n2">
+            <field name="NUM">700</field>
+          </block>
+        </value>
+      </block>
+    </next>
+  </block>
+</xml>

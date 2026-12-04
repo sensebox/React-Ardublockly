@@ -201,3 +201,16 @@ export const closeAllTabs = () => (dispatch, getState) => {
   undoHistory.clear();
   dispatch(activateTab(tab));
 };
+
+// Opens a program (e.g. from an "Open in Blockly" link) in a new tab, so the
+// user's other programs stay untouched. Only used while the editor isn't
+// mounted: the editor then loads the new active tab.
+// Returns false if no more tabs can be opened.
+export const openXmlInNewTab = (xml, board) => (dispatch, getState) => {
+  if (getState().tabs.tabs.length >= MAX_TABS) return false;
+  const tab = { ...createEmptyTab(board || getState().board.board), xml };
+  dispatch({ type: ADD_TAB, payload: { tab } });
+  // otherwise the editor would take over the current board for the tab
+  if (tab.board) dispatch(setBoard(tab.board));
+  return true;
+};
