@@ -870,7 +870,7 @@ export const UI = {
   classroom_my_subtitle: "Angemeldet als",
   classroom_my_empty_title: "Du hast noch keine Projekte gespeichert.",
   classroom_my_empty_text:
-    "Baue ein Programm und klicke in der Werkzeugleiste auf Speichern – dann erscheint es hier.",
+    "Baue ein Programm und klicke in der Werkzeugleiste auf Speichern.",
   classroom_project_rename: "Umbenennen",
   classroom_project_delete: "Projekt löschen",
   classroom_project_delete_text:
@@ -879,5 +879,12 @@ export const UI = {
   classroom_save_tooltip:
     "Im Klassenraum speichern (wird auch automatisch gespeichert)",
   classroom_save_success: "Im Klassenraum gespeichert.",
+  classroom_save_dialog_title: "Im Klassenraum speichern",
+  classroom_save_dialog_where:
+    "Dein Projekt wird im Klassenraum %1 unter dem Spitznamen %2 gespeichert.",
+  classroom_save_status_new: "Noch nicht gespeichert",
+  classroom_save_status_unsaved: "Ungespeicherte Änderungen",
+  classroom_save_status_just: "Gerade gespeichert",
+  classroom_save_status_saved: "Gespeichert",
   classroom_save_fail: "Speichern im Klassenraum fehlgeschlagen.",
 };

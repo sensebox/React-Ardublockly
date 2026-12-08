@@ -119,13 +119,60 @@ describe("Classroom mode", () => {
 
     visitWith("/", asStudent);
     cy.get('[data-testid="classroom-save"]').click();
+    cy.get('[data-testid="classroom-save-title"]')
+      .should("not.have.value", "")
+      .clear()
+      .type("Wetterstation");
+    cy.get('[role="dialog"]').should("contain", "Klasse 7b");
+    cy.get('[data-testid="classroom-save-confirm"]').click();
 
     cy.wait("@create").then(({ request }) => {
       expect(request.headers.authorization).to.equal("Bearer student-token");
+      expect(request.body.title).to.equal("Wetterstation");
       expect(request.body.xml).to.contain("<xml");
     });
     cy.wait("@getProject");
     cy.location("pathname").should("equal", "/classroom/my/p2");
+  });
+
+  it("[Classroom] student saves and renames an open project via the dialog", () => {
+    cy.intercept(api("GET", "**/classroom/me/projects/p1"), {
+      body: {
+        project: {
+          _id: "p1",
+          title: "Ampel",
+          xml: EMPTY_XML,
+          updatedAt: minutesAgo(10),
+        },
+      },
+    }).as("getProject");
+    cy.intercept(api("PUT", "**/classroom/me/projects/p1"), (req) =>
+      req.reply({
+        body: {
+          project: {
+            _id: "p1",
+            title: req.body.title,
+            xml: req.body.xml,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+      }),
+    ).as("update");
+
+    visitWith("/classroom/my/p1", asStudent);
+    cy.wait("@getProject");
+    cy.get('[data-testid="classroom-save-status"]').should("be.visible");
+
+    cy.get('[data-testid="classroom-save"]').click();
+    cy.get('[data-testid="classroom-save-title"]')
+      .should("have.value", "Ampel")
+      .clear()
+      .type("Ampel 2");
+    cy.get('[data-testid="classroom-save-confirm"]').click();
+
+    cy.wait("@update").its("request.body.title").should("equal", "Ampel 2");
+    cy.get('[role="dialog"]').should("not.exist");
+    cy.get('[data-testid="workspace-name"]').should("contain", "Ampel 2");
   });
 
   it("[Classroom] student is logged out when the nickname was removed", () => {

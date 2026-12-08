@@ -855,5 +855,12 @@ export const UI = {
   classroom_project_default_title: "My project",
   classroom_save_tooltip: "Save to classroom (also saved automatically)",
   classroom_save_success: "Saved to classroom.",
+  classroom_save_dialog_title: "Save to classroom",
+  classroom_save_dialog_where:
+    "Your project will be saved in the classroom %1 under the nickname %2.",
+  classroom_save_status_new: "Not saved yet",
+  classroom_save_status_unsaved: "Unsaved changes",
+  classroom_save_status_just: "Just saved",
+  classroom_save_status_saved: "Saved",
   classroom_save_fail: "Saving to the classroom failed.",
 };
