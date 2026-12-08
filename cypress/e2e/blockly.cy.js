@@ -47,6 +47,50 @@ describe("Blockly Editor Page Tests", () => {
       });
   });
 
+  it("[Gallery] shows board selection and device connect on project detail", () => {
+    cy.visit("/gallery");
+
+    cy.get('a[href^="/gallery/"]', { timeout: 10000 }).first().click();
+    cy.url({ timeout: 10000 }).should("match", /\/gallery\/.+/);
+
+    // fresh session: the board selection dialog opens first
+    cy.get('img[alt="Sensebox MCU"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+
+    cy.get("#navbar-selected-board").should("be.visible").click();
+    cy.get("#navbarBoardSelect").contains("li", "MCU-S2").click();
+    cy.get("#navbar-selected-board").should("contain", "MCU-S2");
+
+    // the connect button is only rendered when WebSerial is available
+    cy.window().then((win) => {
+      if ("serial" in win.navigator) {
+        cy.get("#navbar-device-connect").should("be.visible");
+      }
+    });
+  });
+
+  it("[Gallery] shows breadcrumbs and toolbar in one bar", () => {
+    // wide enough for breadcrumbs and the full toolbar in one row
+    cy.viewport(1400, 900);
+    cy.visit("/gallery");
+
+    cy.get('a[href^="/gallery/"]', { timeout: 10000 }).first().click();
+    cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+
+    cy.get('nav[aria-label="breadcrumb"]').should("be.visible");
+    cy.get(".workspaceFunc").should("be.visible");
+    // both sit in the same row of the bar
+    cy.get('nav[aria-label="breadcrumb"]').then(($nav) => {
+      cy.get(".workspaceFunc").then(($toolbar) => {
+        const nav = $nav[0].getBoundingClientRect();
+        const toolbar = $toolbar[0].getBoundingClientRect();
+        expect(nav.top).to.be.lessThan(toolbar.bottom);
+        expect(toolbar.top).to.be.lessThan(nav.bottom);
+      });
+    });
+  });
+
   it("[Blockly] visits the faq page", () => {
     cy.visit("/faq");
 
@@ -88,6 +132,23 @@ describe("Blockly Editor Page Tests", () => {
 
     // check if compile button exists
     cy.get('button[aria-label="Compile code"]').should("exist");
+  });
+
+  it("[Blockly] shows legal links in the sidebar instead of a footer", () => {
+    cy.visit("/");
+    cy.get('img[alt="Sensebox ESP"]').click();
+
+    cy.get("footer").should("not.exist");
+
+    cy.get("button").find("svg.fa-bars").parents("button").click();
+    cy.get(".MuiDrawer-paper").within(() => {
+      cy.get('a[href="/impressum"]').should("be.visible");
+      cy.get('a[href="/privacy"]').should("be.visible");
+      cy.get('a[href="https://sensebox.de"]')
+        .should("be.visible")
+        .and("have.attr", "target", "_blank");
+      cy.get('a[href="/news"]').should("not.exist");
+    });
   });
   // ✅ Extended board selection test (case-insensitive)
   boards.forEach((board) => {
@@ -145,8 +206,8 @@ describe("Blockly Editor Page Tests", () => {
     }).as("compile");
 
     cy.visit("/settings");
-    cy.get("#ota-selector").click();
-    cy.contains("li", "Aktiviert").click();
+    // the MUI switch input is visually hidden (opacity 0)
+    cy.get("#ota-selector").check({ force: true });
     cy.visit("/");
     cy.contains("button", "Schließen").click();
     cy.get('img[alt="Sensebox ESP"]').click();
@@ -180,8 +241,8 @@ describe("Blockly Editor Page Tests", () => {
     }).as("compile");
 
     cy.visit("/settings");
-    cy.get("#ota-selector").click();
-    cy.contains("li", "Aktiviert").click();
+    // the MUI switch input is visually hidden (opacity 0)
+    cy.get("#ota-selector").check({ force: true });
     cy.visit("/");
     cy.contains("button", "Schließen").click();
     cy.get('img[alt="Sensebox MCU"]').click();
@@ -247,5 +308,262 @@ describe("Blockly Editor Page Tests", () => {
     cy.get('[role="dialog"]').should("be.visible");
     cy.get("body").type("{esc}");
     cy.get('[role="dialog"]').should("not.exist");
+  });
+  it("[Blockly] undoes the last workspace change via toolbar button", () => {
+    cy.visit("/");
+    cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+    // let the reload after board selection finish – it clears the undo stack
+    cy.wait(500);
+
+    const block = () =>
+      cy.get(".blocklyBlockCanvas > .blocklyDraggable").first();
+
+    block()
+      .invoke("attr", "transform")
+      .then((initialTransform) => {
+        // drag the initial setup/loop block to create an undoable move event.
+        // Blockly needs real PointerEvents with coordinates on pointerdown,
+        // otherwise the drag distance can't be computed and nothing moves.
+        block()
+          .find(".blocklyPath")
+          .first()
+          .then(($path) => {
+            const rect = $path[0].getBoundingClientRect();
+            const x = rect.left + 20;
+            const y = rect.top + 20;
+            const pointer = {
+              eventConstructor: "PointerEvent",
+              pointerId: 1,
+              isPrimary: true,
+              pointerType: "mouse",
+              button: 0,
+              buttons: 1,
+              bubbles: true,
+              force: true,
+            };
+
+            cy.wrap($path).trigger("pointerdown", {
+              ...pointer,
+              clientX: x,
+              clientY: y,
+            });
+            cy.document()
+              .trigger("pointermove", {
+                ...pointer,
+                clientX: x + 30,
+                clientY: y + 30,
+              })
+              .trigger("pointermove", {
+                ...pointer,
+                clientX: x + 150,
+                clientY: y + 120,
+              })
+              .trigger("pointerup", {
+                ...pointer,
+                buttons: 0,
+                clientX: x + 150,
+                clientY: y + 120,
+              });
+          });
+
+        block().should("not.have.attr", "transform", initialTransform);
+
+        cy.get(".undoWorkspace").click();
+
+        block().should("have.attr", "transform", initialTransform);
+      });
+  });
+
+  it("[Blockly] undo after reset does not restore the previous workspace", () => {
+    cy.visit("/");
+    cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+    // let the reload after board selection finish – it clears the undo stack
+    cy.wait(500);
+
+    const blocks = () => cy.get(".blocklyBlockCanvas > .blocklyDraggable");
+    const block = () => blocks().first();
+
+    // drag the setup/loop block by (dx, dy) with real PointerEvents
+    const dragBlock = (dx, dy) =>
+      block()
+        .find(".blocklyPath")
+        .first()
+        .then(($path) => {
+          const rect = $path[0].getBoundingClientRect();
+          const x = rect.left + 20;
+          const y = rect.top + 20;
+          const pointer = {
+            eventConstructor: "PointerEvent",
+            pointerId: 1,
+            isPrimary: true,
+            pointerType: "mouse",
+            button: 0,
+            buttons: 1,
+            bubbles: true,
+            force: true,
+          };
+
+          cy.wrap($path).trigger("pointerdown", {
+            ...pointer,
+            clientX: x,
+            clientY: y,
+          });
+          cy.document()
+            .trigger("pointermove", {
+              ...pointer,
+              clientX: x + 30,
+              clientY: y + 30,
+            })
+            .trigger("pointermove", {
+              ...pointer,
+              clientX: x + dx,
+              clientY: y + dy,
+            })
+            .trigger("pointerup", {
+              ...pointer,
+              buttons: 0,
+              clientX: x + dx,
+              clientY: y + dy,
+            });
+        });
+
+    block()
+      .invoke("attr", "transform")
+      .then((initialTransform) => {
+        // two moves: undoing the second one would leave the block at the
+        // first drag position, which differs from the reset position
+        dragBlock(150, 120);
+        block().should("not.have.attr", "transform", initialTransform);
+        block()
+          .invoke("attr", "transform")
+          .then((firstMoveTransform) => {
+            dragBlock(100, 80);
+            block().should("not.have.attr", "transform", firstMoveTransform);
+          });
+
+        cy.get(".resetWorkspace").click();
+        cy.get('[role="dialog"] .MuiButton-containedError').click();
+        block().should("have.attr", "transform", initialTransform);
+
+        cy.get(".undoWorkspace").click();
+
+        // the moves from before the reset must not be replayed
+        blocks().should("have.length", 1);
+        block().should("have.attr", "transform", initialTransform);
+      });
+  });
+
+  it("[Blockly] undo after opening a file restores the previous program", () => {
+    cy.visit("/");
+    cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+    // let the reload after board selection finish – it clears the undo stack
+    cy.wait(500);
+
+    const xml = `<xml xmlns="https://developers.google.com/blockly/xml" board="MCU-S2">
+  <block type="arduino_functions" id="start" x="27" y="16"></block>
+  <block type="time_delay" id="delay" x="400" y="16"></block>
+</xml>`;
+    cy.get("#open-blocks").selectFile(
+      {
+        contents: Cypress.Buffer.from(xml),
+        fileName: "project.xml",
+        mimeType: "text/xml",
+      },
+      { force: true },
+    );
+    cy.get('[role="dialog"] .MuiButton-contained').click();
+
+    const blocks = () => cy.get(".blocklyBlockCanvas > .blocklyDraggable");
+    blocks().should("have.length", 2);
+    cy.get(".blocklyBlockCanvas .time_delay").should("exist");
+
+    cy.get(".undoWorkspace").click();
+
+    // one undo reverts the whole load: back to the initial setup/loop block
+    blocks().should("have.length", 1);
+    cy.get(".blocklyBlockCanvas .arduino_functions").should("exist");
+    cy.get(".blocklyBlockCanvas .time_delay").should("not.exist");
+  });
+
+  it("[Blockly] resizes the code column via drag handle", () => {
+    cy.viewport(1400, 900);
+    cy.visit("/");
+    cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get('[role="dialog"]').should("not.exist");
+
+    const column = () => cy.get('[data-testid="code-resize-handle"]').parent();
+    const pointer = {
+      eventConstructor: "PointerEvent",
+      pointerId: 1,
+      isPrimary: true,
+      pointerType: "mouse",
+      button: 0,
+      buttons: 1,
+      force: true,
+    };
+
+    column()
+      .invoke("outerWidth")
+      .then((initialWidth) => {
+        cy.get('[data-testid="code-resize-handle"]').then(($handle) => {
+          const rect = $handle[0].getBoundingClientRect();
+          const x = rect.left + rect.width / 2;
+          const y = rect.top + 100;
+          cy.wrap($handle).trigger("pointerdown", {
+            ...pointer,
+            clientX: x,
+            clientY: y,
+          });
+          // drag 200px to the left → code column gets wider
+          // (fired on document; bubbles up to the window listeners)
+          cy.document()
+            .trigger("pointermove", {
+              ...pointer,
+              clientX: x - 200,
+              clientY: y,
+            })
+            .trigger("pointerup", {
+              ...pointer,
+              buttons: 0,
+              clientX: x - 200,
+              clientY: y,
+            });
+        });
+
+        column()
+          .invoke("outerWidth")
+          .should("be.greaterThan", initialWidth + 100);
+
+        // the width survives a reload
+        cy.window()
+          .its("localStorage")
+          .invoke("getItem", "codeViewerWidth")
+          .should("not.be.null");
+        cy.reload();
+        column()
+          .invoke("outerWidth")
+          .should("be.greaterThan", initialWidth + 100);
+
+        // double-click resets to the default
+        cy.get('[data-testid="code-resize-handle"]').dblclick({ force: true });
+        column().invoke("outerWidth").should("be.closeTo", initialWidth, 5);
+      });
+  });
+
+  it("[Blockly] undo after page reload keeps the workspace", () => {
+    cy.visit("/");
+    cy.get('img[alt="Sensebox ESP"]', { timeout: 8000 }).click();
+    cy.get(".blocklyBlockCanvas > .blocklyDraggable").should("exist");
+
+    cy.reload();
+    cy.get(".blocklyBlockCanvas > .blocklyDraggable").should("exist");
+
+    cy.get(".undoWorkspace").click();
+
+    // setup/loop block must still be there – nothing to undo after a reload
+    cy.get(".blocklyBlockCanvas > .blocklyDraggable").should("exist");
   });
 });

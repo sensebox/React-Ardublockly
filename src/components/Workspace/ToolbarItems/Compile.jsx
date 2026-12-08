@@ -2,29 +2,15 @@ import React, { useState } from "react";
 import PropTypes from "prop-types";
 import { connect } from "react-redux";
 import { useSelector } from "react-redux";
-import { IconButton, Tooltip, Button } from "@mui/material";
+import { Button } from "@mui/material";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faClipboardCheck } from "@fortawesome/free-solid-svg-icons";
 import { workspaceName } from "../../../actions/workspaceActions";
 import CompilationDialog from "../ToolbarItems/CompilationDialog/CompilationDialog";
 import UploadProgressDialog from "./CompileAndUploadDialog/UploadProgressDialog";
 import { useFlash } from "./CompileAndUploadDialog/useFlash";
-import withStyles from "@mui/styles/withStyles";
+import ToolbarIconButton from "./ToolbarIconButton";
 import * as Blockly from "blockly/core";
-const styles = (theme) => {
-  return {
-    iconButton: {
-      backgroundColor: theme.palette.button.compile,
-      color: theme.palette.primary.contrastText,
-      width: "40px",
-      height: "40px",
-      "&:hover": {
-        backgroundColor: theme.palette.button.compile,
-        color: theme.palette.primary.contrastText,
-      },
-    },
-  };
-};
 
 const Compile = (props) => {
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -71,19 +57,21 @@ const Compile = (props) => {
           startIcon={<FontAwesomeIcon icon={faClipboardCheck} size="sm" />}
           aria-label="Compile code"
         >
-          <span className="embedded-button-label">Kompilieren</span>
+          <span className="embedded-button-label">
+            {Blockly.Msg.button_compile}
+          </span>
         </Button>
       ) : (
-        <Tooltip title={tooltipText} arrow style={{ marginRight: "5px" }}>
-          <IconButton
-            className={`compileBlocks ${props.classes.iconButton}`}
-            onClick={openDialog}
-            size={"large"}
-            aria-label="Compile code"
-          >
-            <FontAwesomeIcon icon={faClipboardCheck} size="xs" />
-          </IconButton>
-        </Tooltip>
+        <ToolbarIconButton
+          title={tooltipText}
+          className="compileBlocks"
+          color="button.compile"
+          onClick={openDialog}
+          aria-label="Compile code"
+          sx={{ mr: "5px" }}
+        >
+          <FontAwesomeIcon icon={faClipboardCheck} size="xs" />
+        </ToolbarIconButton>
       )}
 
       <CompilationDialog
@@ -111,7 +99,6 @@ Compile.propTypes = {
   selectedBoard: PropTypes.string.isRequired,
   iconButton: PropTypes.bool,
   appLink: PropTypes.string,
-  classes: PropTypes.object.isRequired,
 };
 
 const mapStateToProps = (state) => ({
@@ -124,6 +111,4 @@ const mapStateToProps = (state) => ({
   language: state.general.language,
 });
 
-export default connect(mapStateToProps, { workspaceName })(
-  withStyles(styles)(Compile),
-);
+export default connect(mapStateToProps, { workspaceName })(Compile);

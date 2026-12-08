@@ -6,6 +6,7 @@ import { onChangeWorkspace } from "@/actions/workspaceActions";
 import { useDispatch } from "react-redux";
 import { toolboxBasicObject } from "@/components/Blockly/toolbox/ToolboxBasic";
 import { expandCollapsedBlocks } from "@/components/Blockly/helpers/expandCollapsedBlocks";
+import "@/components/Blockly/helpers/trashcanFilter";
 
 const BlocklyCard = ({
   toolboxXml,

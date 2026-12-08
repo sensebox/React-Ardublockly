@@ -55,6 +55,8 @@ function AppRoutes({ platform, visitPage, setPlatform }) {
     <div
       style={{
         margin: "0 22px",
+        flex: 1,
+        minHeight: 0,
         display: "flex",
         flexDirection: "column",
         boxSizing: "border-box",
