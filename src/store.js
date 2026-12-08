@@ -1,7 +1,12 @@
-import { legacy_createStore as createStore, applyMiddleware, compose } from "redux";
+import {
+  legacy_createStore as createStore,
+  applyMiddleware,
+  compose,
+} from "redux";
 import { thunk } from "redux-thunk";
 import rootReducer from "./reducers";
 import { loadUser, setupInterceptors } from "./actions/authActions";
+import { setupClassroomInterceptors } from "./actions/classroomActions";
 
 const initialState = {};
 
@@ -16,6 +21,7 @@ const store = createStore(
   ),
 );
 setupInterceptors(store);
+setupClassroomInterceptors(store);
 
 const token = localStorage.getItem("token");
 if (token) {

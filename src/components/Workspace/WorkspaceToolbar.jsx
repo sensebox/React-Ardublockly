@@ -5,6 +5,7 @@ import { useSelector } from "react-redux";
 import WorkspaceName from "./ToolbarItems/WorkspaceName";
 import Compile from "./ToolbarItems/Compile";
 import SaveProject from "./ToolbarItems/SaveProject";
+import SaveClassroomProject from "./ToolbarItems/SaveClassroomProject";
 import DownloadProject from "./ToolbarItems/DownloadProject";
 import OpenProject from "./ToolbarItems/OpenProject";
 import Screenshot from "./ToolbarItems/Screenshot";
@@ -30,6 +31,11 @@ const WorkspaceToolbar = ({
   hideName = false,
 }) => {
   const user = useSelector((state) => state.auth.user);
+  // students who joined a classroom save there instead of to an account
+  const classroomSession = useSelector((state) => state.classroom.session);
+  const isStudent = !user && Boolean(classroomSession);
+  // project of a student, opened read-only by the classroom creator
+  const isReadOnly = projectType === "classroomView";
 
   return (
     <div style={containerStyle}>
@@ -54,10 +60,22 @@ const WorkspaceToolbar = ({
           project={project}
         />
       )}
+      {isStudent && !multiple && !isReadOnly && (
+        <SaveClassroomProject
+          style={{ marginRight: "5px" }}
+          projectType={projectType}
+          project={project}
+        />
+      )}
       {!multiple && <DownloadProject style={{ marginRight: "5px" }} />}
       {!assessment && !multiple && (
         <>
-          <OpenProject style={{ marginRight: "5px" }} assessment={assessment} />
+          {!isReadOnly && (
+            <OpenProject
+              style={{ marginRight: "5px" }}
+              assessment={assessment}
+            />
+          )}
           <Screenshot style={{ marginRight: "5px" }} />
         </>
       )}
@@ -71,7 +89,7 @@ const WorkspaceToolbar = ({
         />
       )}
 
-      {!multiple && (
+      {!multiple && !isReadOnly && (
         <ResetWorkspace
           style={
             projectType === "project" || projectType === "gallery"

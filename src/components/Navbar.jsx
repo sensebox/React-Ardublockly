@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { useSelector, useDispatch } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
 import { logout } from "../actions/authActions";
+import { leaveClassroom } from "../actions/classroomActions";
 import senseboxLogo from "@/sensebox_logo.svg";
 
 import { alpha } from "@mui/material/styles";
@@ -54,6 +55,10 @@ import {
   faPlug,
   faCircleCheck,
   faArrowUpRightFromSquare,
+  faChalkboardUser,
+  faUserGraduate,
+  faDoorOpen,
+  faDoorClosed,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -172,6 +177,8 @@ const Navbar = () => {
   const activeStep = useSelector((s) => s.tutorial.activeStep);
   const language = useSelector((s) => s.general.language);
   const selectedBoard = useSelector((s) => s.board.board);
+  // student who joined a classroom (no account)
+  const classroomSession = useSelector((s) => s.classroom.session);
 
   // Local state
   const [open, setOpen] = useState(false);
@@ -225,6 +232,7 @@ const Navbar = () => {
     dispatch(logout());
     handleUserClose();
   };
+  const handleLeaveClassroom = () => dispatch(leaveClassroom());
 
   const renderDrawerItem = (item) =>
     item.restriction || !("restriction" in item) ? (
@@ -250,9 +258,9 @@ const Navbar = () => {
   const isHome = location.pathname === "/";
   const isCodeEditor = location.pathname === "/codeeditor";
   // loaded projects (gallery, own projects, share links) use the same workspace
-  const isProjectView = /^\/(gallery|project|share)\/.+$/.test(
-    location.pathname,
-  );
+  const isProjectView =
+    /^\/(gallery|project|share)\/.+$/.test(location.pathname) ||
+    /^\/classroom\/(my\/[^/]+|[^/]+\/project\/[^/]+)$/.test(location.pathname);
   const isTeachable =
     location.pathname === "/teachable" ||
     location.pathname === "/teachable/image" ||
@@ -435,6 +443,21 @@ const Navbar = () => {
                   <FontAwesomeIcon icon={faQuestionCircle} />
                 </IconButton>
               </Tooltip>
+            )}
+
+            {classroomSession && !user && (
+              <div style={{ padding: "12px 0" }}>
+                <NavPillButton
+                  component={Link}
+                  to="/classroom/my"
+                  id="navbar-classroom"
+                  filled
+                  startIcon={<FontAwesomeIcon icon={faUserGraduate} />}
+                >
+                  {classroomSession.student.nickname} ·{" "}
+                  {classroomSession.classroom.name}
+                </NavPillButton>
+              </div>
             )}
 
             {user ? (
@@ -621,6 +644,18 @@ const Navbar = () => {
                   link: "/project",
                   restriction: isAuthenticated,
                 },
+                {
+                  text: Blockly.Msg.navbar_classrooms,
+                  icon: faChalkboardUser,
+                  link: "/classroom",
+                  restriction: isAuthenticated,
+                },
+                {
+                  text: Blockly.Msg.navbar_classroom_my,
+                  icon: faUserGraduate,
+                  link: "/classroom/my",
+                  restriction: Boolean(classroomSession),
+                },
               ],
             },
           ].map((group) => (
@@ -648,6 +683,18 @@ const Navbar = () => {
                 icon: faSignInAlt,
                 link: "/user/login",
                 restriction: !isAuthenticated,
+              },
+              {
+                text: Blockly.Msg.navbar_classroom_join,
+                icon: faDoorOpen,
+                link: "/classroom/join",
+                restriction: !isAuthenticated && !classroomSession,
+              },
+              {
+                text: Blockly.Msg.navbar_classroom_leave,
+                icon: faDoorClosed,
+                action: handleLeaveClassroom,
+                restriction: Boolean(classroomSession),
               },
               {
                 text: Blockly.Msg.navbar_account,

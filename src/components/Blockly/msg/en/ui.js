@@ -780,4 +780,80 @@ export const UI = {
   codeviewer_copied: "Copied!",
   tooltip_documentation: "Open documentation",
   tooltip_select_block: "Click on a block to learn more about it here.",
+  // classroom mode
+  navbar_classrooms: "Classrooms",
+  navbar_classroom_my: "My classroom",
+  navbar_classroom_join: "Join classroom",
+  navbar_classroom_leave: "Leave classroom",
+  classroom_list_subtitle:
+    "Create classrooms so your students can save projects without an account.",
+  classroom_new: "New classroom",
+  classroom_empty_title: "You don't have a classroom yet.",
+  classroom_empty_text:
+    "Create a classroom, add nicknames and share the join code with your class.",
+  classroom_create_text:
+    "Enter a name and the nicknames of your students. You will then get a join code.",
+  classroom_label_name: "Classroom name",
+  classroom_label_nicknames: "Nicknames (one per line)",
+  classroom_nicknames_helper:
+    "Don't use real names. Each nickname may only be used once per classroom.",
+  classroom_button_create: "Create",
+  classroom_button_add: "Add",
+  classroom_students_count: "nicknames",
+  classroom_projects_count: "projects",
+  classroom_closed: "Closed",
+  classroom_last_activity: "Last change",
+  classroom_no_activity: "No changes yet",
+  classroom_code: "Join code",
+  classroom_code_text:
+    "Students join via “Join classroom” in the sidebar with this code and their nickname.",
+  classroom_code_copy: "Copy code",
+  classroom_code_copied: "Code copied",
+  classroom_code_regenerate: "Generate new code",
+  classroom_code_regenerate_text:
+    "The old code will stop working. Students who already joined stay logged in.",
+  classroom_open_switch: "Classroom open",
+  classroom_open_switch_text:
+    "In a closed classroom students can neither join nor save.",
+  classroom_delete: "Delete classroom",
+  classroom_delete_text:
+    "The classroom will be deleted permanently, including all nicknames and projects.",
+  classroom_delete_success: "The classroom was deleted.",
+  classroom_refresh: "Refresh",
+  classroom_students: "Students",
+  classroom_students_add: "Add nicknames",
+  classroom_student_remove: "Remove nickname",
+  classroom_student_remove_text:
+    "The nickname and all of its projects will be deleted. The student will be logged out.",
+  classroom_students_empty: "No nicknames added yet.",
+  classroom_nickname: "Nickname",
+  classroom_projects: "Projects",
+  classroom_project_view: "View",
+  classroom_project_readonly: "View only",
+  classroom_project_readonly_hint:
+    "You can't change this project. Use save to create your own copy.",
+  classroom_error_duplicates: "These nicknames already exist:",
+  classroom_error_generic: "That didn't work. Please try again.",
+  classroom_not_found: "The classroom could not be found.",
+  classroom_join_subtitle:
+    "Log in with the code from your teacher and your nickname.",
+  classroom_join_button: "Join",
+  classroom_join_invalid: "Code or nickname is not correct.",
+  classroom_join_closed: "This classroom is closed.",
+  classroom_join_logged_in:
+    "You are currently logged in. Log out to join a classroom as a student.",
+  classroom_session_ended:
+    "You were logged out of the classroom because it was closed or your nickname was removed.",
+  classroom_my_subtitle: "Logged in as",
+  classroom_my_empty_title: "You haven't saved any projects yet.",
+  classroom_my_empty_text:
+    "Build a program and click save in the toolbar – it will show up here.",
+  classroom_project_rename: "Rename",
+  classroom_project_delete: "Delete project",
+  classroom_project_delete_text:
+    "Do you really want to delete this project? Your teacher won't be able to see it anymore either.",
+  classroom_project_default_title: "My project",
+  classroom_save_tooltip: "Save to classroom (also saved automatically)",
+  classroom_save_success: "Saved to classroom.",
+  classroom_save_fail: "Saving to the classroom failed.",
 };

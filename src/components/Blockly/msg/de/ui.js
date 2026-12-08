@@ -802,4 +802,82 @@ export const UI = {
   tooltip_documentation: "Zur Dokumentation",
   tooltip_select_block:
     "Klicke auf einen Block, um hier mehr über ihn zu erfahren.",
+  // classroom mode
+  navbar_classrooms: "Klassenräume",
+  navbar_classroom_my: "Mein Klassenraum",
+  navbar_classroom_join: "Klassenraum beitreten",
+  navbar_classroom_leave: "Klassenraum verlassen",
+  classroom_list_subtitle:
+    "Lege Klassenräume an, damit deine Schüler:innen ohne Account Projekte speichern können.",
+  classroom_new: "Neuer Klassenraum",
+  classroom_empty_title: "Du hast noch keinen Klassenraum.",
+  classroom_empty_text:
+    "Lege einen Klassenraum an, trage Spitznamen ein und gib den Beitrittscode an deine Klasse weiter.",
+  classroom_create_text:
+    "Trage einen Namen und die Spitznamen deiner Schüler:innen ein. Danach bekommst du einen Beitrittscode.",
+  classroom_label_name: "Name des Klassenraums",
+  classroom_label_nicknames: "Spitznamen (einer pro Zeile)",
+  classroom_nicknames_helper:
+    "Verwende keine echten Namen. Jeder Spitzname darf im Klassenraum nur einmal vorkommen.",
+  classroom_button_create: "Erstellen",
+  classroom_button_add: "Hinzufügen",
+  classroom_students_count: "Spitznamen",
+  classroom_projects_count: "Projekte",
+  classroom_closed: "Geschlossen",
+  classroom_last_activity: "Letzte Änderung",
+  classroom_no_activity: "Noch keine Änderung",
+  classroom_code: "Beitrittscode",
+  classroom_code_text:
+    "Schüler:innen treten über „Klassenraum beitreten“ in der Seitenleiste mit diesem Code und ihrem Spitznamen bei.",
+  classroom_code_copy: "Code kopieren",
+  classroom_code_copied: "Code kopiert",
+  classroom_code_regenerate: "Neuen Code erzeugen",
+  classroom_code_regenerate_text:
+    "Der alte Code funktioniert danach nicht mehr. Schüler:innen, die schon beigetreten sind, bleiben angemeldet.",
+  classroom_open_switch: "Klassenraum geöffnet",
+  classroom_open_switch_text:
+    "In einem geschlossenen Klassenraum können Schüler:innen nicht beitreten und nicht speichern.",
+  classroom_delete: "Klassenraum löschen",
+  classroom_delete_text:
+    "Der Klassenraum wird mit allen Spitznamen und Projekten endgültig gelöscht.",
+  classroom_delete_success: "Der Klassenraum wurde gelöscht.",
+  classroom_refresh: "Aktualisieren",
+  classroom_students: "Schüler:innen",
+  classroom_students_add: "Spitznamen hinzufügen",
+  classroom_student_remove: "Spitzname entfernen",
+  classroom_student_remove_text:
+    "Der Spitzname und alle zugehörigen Projekte werden gelöscht. Die Person wird abgemeldet.",
+  classroom_students_empty: "Noch keine Spitznamen eingetragen.",
+  classroom_nickname: "Spitzname",
+  classroom_projects: "Projekte",
+  classroom_project_view: "Ansehen",
+  classroom_project_readonly: "Nur Ansicht",
+  classroom_project_readonly_hint:
+    "Du kannst das Projekt nicht verändern. Über Speichern legst du eine eigene Kopie an.",
+  classroom_error_duplicates: "Diese Spitznamen gibt es schon:",
+  classroom_error_generic:
+    "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+  classroom_not_found: "Der Klassenraum wurde nicht gefunden.",
+  classroom_join_subtitle:
+    "Melde dich mit dem Code deiner Lehrkraft und deinem Spitznamen an.",
+  classroom_join_button: "Beitreten",
+  classroom_join_invalid: "Code oder Spitzname stimmen nicht.",
+  classroom_join_closed: "Dieser Klassenraum ist geschlossen.",
+  classroom_join_logged_in:
+    "Du bist gerade eingeloggt. Melde dich ab, um als Schüler:in einem Klassenraum beizutreten.",
+  classroom_session_ended:
+    "Du wurdest aus dem Klassenraum abgemeldet, weil er geschlossen oder dein Spitzname entfernt wurde.",
+  classroom_my_subtitle: "Angemeldet als",
+  classroom_my_empty_title: "Du hast noch keine Projekte gespeichert.",
+  classroom_my_empty_text:
+    "Baue ein Programm und klicke in der Werkzeugleiste auf Speichern – dann erscheint es hier.",
+  classroom_project_rename: "Umbenennen",
+  classroom_project_delete: "Projekt löschen",
+  classroom_project_delete_text:
+    "Willst du das Projekt wirklich löschen? Deine Lehrkraft kann es danach auch nicht mehr sehen.",
+  classroom_project_default_title: "Mein Projekt",
+  classroom_save_tooltip:
+    "Im Klassenraum speichern (wird auch automatisch gespeichert)",
+  classroom_save_success: "Im Klassenraum gespeichert.",
+  classroom_save_fail: "Speichern im Klassenraum fehlgeschlagen.",
 };
