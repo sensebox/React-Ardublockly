@@ -542,37 +542,41 @@ const CodeEditor = () => {
 
         {/* Editor */}
         <Box sx={{ flex: 1, minHeight: 320, position: "relative" }}>
-          <MonacoEditor
-            height="100%"
-            language={ARDUINO_LANGUAGE}
-            theme={ARDUINO_THEME}
-            beforeMount={registerArduino}
-            onMount={handleMount}
-            onChange={handleChange}
-            defaultValue={
-              localStorage.getItem("ArduinoCode") ||
-              formatSource(getBaseCode(selectedBoard))
-            }
-            loading={<CircularProgress size={28} />}
-            options={{
-              fontFamily: MONO_FONT,
-              fontSize: 14,
-              lineHeight: 22,
-              tabSize: 2,
-              minimap: { enabled: false },
-              scrollBeyondLastLine: false,
-              smoothScrolling: true,
-              cursorBlinking: "smooth",
-              cursorSmoothCaretAnimation: "on",
-              renderLineHighlight: "all",
-              roundedSelection: true,
-              bracketPairColorization: { enabled: false },
-              guides: { indentation: true, bracketPairs: false },
-              padding: { top: 12, bottom: 12 },
-              automaticLayout: true,
-              fixedOverflowWidgets: true,
-            }}
-          />
+          {/* Absolute fill: a flex item has no definite height, so Monaco's
+              height="100%" would otherwise collapse to a few pixels */}
+          <Box sx={{ position: "absolute", inset: 0 }}>
+            <MonacoEditor
+              height="100%"
+              language={ARDUINO_LANGUAGE}
+              theme={ARDUINO_THEME}
+              beforeMount={registerArduino}
+              onMount={handleMount}
+              onChange={handleChange}
+              defaultValue={
+                localStorage.getItem("ArduinoCode") ||
+                formatSource(getBaseCode(selectedBoard))
+              }
+              loading={<CircularProgress size={28} />}
+              options={{
+                fontFamily: MONO_FONT,
+                fontSize: 14,
+                lineHeight: 22,
+                tabSize: 2,
+                minimap: { enabled: false },
+                scrollBeyondLastLine: false,
+                smoothScrolling: true,
+                cursorBlinking: "smooth",
+                cursorSmoothCaretAnimation: "on",
+                renderLineHighlight: "all",
+                roundedSelection: true,
+                bracketPairColorization: { enabled: false },
+                guides: { indentation: true, bracketPairs: false },
+                padding: { top: 12, bottom: 12 },
+                automaticLayout: true,
+                fixedOverflowWidgets: true,
+              }}
+            />
+          </Box>
         </Box>
 
         {/* Bottom panel: serial monitor, libraries, openSenseMap */}

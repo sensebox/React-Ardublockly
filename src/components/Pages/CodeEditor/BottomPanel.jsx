@@ -182,9 +182,14 @@ export default function BottomPanel({
 
   useEffect(() => {
     if (!compilerUrl) return;
-    axios
-      .get(`${compilerUrl}/libraries`, { params: { format: "json" } })
-      .then(({ data }) => {
+    // fetch instead of axios: the global axios interceptor adds the user's
+    // Authorization header, which the compiler's CORS policy rejects.
+    fetch(`${compilerUrl}/libraries?format=json`)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json();
+      })
+      .then((data) => {
         const userLibs = data.installed_libraries
           .map(({ library }) => library)
           .filter((lib) => lib.location === "user")
