@@ -1,6 +1,6 @@
 import React from "react";
 import QwiicButtonCategory from "./QwiicButtonCategory";
-import { Block, Value, Field, Shadow, Category, Label } from "..";
+import { Block, Value, Field, Shadow, Category, Label, Statement } from "..";
 import { getColour } from "../helpers/colour";
 import * as Blockly from "blockly/core";
 import "@blockly/toolbox-search";
@@ -394,11 +394,18 @@ export const ToolboxEsp = () => {
             colour={getColour().senseboxble}
           >
             <Block type="sensebox_bike_ble_init" />
-            <Block type="sensebox_bike_ble_send" />
             <Block type="sensebox_bike_ble_send">
+              <Statement name="SEND">
+                <Block type="sensebox_bike_ble_phenomenon">
+                  <Field name="phenomenon">temperature</Field>
+                </Block>
+              </Statement>
+            </Block>
+            <Block type="sensebox_bike_ble_phenomenon" />
+            <Block type="sensebox_bike_ble_phenomenon">
               <Field name="phenomenon">humidity</Field>
             </Block>
-            <Block type="sensebox_bike_ble_send">
+            <Block type="sensebox_bike_ble_phenomenon">
               <Field name="phenomenon">finedust</Field>
             </Block>
           </Category>

@@ -168,7 +168,7 @@ Blockly.Generator.Arduino.forBlock["sensebox_bike_ble_init"] = function () {
   // workspace. Characteristics must be added right after the service.
   const usedPhenomena = [];
   this.workspace
-    .getBlocksByType("sensebox_bike_ble_send", false)
+    .getBlocksByType("sensebox_bike_ble_phenomenon", false)
     .filter((block) => block.isEnabled())
     .forEach((block) => {
       const key = block.getFieldValue("phenomenon");
@@ -196,30 +196,35 @@ Blockly.Generator.Arduino.forBlock["sensebox_bike_ble_init"] = function () {
 };
 
 Blockly.Generator.Arduino.forBlock["sensebox_bike_ble_send"] = function () {
-  const key = this.getFieldValue("phenomenon");
-  const phenomenon = getSenseboxBikePhenomenon(key);
-  const characteristicVar = getSenseboxBikeCharacteristicVar(key);
-
-  Blockly.Generator.Arduino.libraries_["library_senseBoxBLE"] =
-    "#include <SenseBoxBLE.h>";
-  Blockly.Generator.Arduino.variables_[characteristicVar] =
-    `int ${characteristicVar} = 0;`;
-
-  // SenseBoxBLE::write() takes float references, so store the values first.
-  const valueNames = [];
-  let code = "{\n";
-  phenomenon.values.forEach((_, i) => {
-    const value =
-      Blockly.Generator.Arduino.valueToCode(
-        this,
-        "VALUE" + i,
-        Blockly.Generator.Arduino.ORDER_ATOMIC,
-      ) || "0";
-    const valueName = `bikeValue${i}`;
-    valueNames.push(valueName);
-    code += `  float ${valueName} = ${value};\n`;
-  });
-  code += `  SenseBoxBLE::write(${characteristicVar}, ${valueNames.join(", ")});\n`;
-  code += "}\n";
-  return code;
+  return Blockly.Generator.Arduino.statementToCode(this, "SEND");
 };
+
+Blockly.Generator.Arduino.forBlock["sensebox_bike_ble_phenomenon"] =
+  function () {
+    const key = this.getFieldValue("phenomenon");
+    const phenomenon = getSenseboxBikePhenomenon(key);
+    const characteristicVar = getSenseboxBikeCharacteristicVar(key);
+
+    Blockly.Generator.Arduino.libraries_["library_senseBoxBLE"] =
+      "#include <SenseBoxBLE.h>";
+    Blockly.Generator.Arduino.variables_[characteristicVar] =
+      `int ${characteristicVar} = 0;`;
+
+    // SenseBoxBLE::write() takes float references, so store the values first.
+    const valueNames = [];
+    let code = "{\n";
+    phenomenon.values.forEach((_, i) => {
+      const value =
+        Blockly.Generator.Arduino.valueToCode(
+          this,
+          "VALUE" + i,
+          Blockly.Generator.Arduino.ORDER_ATOMIC,
+        ) || "0";
+      const valueName = `bikeValue${i}`;
+      valueNames.push(valueName);
+      code += `  float ${valueName} = ${value};\n`;
+    });
+    code += `  SenseBoxBLE::write(${characteristicVar}, ${valueNames.join(", ")});\n`;
+    code += "}\n";
+    return code;
+  };

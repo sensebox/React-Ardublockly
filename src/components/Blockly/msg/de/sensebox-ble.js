@@ -46,11 +46,16 @@ export const BLE = {
   sensebox_bike_ble_devicename: "Gerätename",
   sensebox_bike_ble_init_tooltip:
     "Startet Bluetooth, damit sich die senseBox:bike App mit deiner senseBox MCU-S2 verbinden kann. Die App zeigt das Gerät unter dem Gerätenamen und der ID deiner MCU an, z. B. *senseBox:bike [1A2B3C]*. Füge diesen Block in *Setup()* ein.",
-  sensebox_bike_ble_send: "Sende an senseBox:bike App:",
+  sensebox_bike_ble_send: "Sende an senseBox:bike App",
   sensebox_bike_ble_send_tooltip:
-    "Sendet Messwerte deiner eigenen Sensoren als ausgewähltes Phänomen an die senseBox:bike App. Einige Phänomene bestehen aus mehreren Werten (z. B. Feinstaub: PM1, PM2.5, PM4 und PM10), die immer gemeinsam gesendet werden. Benötigt den Block *Starte senseBox:bike Bluetooth*.",
+    "Sendet alle Phänomene, die in diesem Block stecken, an die senseBox:bike App. Benötigt den Block *Starte senseBox:bike Bluetooth*.",
+  sensebox_bike_ble_phenomenon: "Phänomen:",
+  sensebox_bike_ble_phenomenon_tooltip:
+    "Messwerte deiner eigenen Sensoren, die als ausgewähltes Phänomen an die senseBox:bike App gesendet werden. Einige Phänomene bestehen aus mehreren Werten (z. B. Feinstaub: PM1, PM2.5, PM4 und PM10), die immer gemeinsam gesendet werden. Füge diesen Block in den Block *Sende an senseBox:bike App* ein.",
   sensebox_bike_ble_missing_init:
     "Füge den Block *Starte senseBox:bike Bluetooth* in Setup() ein, damit die Werte gesendet werden.",
+  sensebox_bike_ble_missing_send:
+    "Füge diesen Block in den Block *Sende an senseBox:bike App* ein.",
   sensebox_bike_ble_helpurl:
     "https://github.com/sensebox/senseBox-bike-Arduino",
   sensebox_bike_ble_temperature: "Temperatur",

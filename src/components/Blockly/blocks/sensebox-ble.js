@@ -261,8 +261,38 @@ Blockly.Blocks["sensebox_bike_ble_send"] = {
   init: function () {
     this.setColour(getColour().senseboxble);
     this.setHelpUrl(Blockly.Msg.sensebox_bike_ble_helpurl);
+    this.appendDummyInput().appendField(Blockly.Msg.sensebox_bike_ble_send);
+    this.appendStatementInput("SEND");
+    this.setPreviousStatement(true, null);
+    this.setNextStatement(true, null);
+    this.setTooltip(Blockly.Msg.sensebox_bike_ble_send_tooltip);
+  },
+
+  onchange: function (event) {
+    if (!this.workspace || this.workspace.isFlyout) return;
+    if (
+      event.type !== Blockly.Events.BLOCK_CREATE &&
+      event.type !== Blockly.Events.BLOCK_DELETE &&
+      event.type !== Blockly.Events.BLOCK_MOVE
+    ) {
+      return;
+    }
+    const hasInit =
+      this.workspace.getBlocksByType("sensebox_bike_ble_init", false).length >
+      0;
+    this.setWarningText(
+      hasInit ? null : Blockly.Msg.sensebox_bike_ble_missing_init,
+      "sensebox_bike_ble_init",
+    );
+  },
+};
+
+Blockly.Blocks["sensebox_bike_ble_phenomenon"] = {
+  init: function () {
+    this.setColour(getColour().senseboxble);
+    this.setHelpUrl(Blockly.Msg.sensebox_bike_ble_helpurl);
     this.appendDummyInput()
-      .appendField(Blockly.Msg.sensebox_bike_ble_send)
+      .appendField(Blockly.Msg.sensebox_bike_ble_phenomenon)
       .appendField(
         new Blockly.FieldDropdown(generateBikePhenomenaOptions, function (
           newValue,
@@ -274,7 +304,7 @@ Blockly.Blocks["sensebox_bike_ble_send"] = {
       );
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
-    this.setTooltip(Blockly.Msg.sensebox_bike_ble_send_tooltip);
+    this.setTooltip(Blockly.Msg.sensebox_bike_ble_phenomenon_tooltip);
     this.updateShape_(SENSEBOX_BIKE_DEFAULT_PHENOMENON);
   },
 
@@ -323,12 +353,13 @@ Blockly.Blocks["sensebox_bike_ble_send"] = {
     ) {
       return;
     }
-    const hasInit =
-      this.workspace.getBlocksByType("sensebox_bike_ble_init", false).length >
-      0;
+    let parent = this.getSurroundParent();
+    while (parent && parent.type !== "sensebox_bike_ble_send") {
+      parent = parent.getSurroundParent();
+    }
     this.setWarningText(
-      hasInit ? null : Blockly.Msg.sensebox_bike_ble_missing_init,
-      "sensebox_bike_ble_init",
+      parent ? null : Blockly.Msg.sensebox_bike_ble_missing_send,
+      "sensebox_bike_ble_send",
     );
   },
 };
