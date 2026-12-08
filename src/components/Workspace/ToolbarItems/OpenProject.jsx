@@ -1,7 +1,7 @@
-import React, { useState } from "react";
+import React, { Component } from "react";
 import PropTypes from "prop-types";
-import { useDispatch, useSelector } from "react-redux";
-import { clearStats } from "../../../actions/workspaceActions";
+import { connect } from "react-redux";
+import { clearStats, workspaceName } from "../../../actions/workspaceActions";
 import { setBoard } from "../../../actions/boardAction";
 
 import * as Blockly from "blockly/core";
@@ -9,189 +9,248 @@ import { ensureStartBlock } from "../../Blockly/helpers/ensureStartBlock";
 
 import Snackbar from "../../Snackbar";
 import Dialog from "../../ui/Dialog";
-import ToolbarIconButton from "./ToolbarIconButton";
 
-import Alert from "@mui/material/Alert";
-import Box from "@mui/material/Box";
-import Button from "@mui/material/Button";
-import ErrorOutlineIcon from "@mui/icons-material/ErrorOutline";
-import FileOpenOutlinedIcon from "@mui/icons-material/FileOpenOutlined";
+import withStyles from "@mui/styles/withStyles";
+import Tooltip from "@mui/material/Tooltip";
 
 import { faUpload } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { Alert, Button } from "@mui/material";
+const styles = (theme) => ({
+  button: {
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.primary.contrastText,
+    width: "40px",
+    height: "40px",
+    "&:hover": {
+      backgroundColor: theme.palette.primary.main,
+      color: theme.palette.primary.contrastText,
+    },
+  },
+});
 
-export default function OpenProject({ style }) {
-  const dispatch = useDispatch();
-  const currentBoard = useSelector((state) => state.board.board);
+class OpenProject extends Component {
+  constructor(props) {
+    super(props);
+    this.inputRef = React.createRef();
+    this.state = {
+      title: "",
+      content: "",
+      open: false,
+      open2: false,
+      title2: Blockly.Msg.dialog_title,
+      snackbar: false,
+      type: "",
+      key: "",
+      message: "",
+      selectedBoard: "",
+      xmlFileState: null,
+      xmlFileBoard: "",
+      showOldXMLFileWarning: false,
+    };
+  }
 
-  // error dialog (invalid file)
-  const [error, setError] = useState(null);
-  // confirmation dialog
-  const [pending, setPending] = useState(null);
-  const [snackbar, setSnackbar] = useState({
-    open: false,
-    key: 0,
-    message: "",
-  });
+  toggleDialog = () => {
+    this.setState({ open: !this.state, title: "", content: "" });
+  };
 
-  const processXMLFile = () => {
-    const { xmlDom, board } = pending;
-    dispatch(setBoard(board));
+  toggleDialog2 = () => {
+    this.setState({ open2: !this.state.open2, title2: "" });
+  };
 
-    // Delay so the new Blockly workspace & toolbox are fully initialised
+  processXMLFile = () => {
+    this.props.setBoard(this.state.xmlFileBoard);
+
+    // Delay, damit der neue Blockly-Workspace & Toolbox fertig initialisiert sind
     setTimeout(() => {
       const workspace = Blockly.getMainWorkspace();
       if (!workspace) return;
 
-      // record clearing and loading as one undo step, so a single undo
-      // restores the previous program
-      const previousGroup = Blockly.Events.getGroup();
-      Blockly.Events.setGroup(true);
+      const xmlFile = this.state.xmlFileState;
+      workspace.clear();
+      this.props.clearStats();
+
       try {
-        workspace.clear();
-        try {
-          Blockly.Xml.domToWorkspace(xmlDom, workspace);
-        } catch (e) {
-          console.error("XML could not be loaded:", e);
-        }
-
-        // Ensure start block exists after loading project
-        ensureStartBlock(workspace);
-      } finally {
-        Blockly.Events.setGroup(previousGroup || false);
+        Blockly.Xml.domToWorkspace(xmlFile, workspace);
+      } catch (e) {
+        console.error("XML konnte nicht geladen werden:", e);
       }
-      dispatch(clearStats());
 
-      setPending(null);
-      setSnackbar({
-        open: true,
+      // Ensure start block exists after loading project
+      ensureStartBlock(workspace);
+
+      this.setState({
+        open2: false,
+        snackbar: true,
+        type: "success",
         key: Date.now(),
         message: Blockly.Msg.xml_loaded,
       });
-    }, 300);
+    }, 300); // etwa 300 ms Delay
   };
 
-  const uploadXmlFile = (xmlFile) => {
-    if (!xmlFile) return;
+  uploadXmlFile = (xmlFile) => {
     if (xmlFile.type !== "text/xml") {
-      setError({
+      this.setState({
+        open: true,
         title: Blockly.Msg.no_valid_data_type_title,
         content: Blockly.Msg.no_valid_data_type_text,
       });
-      return;
+    } else {
+      var reader = new FileReader();
+      reader.readAsText(xmlFile);
+      reader.onloadend = () => {
+        var xmlDom = null;
+        try {
+          xmlDom = Blockly.utils.xml.textToDom(reader.result);
+          var boardAttribute = xmlDom.getAttribute("board");
+          if (!boardAttribute) {
+            this.setState({ showOldXMLFileWarning: true });
+            this.props.setBoard("MCU");
+          }
+          // store attributes and open confirmation dialog
+          this.setState({
+            open2: true,
+            selectedBoard: boardAttribute ? boardAttribute : "MCU",
+            xmlFileName: xmlFile.name,
+            xmlFileState: xmlDom,
+            xmlFileBoard: boardAttribute ? boardAttribute : "MCU",
+          });
+        } catch (err) {
+          this.setState({
+            open: true,
+            title: Blockly.Msg.no_valid_xml_title,
+            content: Blockly.Msg.no_valid_xml_text,
+          });
+        }
+      };
     }
-    const reader = new FileReader();
-    reader.readAsText(xmlFile);
-    reader.onloadend = () => {
-      try {
-        const xmlDom = Blockly.utils.xml.textToDom(reader.result);
-        const boardAttribute = xmlDom.getAttribute("board");
-        setPending({
-          xmlDom,
-          board: boardAttribute || "MCU",
-          oldFile: !boardAttribute,
-        });
-      } catch {
-        setError({
-          title: Blockly.Msg.no_valid_xml_title,
-          content: Blockly.Msg.no_valid_xml_text,
-        });
-      }
-    };
   };
 
-  const boardDiffers =
-    pending &&
-    !pending.oldFile &&
-    currentBoard &&
-    pending.board.toUpperCase() !== currentBoard.toUpperCase();
-
-  return (
-    <div style={{ marginRight: "5px", ...style }}>
-      <ToolbarIconButton
-        title={Blockly.Msg.tooltip_open_project}
-        component="label"
-      >
-        <input
-          hidden
-          accept="text/xml"
-          onChange={(e) => {
-            uploadXmlFile(e.target.files[0]);
-            // allow selecting the same file again
-            e.target.value = "";
+  render() {
+    return (
+      <div>
+        <div
+          ref={this.inputRef}
+          style={{
+            width: "max-content",
+            height: "40px",
+            marginRight: "5px",
           }}
-          id="open-blocks"
-          type="file"
+        >
+          <input
+            style={{ display: "none" }}
+            accept="text/xml"
+            onChange={(e) => {
+              this.uploadXmlFile(e.target.files[0]);
+            }}
+            id="open-blocks"
+            type="file"
+          />
+          <label htmlFor="open-blocks">
+            <Tooltip
+              title={Blockly.Msg.tooltip_open_project}
+              arrow
+              style={this.props.style}
+            >
+              <div
+                className={this.props.classes.button}
+                style={{
+                  borderRadius: "50%",
+                  cursor: "pointer",
+                  display: "table-cell",
+                  verticalAlign: "middle",
+                  textAlign: "center",
+                }}
+              >
+                <FontAwesomeIcon
+                  icon={faUpload}
+                  style={{ width: "18px", height: "18px" }}
+                />
+              </div>
+            </Tooltip>
+          </label>
+        </div>
+        <Dialog
+          open={this.state.open2}
+          title={this.state.title2}
+          onClose={this.toggleDialog2}
+          onClick={this.toggleDialog2}
+        >
+          <div>
+            {this.state.selectedBoard !== this.state.xmlFileBoard ? (
+              // give a warning that the board is different
+              <Alert severity="warning" style={{ width: "fit-content" }}>
+                {Blockly.Msg.warning_file_board}
+              </Alert>
+            ) : null}
+            {this.state.showOldXMLFileWarning ? (
+              <Alert severity="warning" style={{ width: "fit-content" }}>
+                {Blockly.Msg.warning_old_xml_file}
+              </Alert>
+            ) : null}
+            <p>{Blockly.Msg.dialog_confirm}</p>
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "flex-end",
+                gap: "10px",
+                marginTop: "10px",
+              }}
+            >
+              <Button
+                style={{ width: "auto", height: "auto" }}
+                className={this.props.classes.button}
+                onClick={this.toggleDialog2}
+              >
+                {Blockly.Msg.button_close}{" "}
+              </Button>
+              <Button
+                style={{ width: "auto", height: "auto" }}
+                className={this.props.classes.button}
+                onClick={() => this.processXMLFile()}
+              >
+                {Blockly.Msg.button_accept}
+              </Button>
+            </div>
+          </div>
+        </Dialog>
+
+        <Dialog
+          open={this.state.open}
+          title={this.state.title}
+          content={this.state.content}
+          onClose={this.toggleDialog}
+          onClick={this.toggleDialog}
+          button={Blockly.Msg.button_close}
         />
-        <FontAwesomeIcon icon={faUpload} size="xs" />
-      </ToolbarIconButton>
-
-      <Dialog
-        open={Boolean(pending)}
-        maxWidth="sm"
-        fullWidth
-        icon={<FileOpenOutlinedIcon />}
-        title={Blockly.Msg.dialog_title}
-        onClose={() => setPending(null)}
-        actions={
-          <>
-            <Button
-              onClick={() => setPending(null)}
-              sx={{ textTransform: "none" }}
-            >
-              {Blockly.Msg.button_cancel}
-            </Button>
-            <Button
-              variant="contained"
-              disableElevation
-              onClick={processXMLFile}
-              sx={{ textTransform: "none", fontWeight: 600 }}
-            >
-              {Blockly.Msg.button_accept}
-            </Button>
-          </>
-        }
-      >
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 1.5 }}>
-          {boardDiffers && (
-            <Alert severity="warning" sx={{ borderRadius: 2 }}>
-              {Blockly.Msg.warning_file_board}
-            </Alert>
-          )}
-          {pending?.oldFile && (
-            <Alert severity="warning" sx={{ borderRadius: 2 }}>
-              {Blockly.Msg.warning_old_xml_file}
-            </Alert>
-          )}
-          <Box component="p" sx={{ m: 0, color: "text.secondary" }}>
-            {Blockly.Msg.dialog_confirm}
-          </Box>
-        </Box>
-      </Dialog>
-
-      <Dialog
-        open={Boolean(error)}
-        maxWidth="xs"
-        fullWidth
-        icon={<ErrorOutlineIcon sx={{ color: "error.main" }} />}
-        title={error?.title}
-        content={error?.content}
-        onClose={() => setError(null)}
-        onClick={() => setError(null)}
-        button={Blockly.Msg.button_close}
-      />
-      <Snackbar
-        open={snackbar.open}
-        message={snackbar.message}
-        type="success"
-        snackbarKey={snackbar.key}
-        onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
-      />
-    </div>
-  );
+        <Snackbar
+          open={this.state.snackbar}
+          message={this.state.message}
+          type={this.state.type}
+          snackbarKey={this.state.key}
+        />
+      </div>
+    );
+  }
 }
 
 OpenProject.propTypes = {
-  style: PropTypes.object,
+  clearStats: PropTypes.func.isRequired,
+  workspaceName: PropTypes.func.isRequired,
+  xml: PropTypes.string.isRequired,
+  name: PropTypes.string,
+  setBoard: PropTypes.func,
   assessment: PropTypes.bool,
 };
+
+const mapStateToProps = (state) => ({
+  xml: state.workspace.code.xml,
+  name: state.workspace.name,
+});
+
+export default connect(mapStateToProps, {
+  clearStats,
+  workspaceName,
+  setBoard,
+})(withStyles(styles, { withTheme: true })(OpenProject));

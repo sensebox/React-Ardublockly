@@ -1,15 +1,15 @@
+// src/components/Auth/Register.jsx
 import React, { useState } from "react";
-import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import Snackbar from "../Snackbar";
-import AuthCard from "./AuthCard";
-import PasswordField from "./PasswordField";
-import Box from "@mui/material/Box";
+import Breadcrumbs from "../ui/Breadcrumbs";
 import Button from "@mui/material/Button";
-import CircularProgress from "@mui/material/CircularProgress";
-import Link from "@mui/material/Link";
+import IconButton from "@mui/material/IconButton";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
 import TextField from "@mui/material/TextField";
-import Typography from "@mui/material/Typography";
-import PersonAddAltOutlinedIcon from "@mui/icons-material/PersonAddAltOutlined";
+import InputAdornment from "@mui/material/InputAdornment";
+import CircularProgress from "@mui/material/CircularProgress";
 import * as Blockly from "blockly";
 
 export default function Register() {
@@ -24,31 +24,31 @@ export default function Register() {
     key: "",
     message: "",
   });
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  const showError = (msg) => {
-    setSnackInfo({ type: "error", key: Date.now(), message: msg });
-    setSnackbar(true);
-  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!email || !password) {
-      showError(Blockly.Msg.register_error_missing);
+      showError("Bitte E-Mail und Passwort eingeben.");
       return;
     }
+
     if (password !== confirmPassword) {
-      showError(Blockly.Msg.messages_password_mismatch);
+      showError("Passwörter stimmen nicht überein.");
       return;
     }
+
     if (password.length < 6) {
-      showError(Blockly.Msg.messages_password_too_short);
+      showError("Das Passwort muss mindestens 6 Zeichen lang sein.");
       return;
     }
 
     try {
       setLoading(true);
+
       const res = await fetch(
         `${import.meta.env.VITE_BLOCKLY_API}/user/register`,
         {
@@ -57,91 +57,123 @@ export default function Register() {
           body: JSON.stringify({ email, password }),
         },
       );
+
       const data = await res.json();
+
       if (res.ok) {
         navigate("/user/register/success");
       } else {
-        showError(data.message || Blockly.Msg.register_error_failed);
+        showError(data.message || "Registrierung fehlgeschlagen.");
       }
     } catch (err) {
       console.error(err);
-      showError(Blockly.Msg.register_error_server);
+      showError("Serverfehler bei der Registrierung.");
     } finally {
       setLoading(false);
     }
   };
 
+  const showError = (msg) => {
+    setSnackInfo({
+      type: "error",
+      key: Date.now(),
+      message: msg,
+    });
+    setSnackbar(true);
+  };
+
   return (
-    <AuthCard
-      breadcrumbs={[
-        { link: "/user/register", title: Blockly.Msg.register_breadcrumb },
-      ]}
-      icon={<PersonAddAltOutlinedIcon />}
-      title={Blockly.Msg.register_title}
-      subtitle={Blockly.Msg.register_subtitle}
-      footer={
-        <Typography variant="body2">
-          {Blockly.Msg.already_have_account}{" "}
-          <Link component={RouterLink} to="/user/login" underline="hover">
-            {Blockly.Msg.button_login}
-          </Link>
-        </Typography>
-      }
-    >
-      <Box
-        component="form"
-        onSubmit={handleSubmit}
-        sx={{ display: "flex", flexDirection: "column", gap: 2 }}
-      >
-        <TextField
-          label={Blockly.Msg.register_email}
-          name="email"
-          type="email"
-          autoComplete="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          fullWidth
-        />
-        <PasswordField
-          label={Blockly.Msg.labels_password}
-          name="password"
-          autoComplete="new-password"
-          helperText={Blockly.Msg.messages_password_too_short}
-          value={password}
-          onChange={(e) => setPassword(e.target.value)}
-        />
-        <PasswordField
-          label={Blockly.Msg.labels_confirm_password}
-          name="confirmPassword"
-          autoComplete="new-password"
-          value={confirmPassword}
-          onChange={(e) => setConfirmPassword(e.target.value)}
-        />
-
-        <Button
-          variant="contained"
-          type="submit"
-          size="large"
-          disableElevation
-          fullWidth
-          disabled={loading}
-          sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
-        >
-          {loading ? (
-            <CircularProgress color="inherit" size={24} />
-          ) : (
-            Blockly.Msg.register_button
-          )}
-        </Button>
-      </Box>
-
-      <Snackbar
-        open={snackbar}
-        message={snackInfo.message}
-        type={snackInfo.type}
-        snackbarKey={snackInfo.key}
-        onClose={() => setSnackbar(false)}
+    <div>
+      <Breadcrumbs
+        content={[{ link: "/user/register", title: "Registrieren" }]}
       />
-    </AuthCard>
+
+      <div style={{ maxWidth: "500px", margin: "0 auto" }}>
+        <h1>Konto erstellen</h1>
+
+        <Snackbar
+          open={snackbar}
+          message={snackInfo.message}
+          type={snackInfo.type}
+          snackbarKey={snackInfo.key}
+          onClose={() => setSnackbar(false)}
+        />
+
+        <form onSubmit={handleSubmit}>
+          <TextField
+            variant="standard"
+            label="E-Mail"
+            name="email"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            fullWidth
+            sx={{ mb: 2 }}
+          />
+          <TextField
+            variant="standard"
+            label="Passwort"
+            name="password"
+            type={showPassword ? "text" : "password"}
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            fullWidth
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    onClick={() => setShowPassword(!showPassword)}
+                    edge="end"
+                  >
+                    <FontAwesomeIcon
+                      icon={showPassword ? faEyeSlash : faEye}
+                      size="xs"
+                    />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+            sx={{ mb: 2 }}
+          />
+          <TextField
+            variant="standard"
+            label="Passwort bestätigen"
+            name="confirmPassword"
+            type={showConfirmPassword ? "text" : "password"}
+            value={confirmPassword}
+            onChange={(e) => setConfirmPassword(e.target.value)}
+            fullWidth
+            InputProps={{
+              endAdornment: (
+                <InputAdornment position="end">
+                  <IconButton
+                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                    edge="end"
+                  >
+                    <FontAwesomeIcon
+                      icon={showConfirmPassword ? faEyeSlash : faEye}
+                      size="xs"
+                    />
+                  </IconButton>
+                </InputAdornment>
+              ),
+            }}
+            sx={{ mb: 3 }}
+          />
+
+          <Button variant="contained" color="primary" type="submit" fullWidth>
+            {loading ? (
+              <CircularProgress color="inherit" size={20} />
+            ) : (
+              "Registrieren"
+            )}
+          </Button>
+        </form>
+
+        <p style={{ textAlign: "center", marginTop: "1rem" }}>
+          Bereits ein Konto? <Link to="/user/login">Anmelden</Link>
+        </p>
+      </div>
+    </div>
   );
 }

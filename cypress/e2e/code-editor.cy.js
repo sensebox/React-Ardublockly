@@ -19,8 +19,7 @@ describe("Code Editor Page Tests", () => {
   it("[CodeEditor] opens reset dialog", () => {
     cy.visit("/codeeditor");
     cy.get('img[alt="Sensebox ESP"]').click();
-    // The toolbar shows only icons at this width; target the button itself
-    cy.contains("button", "Code zurücksetzen").click();
+    cy.get("button").contains("Code zurücksetzen").click();
     cy.get("button").contains("Zurücksetzen").should("exist");
   });
 

@@ -1,20 +1,35 @@
-import React from "react";
-import { useSelector } from "react-redux";
+import React, { Component } from "react";
+import PropTypes from "prop-types";
+import { connect } from "react-redux";
 
 import * as Blockly from "blockly/core";
 
 import { saveAs } from "file-saver";
 
 import { detectWhitespacesAndReturnReadableResult } from "../../../helpers/whitespace";
-import ToolbarIconButton from "./ToolbarIconButton";
+
+import withStyles from "@mui/styles/withStyles";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
 
 import { faCamera } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
-export default function Screenshot({ style }) {
-  const name = useSelector((state) => state.workspace.name);
+const styles = (theme) => ({
+  button: {
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.primary.contrastText,
+    width: "40px",
+    height: "40px",
+    "&:hover": {
+      backgroundColor: theme.palette.primary.main,
+      color: theme.palette.primary.contrastText,
+    },
+  },
+});
 
-  const getSvg = () => {
+class Screenshot extends Component {
+  getSvg = () => {
     const workspace = Blockly.getMainWorkspace();
 
     // Check if there are any blocks to screenshot
@@ -25,17 +40,18 @@ export default function Screenshot({ style }) {
     }
 
     // Clone the block canvas
-    const canvas = workspace.svgBlockCanvas_.cloneNode(true);
+    var canvas = workspace.svgBlockCanvas_.cloneNode(true);
 
     if (canvas.children[0] !== undefined) {
       canvas.removeAttribute("transform");
 
       // Collect CSS styles
-      let cssContent = "";
-      const styleTags = document.getElementsByTagName("style");
-      for (let i = 0; i < styleTags.length; i++) {
-        if (/^blockly.*$/.test(styleTags[i].id)) {
-          cssContent += styleTags[i].firstChild.data.replace(/\..* \./g, ".");
+      var cssContent = "";
+      for (var i = 0; i < document.getElementsByTagName("style").length; i++) {
+        if (/^blockly.*$/.test(document.getElementsByTagName("style")[i].id)) {
+          cssContent += document
+            .getElementsByTagName("style")
+            [i].firstChild.data.replace(/\..* \./g, ".");
         }
       }
       cssContent += `.blocklyPath {
@@ -48,7 +64,7 @@ export default function Screenshot({ style }) {
         display: flex;
       }`;
 
-      const css =
+      var css =
         '<defs><style type="text/css" xmlns="http://www.w3.org/1999/xhtml"><![CDATA[' +
         cssContent +
         "]]></style></defs>";
@@ -73,24 +89,43 @@ export default function Screenshot({ style }) {
       const finalWidth = contentBBox.width + padding * 2;
       const finalHeight = contentBBox.height + padding * 2;
 
-      const content = new XMLSerializer().serializeToString(canvas);
-      const xml = `<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+      var content = new XMLSerializer().serializeToString(canvas);
+      var xml = `<svg version="1.1" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
                   width="${finalWidth}" height="${finalHeight}" viewBox="${finalX} ${finalY} ${finalWidth} ${finalHeight}">
                   ${css}>${content}</svg>`;
-      const fileName = `${detectWhitespacesAndReturnReadableResult(name)}.svg`;
-      const blob = new Blob([xml], { type: "image/svg+xml;base64" });
+      var fileName = detectWhitespacesAndReturnReadableResult(this.props.name);
+      fileName = `${fileName}.svg`;
+      var blob = new Blob([xml], { type: "image/svg+xml;base64" });
       saveAs(blob, fileName);
     }
   };
 
-  return (
-    <div style={style}>
-      <ToolbarIconButton
-        title={Blockly.Msg.tooltip_screenshot}
-        onClick={getSvg}
-      >
-        <FontAwesomeIcon icon={faCamera} size="xs" />
-      </ToolbarIconButton>
-    </div>
-  );
+  render() {
+    return (
+      <div style={this.props.style}>
+        <Tooltip title={Blockly.Msg.tooltip_screenshot} arrow>
+          <IconButton
+            className={this.props.classes.button}
+            onClick={() => this.getSvg()}
+            size="large"
+          >
+            <FontAwesomeIcon icon={faCamera} size="xs" />
+          </IconButton>
+        </Tooltip>
+      </div>
+    );
+  }
 }
+
+Screenshot.propTypes = {
+  name: PropTypes.string,
+};
+
+const mapStateToProps = (state) => ({
+  name: state.workspace.name,
+});
+
+export default connect(
+  mapStateToProps,
+  null,
+)(withStyles(styles, { withTheme: true })(Screenshot));

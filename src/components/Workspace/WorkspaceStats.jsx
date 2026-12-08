@@ -21,9 +21,7 @@ import {
   faEllipsisH,
 } from "@fortawesome/free-solid-svg-icons";
 
-// `inline`: render the chips as a plain row (e.g. inside the tab bar) instead
-// of positioning them absolutely
-const WorkspaceStats = ({ inline = false }) => {
+const WorkspaceStats = () => {
   const theme = useTheme();
   const isBig = useMediaQuery(theme.breakpoints.up("sm"));
 
@@ -110,14 +108,6 @@ const WorkspaceStats = ({ inline = false }) => {
       />
     </Tooltip>
   ));
-
-  if (isBig && inline) {
-    return (
-      <Box sx={{ display: "flex", alignItems: "center", whiteSpace: "nowrap" }}>
-        {chips}
-      </Box>
-    );
-  }
 
   // Großes Display: Chips unten fix anzeigen
   if (isBig) {

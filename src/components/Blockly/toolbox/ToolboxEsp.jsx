@@ -1,41 +1,34 @@
 import React from "react";
 import QwiicButtonCategory from "./QwiicButtonCategory";
-import { Block, Value, Field, Shadow, Category, Label, Sep } from "..";
+import { Block, Value, Field, Shadow, Category, Label } from "..";
 import { getColour } from "../helpers/colour";
 import * as Blockly from "blockly/core";
+import "@blockly/toolbox-search";
+import "./search-category.css";
 
 export const ToolboxEsp = () => {
   return (
     <>
+      {/* ============================== SEARCH ============================== */}
+
       {/* ============================== SENSORS ============================== */}
       <Category
         name={Blockly.Msg.toolbox_sensors}
         colour={getColour().sensebox}
       >
-        {/* -------- Included in senseBox:edu S2 -------- */}
-        <Label
-          text={Blockly.Msg.toolbox_label_edu_s2_sensors}
-          web-class="toolboxLabelKit"
-        />
         <Block type="sensebox_sensor_temp_hum" />
         <Block type="sensebox_sensor_uv_light" />
-        <Block type="sensebox_sensor_dps310" />
         <Block type="sensebox_esp32s2_light" />
         <Block type="sensebox_esp32s2_accelerometer" />
-        <Block type="sensebox_tof_imager" />
-        <Block type="sensebox_button" />
-        <Sep gap="32" />
-        {/* -------- Other sensors -------- */}
-        <Label
-          text={Blockly.Msg.toolbox_label_other_sensors}
-          web-class="toolboxLabelOtherSensors"
-        />
         <Block type="sensebox_sensor_sps30" />
+        <Block type="sensebox_sensor_dps310" />
         <Block type="sensebox_sensor_bme680_bsec" />
         <Block type="sensebox_scd30" />
         <Block type="sensebox_gps" />
         <Block type="sensebox_sensor_ultrasonic_ranger" />
+        <Block type="sensebox_tof_imager" />
         <Block type="sensebox_sensor_sound" />
+        <Block type="sensebox_button" />
         <Block type="sensebox_sensor_truebner_smt50_esp32" />
         <Block type="sensebox_sensor_watertemperature" />
         <Block type="sensebox_rg15_rainsensor" />

@@ -93,29 +93,3 @@
 .blocklyToolboxContents::-webkit-scrollbar-thumb:hover {
   background: #999 !important;
 }
-
-/* Sensor category (MCU-S2, MCU): highlight sensors included in the senseBox:edu (S2)
-   and visually tone down the heading of the other sensors */
-.blocklyFlyoutLabel.toolboxLabelKit .blocklyFlyoutLabelText {
-  fill: #2e7d32 !important;
-  font-weight: bold;
-}
-
-/* Box drawn behind the senseBox:edu (S2) sensors (see helpers/flyoutGroupBox.js) */
-.toolboxGroupBox.toolboxLabelKitBox {
-  fill: rgba(78, 175, 71, 0.15);
-  stroke: #4eaf47;
-  stroke-width: 2px;
-  pointer-events: none;
-}
-
-.blocklyFlyoutLabel.toolboxLabelOtherSensors .blocklyFlyoutLabelText {
-  fill: #555 !important;
-  font-style: italic;
-}
-
-/* Less transparent flyout background (Blockly default: fill-opacity .8) so
-   workspace blocks behind the flyout distract less */
-.blocklyFlyoutBackground {
-  fill-opacity: 0.95 !important;
-}

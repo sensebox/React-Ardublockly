@@ -1,23 +1,24 @@
-import React, { useEffect, useRef, useState } from "react";
+// src/components/User/PasswordResetRequest.jsx
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { requestPasswordReset } from "../../actions/authActions";
-import * as Blockly from "blockly/core";
 import Snackbar from "../Snackbar";
-import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import CircularProgress from "@mui/material/CircularProgress";
 import TextField from "@mui/material/TextField";
+import Box from "@mui/material/Box";
+import Typography from "@mui/material/Typography";
+import CircularProgress from "@mui/material/CircularProgress";
+import { useTheme } from "@mui/material/styles";
 
-/**
- * Password reset request form. Rendered inside the login AuthCard.
- */
 const PasswordResetRequest = ({ onBackToLogin }) => {
   const dispatch = useDispatch();
-  const message = useSelector((s) => s.message);
-  const prevMessage = useRef(message);
+  const theme = useTheme();
 
   const [email, setEmail] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const message = useSelector((s) => s.message);
+
   const [snackbar, setSnackbar] = useState(false);
   const [snackInfo, setSnackInfo] = useState({
     type: "success",
@@ -25,77 +26,83 @@ const PasswordResetRequest = ({ onBackToLogin }) => {
     message: "",
   });
 
-  const showSnackbar = (text, type) => {
-    setSnackInfo({ type, key: Date.now(), message: text });
-    setSnackbar(true);
-  };
-
   useEffect(() => {
-    if (prevMessage.current === message) return;
-    prevMessage.current = message;
     if (message.id === "REQUEST_PASSWORD_RESET_SUCCESS") {
-      showSnackbar(Blockly.Msg.reset_request_success, "success");
+      setSnackInfo({
+        type: "success",
+        key: Date.now(),
+        message: "Wenn die E-Mail existiert, wurde ein Link gesendet.",
+      });
+      setSnackbar(true);
     } else if (message.id === "REQUEST_PASSWORD_RESET_FAIL") {
-      showSnackbar(message.msg || Blockly.Msg.reset_request_fail, "error");
+      setSnackInfo({
+        type: "error",
+        key: Date.now(),
+        message: message.msg || "Fehler beim Senden der E-Mail.",
+      });
+      setSnackbar(true);
     }
   }, [message]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
     if (!email) {
-      showSnackbar(Blockly.Msg.reset_request_missing, "error");
+      setSnackInfo({
+        type: "error",
+        key: Date.now(),
+        message: "Bitte gib deine E-Mail-Adresse ein.",
+      });
+      setSnackbar(true);
       return;
     }
+
     setLoading(true);
-    Promise.resolve(dispatch(requestPasswordReset({ email }))).finally(() =>
-      setLoading(false),
-    );
+    dispatch(requestPasswordReset({ email }))
+      .then(() => {
+        setLoading(false);
+      })
+      .catch(() => {
+        setLoading(false);
+      });
   };
 
   return (
-    <Box
-      component="form"
-      onSubmit={handleSubmit}
-      sx={{ display: "flex", flexDirection: "column", gap: 2 }}
-    >
-      <TextField
-        type="email"
-        label={Blockly.Msg.reset_request_email}
-        name="email"
-        autoComplete="email"
-        value={email}
-        onChange={(e) => setEmail(e.target.value)}
-        fullWidth
-        required
-      />
-      <Box sx={{ display: "flex", gap: 1 }}>
-        <Button
-          variant="outlined"
-          onClick={onBackToLogin}
-          disabled={loading}
-          sx={{ textTransform: "none", borderRadius: 2 }}
-        >
-          {Blockly.Msg.button_back}
-        </Button>
-        <Button
-          variant="contained"
-          type="submit"
-          disableElevation
-          disabled={loading}
-          sx={{
-            flex: 1,
-            textTransform: "none",
-            fontWeight: 600,
-            borderRadius: 2,
-          }}
-        >
-          {loading ? (
-            <CircularProgress color="inherit" size={20} />
-          ) : (
-            Blockly.Msg.reset_request_button
-          )}
-        </Button>
-      </Box>
+    <Box>
+      <Typography variant="h6" gutterBottom>
+        Passwort zurücksetzen
+      </Typography>
+      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+        Gib deine E-Mail-Adresse ein, um einen Link zum Zurücksetzen deines
+        Passworts zu erhalten.
+      </Typography>
+
+      <form onSubmit={handleSubmit}>
+        <TextField
+          variant="standard"
+          style={{ marginBottom: "10px" }}
+          type="email"
+          label="E-Mail-Adresse"
+          name="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          fullWidth
+          required
+        />
+        <Box sx={{ display: "flex", gap: 1, mt: 2 }}>
+          <Button variant="outlined" onClick={onBackToLogin} disabled={loading}>
+            Zurück
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            type="submit"
+            disabled={loading}
+            sx={{ flex: 1 }}
+          >
+            {loading ? <CircularProgress size={20} /> : "Link senden"}
+          </Button>
+        </Box>
+      </form>
 
       <Snackbar
         open={snackbar}

@@ -53,7 +53,7 @@ const BlocklyPreviewGenerator = ({
       // Injiziere Blockly in den unsichtbaren Container
       const workspace = Blockly.inject(container, {
         media: __BLOCKLY_MEDIA_PATH__,
-        renderer: "thrasos",
+        renderer: "geras",
       });
 
       // Laden des XML mit Error-Handling

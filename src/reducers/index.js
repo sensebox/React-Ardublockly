@@ -8,7 +8,6 @@ import messageReducer from "./messageReducer";
 import authReducer from "./authReducer";
 import boardReducer from "./boardReducer";
 import sensorwikiReducer from "./sensorwikiReducer";
-import tabsReducer from "./tabsReducer";
 
 export default combineReducers({
   auth: authReducer,
@@ -20,5 +19,4 @@ export default combineReducers({
   general: generalReducer,
   message: messageReducer,
   sensorwiki: sensorwikiReducer,
-  tabs: tabsReducer,
 });

@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { Component } from "react";
 import PropTypes from "prop-types";
-import { useDispatch, useSelector } from "react-redux";
+import { connect } from "react-redux";
 import {
   clearStats,
   onChangeCode,
@@ -11,119 +11,152 @@ import * as Blockly from "blockly/core";
 
 import { createNameId } from "mnemonic-id";
 import { initialXml } from "../../Blockly/initialXml.js";
-import { withoutUndo } from "../../Blockly/helpers/withoutUndo.js";
 
 import Snackbar from "../../Snackbar.jsx";
-import Dialog from "../../ui/Dialog.jsx";
-import ToolbarIconButton from "./ToolbarIconButton.jsx";
 
+import withStyles from "@mui/styles/withStyles";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
 import Button from "@mui/material/Button";
-import WarningAmberRoundedIcon from "@mui/icons-material/WarningAmberRounded";
 
-import { faBroom } from "@fortawesome/free-solid-svg-icons";
+import { faShare } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import Dialog from "../../ui/Dialog.jsx";
 
-export default function ResetWorkspace({ style, assessment }) {
-  const dispatch = useDispatch();
-  const isEmbedded = useSelector((state) => state.general.embeddedMode);
+const styles = (theme) => {
+  return {
+    button: {
+      backgroundColor: theme.palette.primary.main,
+      color: theme.palette.primary.contrastText,
+      width: "40px",
+      height: "40px",
+      "&:hover": {
+        backgroundColor: theme.palette.primary.main,
+        color: theme.palette.primary.contrastText,
+      },
+    },
+  };
+};
 
-  const [open, setOpen] = useState(false);
-  const [snackbar, setSnackbar] = useState({
-    open: false,
-    key: 0,
-    message: "",
-  });
+class ResetWorkspace extends Component {
+  constructor(props) {
+    super(props);
+    this.inputRef = React.createRef();
+    this.state = {
+      snackbar: false,
+      open: false,
+      type: "",
+      key: "",
+      message: "",
+    };
+  }
 
-  const resetWorkspace = () => {
+  toggleDialog = () => {
+    this.setState({ open: !this.state });
+  };
+
+  openDialog = () => {
+    this.setState({ open: true });
+  };
+
+  resetWorkspace = () => {
     const workspace = Blockly.getMainWorkspace();
+    Blockly.Events.disable(); // https://groups.google.com/forum/#!topic/blockly/m7e3g0TC75Y
+    // if events are disabled, then the workspace will be cleared AND the blocks are not in the trashcan
     const xmlDom = Blockly.utils.xml.textToDom(initialXml);
-    // clear the undo history, otherwise undo would restore the old workspace
-    withoutUndo(workspace, () => {
-      Blockly.Events.disable(); // https://groups.google.com/forum/#!topic/blockly/m7e3g0TC75Y
-      // if events are disabled, then the workspace will be cleared AND the blocks are not in the trashcan
-      try {
-        Blockly.Xml.clearWorkspaceAndLoadFromXml(xmlDom, workspace);
-      } finally {
-        Blockly.Events.enable();
-      }
-    });
+    Blockly.Xml.clearWorkspaceAndLoadFromXml(xmlDom, workspace);
+    Blockly.Events.enable();
     workspace.options.maxBlocks = Infinity;
-    dispatch(onChangeCode());
-    dispatch(clearStats());
-    if (!assessment) {
-      dispatch(workspaceName(createNameId()));
+    this.props.onChangeCode();
+    this.props.clearStats();
+    if (!this.props.assessment) {
+      this.props.workspaceName(createNameId());
     }
-    setOpen(false);
-    setSnackbar({
-      open: true,
+    this.setState({
+      snackbar: true,
+      type: "success",
       key: Date.now(),
       message: Blockly.Msg.messages_reset_workspace_success,
     });
   };
 
-  return (
-    <div style={style}>
-      {isEmbedded ? (
-        <Button
-          className="embedded-button embedded-button-primary"
-          onClick={() => setOpen(true)}
-          variant="contained"
-          startIcon={<FontAwesomeIcon icon={faBroom} size="sm" />}
-        >
-          <span className="embedded-button-label">
-            {Blockly.Msg.reset_text}
-          </span>
-        </Button>
-      ) : (
-        <ToolbarIconButton
-          className="resetWorkspace"
-          title={Blockly.Msg.tooltip_reset_workspace}
-          onClick={() => setOpen(true)}
-        >
-          <FontAwesomeIcon icon={faBroom} size="xs" />
-        </ToolbarIconButton>
-      )}
-
-      <Snackbar
-        open={snackbar.open}
-        message={snackbar.message}
-        type="success"
-        snackbarKey={snackbar.key}
-        onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
-      />
-      <Dialog
-        open={open}
-        maxWidth="xs"
-        fullWidth
-        icon={<WarningAmberRoundedIcon sx={{ color: "warning.main" }} />}
-        title={Blockly.Msg.resetDialog_headline}
-        content={Blockly.Msg.resetDialog_text}
-        onClose={() => setOpen(false)}
-        actions={
-          <>
-            <Button
-              onClick={() => setOpen(false)}
-              sx={{ textTransform: "none" }}
+  render() {
+    const tooltipText = Blockly.Msg.tooltip_reset_workspace;
+    return (
+      <div style={this.props.style}>
+        {this.props.isEmbedded ? (
+          <Button
+            className={`embedded-button embedded-button-primary`}
+            onClick={() => this.openDialog()}
+            variant="contained"
+            startIcon={
+              <FontAwesomeIcon icon={faShare} size="sm" flip="horizontal" />
+            }
+          >
+            <span className="embedded-button-label">Zurücksetzen</span>
+          </Button>
+        ) : (
+          <Tooltip title={tooltipText} arrow>
+            <IconButton
+              className={this.props.classes.button}
+              onClick={() => this.openDialog()}
+              size="large"
             >
-              {Blockly.Msg.button_cancel}
-            </Button>
+              <FontAwesomeIcon icon={faShare} size="xs" flip="horizontal" />
+            </IconButton>
+          </Tooltip>
+        )}
+
+        <Snackbar
+          open={this.state.snackbar}
+          message={this.state.message}
+          type={this.state.type}
+          snackbarKey={this.state.key}
+        />
+        <Dialog
+          open={this.state.open}
+          title={Blockly.Msg.resetDialog_headline}
+          content={Blockly.Msg.resetDialog_text}
+          onClose={() => {
+            this.toggleDialog();
+          }}
+          onClick={() => {
+            this.toggleDialog();
+          }}
+          button={Blockly.Msg.button_cancel}
+        >
+          {" "}
+          <div style={{ marginTop: "10px" }}>
             <Button
               variant="contained"
-              color="error"
-              disableElevation
-              onClick={resetWorkspace}
-              sx={{ textTransform: "none", fontWeight: 600 }}
+              color="primary"
+              onClick={() => {
+                this.resetWorkspace();
+                this.toggleDialog();
+              }}
             >
               {Blockly.Msg.reset_text}
             </Button>
-          </>
-        }
-      />
-    </div>
-  );
+          </div>
+        </Dialog>
+      </div>
+    );
+  }
 }
 
 ResetWorkspace.propTypes = {
-  style: PropTypes.object,
-  assessment: PropTypes.bool,
+  clearStats: PropTypes.func.isRequired,
+  onChangeCode: PropTypes.func.isRequired,
+  workspaceName: PropTypes.func.isRequired,
+  isEmbedded: PropTypes.bool,
 };
+
+const mapStateToProps = (state) => ({
+  isEmbedded: state.general.embeddedMode,
+});
+
+export default connect(mapStateToProps, {
+  clearStats,
+  onChangeCode,
+  workspaceName,
+})(withStyles(styles, { withTheme: true })(ResetWorkspace));

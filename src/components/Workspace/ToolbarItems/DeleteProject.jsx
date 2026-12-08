@@ -1,105 +1,98 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { Component } from "react";
 import PropTypes from "prop-types";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
+import { connect } from "react-redux";
 import { deleteProject } from "../../../actions/projectActions";
 
-import Snackbar from "../../Snackbar";
-import Dialog from "../../ui/Dialog";
-import ToolbarIconButton from "./ToolbarIconButton";
+import {} from "react-router-dom";
 
-import Button from "@mui/material/Button";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
+import Snackbar from "../../Snackbar";
+
+import withStyles from "@mui/styles/withStyles";
+import IconButton from "@mui/material/IconButton";
+import Tooltip from "@mui/material/Tooltip";
 
 import { faTrashAlt } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import * as Blockly from "blockly/core";
 
-export default function DeleteProject({ project, projectType }) {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  const message = useSelector((state) => state.message);
-  const prevMessage = useRef(message);
+const styles = (theme) => ({
+  buttonTrash: {
+    backgroundColor: theme.palette.error.dark,
+    color: theme.palette.primary.contrastText,
+    width: "40px",
+    height: "40px",
+    "&:hover": {
+      backgroundColor: theme.palette.error.dark,
+      color: theme.palette.primary.contrastText,
+    },
+  },
+});
 
-  const [open, setOpen] = useState(false);
-  const [snackbar, setSnackbar] = useState({
-    open: false,
-    key: 0,
-    message: "",
-  });
+class DeleteProject extends Component {
+  constructor(props) {
+    super(props);
+    this.inputRef = React.createRef();
+    this.state = {
+      snackbar: false,
+      type: "",
+      key: "",
+      message: "",
+    };
+  }
 
-  useEffect(() => {
-    if (prevMessage.current === message) return;
-    prevMessage.current = message;
-    if (message.id === "PROJECT_DELETE_SUCCESS") {
-      navigate(`/${projectType}`);
-    } else if (message.id === "PROJECT_DELETE_FAIL") {
-      setSnackbar({
-        open: true,
-        key: Date.now(),
-        message: Blockly.Msg.messages_delete_project_failed,
-      });
+  componentDidUpdate(props) {
+    if (this.props.message !== props.message) {
+      if (this.props.message.id === "PROJECT_DELETE_SUCCESS") {
+        this.props.navigate(`/${this.props.projectType}`);
+      } else if (this.props.message.id === "PROJECT_DELETE_FAIL") {
+        this.setState({
+          snackbar: true,
+          key: Date.now(),
+          message: Blockly.Msg.messages_delete_project_failed,
+          type: "error",
+        });
+      }
     }
-  }, [message, navigate, projectType]);
+  }
 
-  const confirmDelete = () => {
-    setOpen(false);
-    dispatch(deleteProject(projectType, project._id));
-  };
+  render() {
+    return (
+      <div>
+        <Tooltip title={Blockly.Msg.tooltip_delete_project} arrow>
+          <IconButton
+            className={this.props.classes.buttonTrash}
+            onClick={() =>
+              this.props.deleteProject(
+                this.props.projectType,
+                this.props.project._id,
+              )
+            }
+            size="large"
+          >
+            <FontAwesomeIcon icon={faTrashAlt} size="xs" />
+          </IconButton>
+        </Tooltip>
 
-  return (
-    <div>
-      <ToolbarIconButton
-        title={Blockly.Msg.tooltip_delete_project}
-        color="error.dark"
-        onClick={() => setOpen(true)}
-        data-testid="delete-project"
-      >
-        <FontAwesomeIcon icon={faTrashAlt} size="xs" />
-      </ToolbarIconButton>
-
-      <Dialog
-        open={open}
-        maxWidth="xs"
-        fullWidth
-        icon={<DeleteOutlineIcon sx={{ color: "error.main" }} />}
-        title={Blockly.Msg.deleteProjectDialog_headline}
-        content={Blockly.Msg.deleteProjectDialog_text}
-        onClose={() => setOpen(false)}
-        actions={
-          <>
-            <Button
-              onClick={() => setOpen(false)}
-              sx={{ textTransform: "none" }}
-            >
-              {Blockly.Msg.button_cancel}
-            </Button>
-            <Button
-              variant="contained"
-              color="error"
-              disableElevation
-              onClick={confirmDelete}
-              data-testid="delete-project-confirm"
-              sx={{ textTransform: "none", fontWeight: 600 }}
-            >
-              {Blockly.Msg.tooltip_delete_project}
-            </Button>
-          </>
-        }
-      />
-
-      <Snackbar
-        open={snackbar.open}
-        message={snackbar.message}
-        type="error"
-        snackbarKey={snackbar.key}
-        onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
-      />
-    </div>
-  );
+        <Snackbar
+          open={this.state.snackbar}
+          message={this.state.message}
+          type={this.state.type}
+          snackbarKey={this.state.key}
+        />
+      </div>
+    );
+  }
 }
 
 DeleteProject.propTypes = {
-  project: PropTypes.object.isRequired,
-  projectType: PropTypes.string.isRequired,
+  deleteProject: PropTypes.func.isRequired,
+  message: PropTypes.string.isRequired,
 };
+
+const mapStateToProps = (state) => ({
+  message: state.message,
+});
+
+export default connect(mapStateToProps, { deleteProject })(
+  withStyles(styles, { withTheme: true })(DeleteProject),
+);

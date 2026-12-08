@@ -11,11 +11,12 @@ import {
   Typography,
   useTheme,
   IconButton,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   TextField,
 } from "@mui/material";
-import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
-import DriveFileRenameOutlineIcon from "@mui/icons-material/DriveFileRenameOutline";
-import Dialog from "@/components/ui/Dialog";
 import { Link } from "react-router-dom";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEye, faTrash } from "@fortawesome/free-solid-svg-icons";
@@ -29,8 +30,6 @@ import { useEffect, useState } from "react";
 import { Edit } from "@mui/icons-material";
 import { workspaceName } from "@/actions/workspaceActions";
 import BlocklyPreviewGenerator from "@/components/Gallery/BlocklyPreviewGenerator";
-import BoardTagSelect from "./BoardTagSelect";
-import BoardRibbon from "./BoardRibbon";
 
 const GalleryItem = ({ project }) => {
   const theme = useTheme();
@@ -47,15 +46,11 @@ const GalleryItem = ({ project }) => {
     project.description ?? "",
   );
 
-  const [boardsInput, setBoardsInput] = useState(project.boards ?? []);
-
   const [optimisticTitle, setOptimisticTitle] = useState(null);
   const [optimisticDesc, setOptimisticDesc] = useState(null);
-  const [optimisticBoards, setOptimisticBoards] = useState(null);
 
   const displayTitle = optimisticTitle ?? project.title;
   const displayDesc = optimisticDesc ?? project.description;
-  const displayBoards = optimisticBoards ?? project.boards ?? [];
 
   useEffect(() => {
     console.log(project);
@@ -67,7 +62,6 @@ const GalleryItem = ({ project }) => {
   const handleOpenRename = () => {
     setTitleInput(project.title ?? "");
     setDescriptionInput(project.description ?? ""); // ⬅️ neu
-    setBoardsInput(displayBoards);
     setOpenRename(true);
   };
 
@@ -78,19 +72,11 @@ const GalleryItem = ({ project }) => {
     // sofort anzeigen
     setOptimisticTitle(t);
     setOptimisticDesc(d);
-    setOptimisticBoards(boardsInput);
 
     // Redux-State befüllen, dann speichern
     dispatch(workspaceName(t));
     dispatch(setDescription(d));
-    // send the project's own xml, otherwise the currently open workspace
-    // would overwrite the gallery project's code
-    dispatch(
-      updateProject("gallery", project._id, {
-        xml: project.xml,
-        boards: boardsInput,
-      }),
-    );
+    dispatch(updateProject("gallery", project._id));
 
     setOpenRename(false);
   };
@@ -103,12 +89,10 @@ const GalleryItem = ({ project }) => {
           height: "100%",
           display: "flex",
           flexDirection: "column",
-          position: "relative",
           transition: "transform 0.2s, box-shadow 0.2s",
           "&:hover": { boxShadow: 6 },
         }}
       >
-        <BoardRibbon boards={displayBoards} />
         <CardActionArea
           component={Link}
           to={`/gallery/${project._id}`}
@@ -163,7 +147,7 @@ const GalleryItem = ({ project }) => {
                     e.preventDefault();
                     handleOpenRename();
                   }}
-                  aria-label={Blockly.Msg.edit_project}
+                  aria-label="Titel und Beschreibung bearbeiten"
                   sx={{
                     backgroundColor: "#f0f0f0",
                     color: theme.palette.primary.main,
@@ -258,80 +242,70 @@ const GalleryItem = ({ project }) => {
       <Dialog
         open={openDelete}
         onClose={() => setOpenDelete(false)}
-        maxWidth="xs"
-        fullWidth
-        icon={<DeleteOutlineIcon sx={{ color: "error.main" }} />}
-        title={Blockly.Msg.tooltip_delete_project}
-        content={Blockly.Msg.delete_project}
-        actions={
-          <>
-            <Button
-              onClick={() => setOpenDelete(false)}
-              sx={{ textTransform: "none" }}
-            >
-              {Blockly.Msg.button_cancel}
-            </Button>
-            <Button
-              onClick={() => {
-                handleDeleteProject();
-                setOpenDelete(false);
-              }}
-              color="error"
-              variant="contained"
-              disableElevation
-              sx={{ textTransform: "none", fontWeight: 600 }}
-            >
-              {Blockly.Msg.delete}
-            </Button>
-          </>
-        }
-      />
+        aria-labelledby="delete-dialog-title"
+      >
+        <DialogTitle id="delete-dialog-title">
+          {Blockly.Msg.tooltip_delete_project}
+        </DialogTitle>
+        <DialogContent>
+          <Typography>{Blockly.Msg.delete_project}</Typography>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenDelete(false)}>
+            {Blockly.Msg.button_cancel}
+          </Button>
+          <Button
+            onClick={() => {
+              handleDeleteProject();
+              setOpenDelete(false);
+            }}
+            color="error"
+            variant="contained"
+          >
+            {Blockly.Msg.delete}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Rename dialog */}
       <Dialog
         open={openRename}
         onClose={() => setOpenRename(false)}
-        maxWidth="sm"
+        aria-labelledby="rename-dialog-title"
+        maxWidth="xs"
         fullWidth
-        icon={<DriveFileRenameOutlineIcon />}
-        title={Blockly.Msg.edit_project}
-        actions={
-          <>
-            <Button
-              onClick={() => setOpenRename(false)}
-              sx={{ textTransform: "none" }}
-            >
-              {Blockly.Msg.button_cancel}
-            </Button>
-            <Button
-              onClick={handleSubmitRename}
-              variant="contained"
-              disableElevation
-              sx={{ textTransform: "none", fontWeight: 600 }}
-            >
-              {Blockly.Msg.confirm}
-            </Button>
-          </>
-        }
       >
-        <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
+        <DialogTitle id="rename-dialog-title">
+          {Blockly.Msg.edit_project}{" "}
+        </DialogTitle>
+        <DialogContent>
           <TextField
             autoFocus
             fullWidth
-            label={Blockly.Msg.rename_label_title}
+            margin="dense"
+            label="Titel"
             value={titleInput}
             onChange={(e) => setTitleInput(e.target.value)}
           />
           <TextField
             fullWidth
-            label={Blockly.Msg.rename_label_description}
+            margin="dense"
+            label="Beschreibung"
             value={descriptionInput}
             onChange={(e) => setDescriptionInput(e.target.value)}
             multiline
             minRows={3}
           />
-          <BoardTagSelect value={boardsInput} onChange={setBoardsInput} />
-        </Box>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setOpenRename(false)}>
+            {" "}
+            {Blockly.Msg.button_cancel}
+          </Button>
+          <Button onClick={handleSubmitRename} variant="contained">
+            {Blockly.Msg.confirm}
+          </Button>
+        </DialogActions>
       </Dialog>
     </Grid>
   );

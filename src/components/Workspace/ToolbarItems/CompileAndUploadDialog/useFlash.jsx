@@ -52,7 +52,6 @@ const FALLBACK_FLASH = {
   startFlash: async () => {},
   resetDevice: () => {},
   resetFlashState: () => {},
-  setSketchSource: () => {},
 };
 
 /**
@@ -108,13 +107,6 @@ export function FlashProvider({ children }) {
   // ready at different moments all await the SAME compilation instead of
   // kicking off a second, redundant compile run.
   const compilePromiseRef = useRef(null);
-  // Optional function returning the sketch to compile. Pages without a
-  // Blockly workspace (e.g. the code editor) register one so compile() uses
-  // their code instead of generating it from the workspace.
-  const sketchSourceRef = useRef(null);
-  const setSketchSource = useCallback((source) => {
-    sketchSourceRef.current = source;
-  }, []);
   // AbortController of the running compile() so the user can cancel it.
   const compileAbortRef = useRef(null);
   // Binary of the upload that is waiting for the one-off bootloader
@@ -140,29 +132,19 @@ export function FlashProvider({ children }) {
         // a stale or empty sketch to the compiler (which fails with a 500 / "Can't
         // open sketch"). Falls back to the cached store value if generation fails.
         let codeToCompile = sketch;
-        const sketchSource = sketchSourceRef.current;
-        if (sketchSource) {
-          codeToCompile = sketchSource();
-        } else {
-          try {
-            const workspace = Blockly.getMainWorkspace();
-            if (workspace && Blockly.Generator?.Arduino) {
-              codeToCompile =
-                Blockly.Generator.Arduino.workspaceToCode(workspace);
-            }
-          } catch (genErr) {
-            console.warn(
-              "Code generation failed, using stored sketch:",
-              genErr,
-            );
+        try {
+          const workspace = Blockly.getMainWorkspace();
+          if (workspace && Blockly.Generator?.Arduino) {
+            codeToCompile =
+              Blockly.Generator.Arduino.workspaceToCode(workspace);
           }
+        } catch (genErr) {
+          console.warn("Code generation failed, using stored sketch:", genErr);
         }
 
         if (!codeToCompile || !codeToCompile.trim()) {
           throw new Error(
-            sketchSource
-              ? "Der Sketch ist leer."
-              : "Der Sketch ist leer. Bitte füge zuerst Blöcke zum Programm hinzu.",
+            "Der Sketch ist leer. Bitte füge zuerst Blöcke zum Programm hinzu.",
           );
         }
 
@@ -374,7 +356,6 @@ export function FlashProvider({ children }) {
     startFlash,
     resetDevice,
     resetFlashState,
-    setSketchSource,
   };
 
   return (

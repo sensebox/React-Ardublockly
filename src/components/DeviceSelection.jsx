@@ -1,22 +1,33 @@
 import React, { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
-import * as Blockly from "blockly";
-import { Box } from "@mui/material";
-import DeveloperBoardIcon from "@mui/icons-material/DeveloperBoard";
-
 import Dialog from "./ui/Dialog";
-import BoardCard from "./BoardCard";
+import * as Blockly from "blockly";
+import {
+  IconButton,
+  Grid,
+  Avatar,
+  Typography,
+  Link,
+  useTheme,
+  useMediaQuery,
+} from "@mui/material";
 import { setBoard } from "../actions/boardAction";
 import { BOARD_OPTIONS } from "./Blockly/helpers/boardOptions";
 
 const DeviceSelection = () => {
+  const theme = useTheme();
+  const isLargeScreen = useMediaQuery(theme.breakpoints.up("xl"));
   const dispatch = useDispatch();
   const currentBoard = useSelector((state) => state.board.board);
 
-  // Open as long as no board is selected
+  // Dialog geöffnet, wenn noch kein Board gesetzt ist
   const [open, setOpen] = useState(!currentBoard);
+  const [selectedBoard, setSelectedBoard] = useState(currentBoard || "");
+
+  const boards = BOARD_OPTIONS;
 
   const handleBoardSelect = (value) => {
+    setSelectedBoard(value);
     dispatch(setBoard(value));
     setOpen(false);
   };
@@ -25,30 +36,58 @@ const DeviceSelection = () => {
     <Dialog
       open={open}
       fullWidth
-      maxWidth="md"
-      icon={<DeveloperBoardIcon />}
+      maxWidth={isLargeScreen ? "md" : "xs"}
       title={Blockly.Msg.deviceselection_head}
-      subtitle={Blockly.Msg.deviceselection_subtitle}
+      onClick={() => dispatch(setBoard(selectedBoard))}
+      disabled={!selectedBoard}
       sx={{ zIndex: 9999999 }}
     >
-      <Box
-        data-testid="device-selection"
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", md: "repeat(3, 1fr)" },
-          gap: 2,
-          mt: 1,
-        }}
-      >
-        {BOARD_OPTIONS.map((board) => (
-          <BoardCard
-            key={board.value}
-            board={board}
-            selected={currentBoard === board.value}
-            onSelect={handleBoardSelect}
-          />
+      <Grid container spacing={2} sx={{ textAlign: "center" }}>
+        {boards.map(({ value, alt, label, src }) => (
+          <Grid item xs={6} key={value}>
+            <IconButton size="large" onClick={() => handleBoardSelect(value)}>
+              <Avatar
+                alt={alt}
+                src={src}
+                sx={{
+                  border:
+                    selectedBoard === value
+                      ? `3px solid ${theme.palette.primary.main}`
+                      : "0.1px solid lightgray",
+                  width: "10vw",
+                  height: "10vw",
+                }}
+              />
+            </IconButton>
+            <Typography sx={{ fontSize: "0.9rem" }}>{label}</Typography>
+          </Grid>
         ))}
-      </Box>
+      </Grid>
+
+      <Typography variant="body1" sx={{ mt: 2 }}>
+        {Blockly.Msg.deviceselection_footnote}{" "}
+        <Link
+          href="https://sensebox.github.io/blockly/"
+          sx={{
+            color: theme.palette.primary.main,
+            textDecoration: "none",
+            "&:hover": { textDecoration: "underline" },
+          }}
+        >
+          Arduino UNO
+        </Link>{" "}
+        {Blockly.Msg.deviceselection_footnote_02}{" "}
+        <Link
+          href="https://sensebox-blockly.netlify.app/ardublockly/?board=sensebox-mcu"
+          sx={{
+            color: theme.palette.primary.main,
+            textDecoration: "none",
+            "&:hover": { textDecoration: "underline" },
+          }}
+        >
+          senseBox MCU
+        </Link>
+      </Typography>
     </Dialog>
   );
 };

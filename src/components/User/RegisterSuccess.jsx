@@ -1,28 +1,29 @@
 import React from "react";
+import { Button, Typography, Box } from "@mui/material";
+import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
+import { faCheckCircle } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate } from "react-router-dom";
-import * as Blockly from "blockly";
-import Button from "@mui/material/Button";
-import CheckCircleOutlineIcon from "@mui/icons-material/CheckCircleOutline";
-import AuthCard from "./AuthCard";
 
 export default function RegisterSuccess() {
   const navigate = useNavigate();
   return (
-    <AuthCard
-      icon={<CheckCircleOutlineIcon />}
-      title={Blockly.Msg.register_success_title}
-      subtitle={Blockly.Msg.register_success_login_prompt}
-    >
+    <Box sx={{ textAlign: "center", mt: 8 }}>
+      <FontAwesomeIcon icon={faCheckCircle} color="#4CAF50" size="4x" />
+      <Typography variant="h4" sx={{ mt: 2 }}>
+        Konto erfolgreich erstellt!
+      </Typography>
+      <Typography variant="body1" sx={{ mt: 1, color: "text.secondary" }}>
+        Du kannst dich jetzt mit deinen Zugangsdaten anmelden.
+      </Typography>
+
       <Button
         variant="contained"
-        size="large"
-        disableElevation
-        fullWidth
+        color="primary"
+        sx={{ mt: 3 }}
         onClick={() => navigate("/user/login")}
-        sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
       >
-        {Blockly.Msg.register_success_to_login}
+        Zum Login
       </Button>
-    </AuthCard>
+    </Box>
   );
 }

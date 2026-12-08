@@ -1,33 +1,72 @@
-import React from "react";
-import { useDispatch, useSelector } from "react-redux";
+import React, { Component } from "react";
+import PropTypes from "prop-types";
+import { connect } from "react-redux";
 import { setStatistics } from "../../actions/generalActions";
 
 import * as Blockly from "blockly/core";
 
-import SettingRow from "../ui/SettingRow";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import FormControl from "@mui/material/FormControl";
+import Select from "@mui/material/Select";
+import Typography from "@mui/material/Typography";
+import FormHelperText from "@mui/material/FormHelperText";
 
-import Switch from "@mui/material/Switch";
+class StatsSelector extends Component {
+  componentDidMount() {
+    // Ensure that Blockly.setLocale is adopted in the component.
+    // Otherwise, the text will not be displayed until the next update of the component.
+    this.forceUpdate();
+  }
 
-export default function StatsSelector() {
-  const dispatch = useDispatch();
-  const statistics = useSelector((s) => s.general.statistics);
-  // re-render on language change so Blockly.Msg is up to date
-  useSelector((s) => s.general.language);
-
-  return (
-    <SettingRow
-      label={Blockly.Msg.settings_statistics}
-      labelId="settingsStatistics"
-      description={Blockly.Msg.settings_statistics_text}
-      compactControl
-      onToggle={() => dispatch(setStatistics(!statistics))}
-    >
-      <Switch
-        id="statistics-selector"
-        checked={Boolean(statistics)}
-        onChange={(e) => dispatch(setStatistics(e.target.checked))}
-        inputProps={{ "aria-labelledby": "settingsStatistics" }}
-      />
-    </SettingRow>
-  );
+  render() {
+    return (
+      <div>
+        <Typography style={{ fontWeight: "bold" }}>
+          {Blockly.Msg.settings_statistics}
+        </Typography>
+        <FormHelperText
+          style={{
+            color: "black",
+            lineHeight: 1.3,
+            marginBottom: "8px",
+          }}
+        >
+          {Blockly.Msg.settings_statistics_text}
+        </FormHelperText>
+        <FormControl variant="standard">
+          <InputLabel id="demo-simple-select-label">
+            {Blockly.Msg.settings_statistics}
+          </InputLabel>
+          <Select
+            variant="standard"
+            labelId="demo-simple-select-label"
+            id="demo-simple-select"
+            value={this.props.statistics}
+            onChange={(e) => this.props.setStatistics(e.target.value)}
+          >
+            <MenuItem value={true}>
+              {Blockly.Msg.settings_statistics_on}
+            </MenuItem>
+            <MenuItem value={false}>
+              {Blockly.Msg.settings_statistics_off}
+            </MenuItem>
+          </Select>
+        </FormControl>
+      </div>
+    );
+  }
 }
+
+StatsSelector.propTypes = {
+  setStatistics: PropTypes.func.isRequired,
+  language: PropTypes.string.isRequired,
+  statistics: PropTypes.bool.isRequired,
+};
+
+const mapStateToProps = (state) => ({
+  statistics: state.general.statistics,
+  language: state.general.language,
+});
+
+export default connect(mapStateToProps, { setStatistics })(StatsSelector);

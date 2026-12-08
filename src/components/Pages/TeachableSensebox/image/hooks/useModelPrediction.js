@@ -5,8 +5,7 @@ const PREDICTION_INTERVAL_MS = 500;
 
 /**
  * Custom hook for model prediction logic
- * Handles live predictions from camera preview (or another preview element,
- * e.g. the example dataset slideshow)
+ * Handles live predictions from camera preview
  */
 function useModelPrediction(trainedModel, getPreviewElement, isCameraActive) {
   const [predictions, setPredictions] = useState([]);
@@ -95,9 +94,7 @@ function useModelPrediction(trainedModel, getPreviewElement, isCameraActive) {
     };
   }, [trainedModel, isCameraActive, makePrediction]);
 
-  // predictNow: classify the current preview element immediately, e.g. when a
-  // new still image has loaded
-  return { predictions, predictNow: makePrediction };
+  return { predictions };
 }
 
 export default useModelPrediction;

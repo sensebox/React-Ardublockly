@@ -20,7 +20,6 @@ import Snackbar from "../Snackbar";
 import { initialXml } from "./initialXml.js";
 import { getMaxInstances } from "./helpers/maxInstances";
 import { ensureStartBlock } from "./helpers/ensureStartBlock";
-import { withoutUndo } from "./helpers/withoutUndo";
 import {
   EMBEDDED_BLOCKLY_CONFIG,
   DEFAULT_BLOCKLY_CONFIG,
@@ -29,6 +28,7 @@ import {
 import BlocklySvg from "./BlocklySvg";
 
 import "blockly/blocks";
+import "@blockly/toolbox-search"; // auto-registers
 import { BlocklyComponent } from "./BlocklyComponent";
 
 export default function BlocklyWindow(props) {
@@ -157,16 +157,14 @@ export default function BlocklyWindow(props) {
     }
     if (!xml) xml = localStorage.getItem("autoSaveXML");
     if (!xml) xml = initialXml;
-    withoutUndo(ws, () => {
-      try {
-        const xmlDom = Blockly.utils.xml.textToDom(xml);
-        Blockly.Xml.clearWorkspaceAndLoadFromXml(xmlDom, ws);
-      } catch (e) {
-        console.warn("Failed to load XML on board change:", e);
-        ws.clear();
-        ensureStartBlock(ws);
-      }
-    });
+    try {
+      const xmlDom = Blockly.utils.xml.textToDom(xml);
+      Blockly.Xml.clearWorkspaceAndLoadFromXml(xmlDom, ws);
+    } catch (e) {
+      console.warn("Failed to load XML on board change:", e);
+      ws.clear();
+      ensureStartBlock(ws);
+    }
     Blockly.svgResize(ws);
   }, [selectedBoard]);
 
@@ -176,16 +174,14 @@ export default function BlocklyWindow(props) {
     const ws = Blockly.getMainWorkspace();
     if (!ws) return;
     const xml = initialXmlProp || initialXml;
-    withoutUndo(ws, () => {
-      try {
-        ws.clear();
-        Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), ws);
-      } catch (e) {
-        console.warn("Failed to apply initialXml:", e);
-        ensureStartBlock(ws);
-      }
+    try {
+      ws.clear();
+      Blockly.Xml.domToWorkspace(Blockly.utils.xml.textToDom(xml), ws);
+    } catch (e) {
+      console.warn("Failed to apply initialXml:", e);
       ensureStartBlock(ws);
-    });
+    }
+    ensureStartBlock(ws);
     Blockly.svgResize(ws);
   }, [initialXmlProp, svg]);
 
@@ -195,16 +191,14 @@ export default function BlocklyWindow(props) {
     if (!ws) return;
     let xml = localStorage.getItem("autoSaveXML");
     if (!xml) xml = initialXml;
-    withoutUndo(ws, () => {
-      try {
-        const xmlDom = Blockly.utils.xml.textToDom(xml);
-        Blockly.Xml.clearWorkspaceAndLoadFromXml(xmlDom, ws);
-      } catch (e) {
-        console.warn("Failed to reload on language change:", e);
-        ws.clear();
-        ensureStartBlock(ws);
-      }
-    });
+    try {
+      const xmlDom = Blockly.utils.xml.textToDom(xml);
+      Blockly.Xml.clearWorkspaceAndLoadFromXml(xmlDom, ws);
+    } catch (e) {
+      console.warn("Failed to reload on language change:", e);
+      ws.clear();
+      ensureStartBlock(ws);
+    }
     Blockly.svgResize(ws);
   }, [language]);
 

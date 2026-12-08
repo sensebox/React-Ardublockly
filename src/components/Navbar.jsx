@@ -5,7 +5,7 @@ import { Link, useLocation } from "react-router-dom";
 import { logout } from "../actions/authActions";
 import senseboxLogo from "@/sensebox_logo.svg";
 
-import { alpha } from "@mui/material/styles";
+import { makeStyles } from "@mui/styles";
 import {
   Drawer,
   AppBar,
@@ -14,12 +14,10 @@ import {
   Typography,
   Divider,
   IconButton,
-  Box,
-  ListItemButton,
+  ListItem,
   ListItemIcon,
   ListItemText,
-  ListSubheader,
-  Link as MuiLink,
+  LinearProgress,
   Menu,
   MenuItem,
   Button,
@@ -53,7 +51,6 @@ import {
   faEye,
   faPlug,
   faCircleCheck,
-  faArrowUpRightFromSquare,
 } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
@@ -64,102 +61,22 @@ import { En } from "./Blockly/msg/en";
 import { useFlash } from "./Workspace/ToolbarItems/CompileAndUploadDialog/useFlash";
 import ConnectDeviceDialog from "./Workspace/ToolbarItems/CompileAndUploadDialog/ConnectDeviceDialog";
 
-const drawerItemSx = (theme) => ({
-  position: "relative",
-  borderRadius: 2,
-  mb: 0.25,
-  py: 0.75,
-  transition: "all 0.2s ease-in-out",
-  "& .drawer-icon": {
-    width: 32,
-    height: 32,
-    borderRadius: 1.5,
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    bgcolor: alpha(theme.palette.primary.main, 0.08),
-    color: "primary.main",
-    transition: "all 0.2s ease-in-out",
+const useStyles = makeStyles((theme) => ({
+  drawerWidth: {
+    width: window.innerWidth < 600 ? "100%" : "240px",
+    borderRight: `1px solid ${theme.palette.primary.main}`,
   },
-  "&:hover .drawer-icon": {
-    bgcolor: alpha(theme.palette.primary.main, 0.16),
+  appBarColor: {
+    backgroundColor: theme.palette.primary.main,
   },
-  "&.Mui-selected": {
-    bgcolor: alpha(theme.palette.primary.main, 0.12),
-    color: "primary.main",
-    "& .MuiListItemText-primary": { fontWeight: 600 },
-    "& .drawer-icon": {
-      bgcolor: "primary.main",
-      color: "primary.contrastText",
-    },
-    "&:hover": { bgcolor: alpha(theme.palette.primary.main, 0.18) },
-    // accent bar on the left edge
-    "&::before": {
-      content: '""',
-      position: "absolute",
-      left: -12,
-      top: 8,
-      bottom: 8,
-      width: 4,
-      borderRadius: "0 4px 4px 0",
-      bgcolor: "primary.main",
-    },
+  tourButton: {
+    marginLeft: "auto",
+    marginRight: "30px",
   },
-});
-
-const drawerSubheaderSx = {
-  bgcolor: "transparent",
-  lineHeight: "32px",
-  px: 1,
-  fontSize: 11,
-  fontWeight: 700,
-  letterSpacing: "0.08em",
-  textTransform: "uppercase",
-  color: "text.secondary",
-};
-
-const drawerLegalLinkSx = {
-  typography: "caption",
-  color: "text.secondary",
-  textDecoration: "none",
-  "&:hover": { color: "primary.main", textDecoration: "underline" },
-};
-
-const menuPaperProps = {
-  sx: { borderRadius: 2, mt: 1, minWidth: 180, boxShadow: 6 },
-};
-
-/** Outlined pill button used in the app bar (board, language, device). */
-const NavPillButton = React.forwardRef(function NavPillButton(
-  { filled, sx, ...props },
-  ref,
-) {
-  return (
-    <Button
-      ref={ref}
-      {...props}
-      sx={{
-        display: { xs: "none", md: "flex" },
-        textTransform: "none",
-        fontWeight: 600,
-        borderRadius: "25px",
-        border: "2px solid",
-        borderColor: "common.white",
-        px: 2,
-        py: 0.25,
-        bgcolor: filled ? "common.white" : "transparent",
-        color: filled ? "primary.main" : "inherit",
-        transition: "all 0.2s ease-in-out",
-        "&:hover": {
-          bgcolor: filled ? "common.white" : "rgba(255,255,255,0.15)",
-        },
-        ...sx,
-      }}
-    />
-  );
-});
+}));
 
 const Navbar = () => {
+  const classes = useStyles();
   const dispatch = useDispatch();
   const location = useLocation();
 
@@ -226,33 +143,7 @@ const Navbar = () => {
     handleUserClose();
   };
 
-  const renderDrawerItem = (item) =>
-    item.restriction || !("restriction" in item) ? (
-      <ListItemButton
-        {...(item.link ? { component: Link, to: item.link } : {})}
-        key={item.text}
-        onClick={() => {
-          if (item.action) item.action();
-          toggleDrawer();
-        }}
-        selected={Boolean(item.link) && location.pathname === item.link}
-        sx={drawerItemSx}
-      >
-        <ListItemIcon sx={{ minWidth: 44 }}>
-          <Box className="drawer-icon">
-            <FontAwesomeIcon icon={item.icon} fixedWidth />
-          </Box>
-        </ListItemIcon>
-        <ListItemText primary={item.text} />
-      </ListItemButton>
-    ) : null;
-
   const isHome = location.pathname === "/";
-  const isCodeEditor = location.pathname === "/codeeditor";
-  // loaded projects (gallery, own projects, share links) use the same workspace
-  const isProjectView = /^\/(gallery|project|share)\/.+$/.test(
-    location.pathname,
-  );
   const isTeachable =
     location.pathname === "/teachable" ||
     location.pathname === "/teachable/image" ||
@@ -271,11 +162,10 @@ const Navbar = () => {
       />
       <AppBar
         position="relative"
-        color="primary"
+        classes={{ root: classes.appBarColor }}
         style={{
           height: "50px",
-          marginBottom:
-            tutorialIsLoading || projectIsLoading || isHome ? "0px" : "30px",
+          marginBottom: tutorialIsLoading || projectIsLoading ? "0px" : "30px",
           boxShadow:
             tutorialIsLoading || projectIsLoading
               ? "none"
@@ -321,17 +211,31 @@ const Navbar = () => {
               justifyContent: "center",
             }}
           >
-            {(isHome || isProjectView) && (
+            {isHome && (
               <div style={{ padding: "12px" }}>
-                <NavPillButton
+                <Button
                   id="navbar-selected-board" // 👈 eindeutig für Cypress
                   ref={mcuRef}
                   onClick={handleBoardOpen}
                   startIcon={<FontAwesomeIcon icon={faMicrochip} />}
                   endIcon={<FontAwesomeIcon icon={faCaretDown} />}
+                  sx={{
+                    display: { xs: "none", sm: "none", md: "flex" },
+                  }}
+                  style={{
+                    textTransform: "none",
+                    cursor: "pointer",
+                    alignItems: "center",
+                    alignContent: "center",
+                    background: "transparent",
+                    color: "inherit",
+                    fontWeight: "bold",
+                    border: "2px solid white",
+                    borderRadius: "25px",
+                  }}
                 >
                   {selectedBoard === "MCU:MINI" ? "MCU:mini" : selectedBoard}
-                </NavPillButton>
+                </Button>
                 <Menu
                   id="navbarBoardSelect"
                   anchorEl={anchorElBoard}
@@ -339,15 +243,9 @@ const Navbar = () => {
                   transformOrigin={{ vertical: "top", horizontal: "center" }}
                   open={Boolean(anchorElBoard)}
                   onClose={handleBoardClose}
-                  PaperProps={menuPaperProps}
                 >
                   {["MCU", "MCU-S2", "MCU-Eye"].map((b) => (
-                    <MenuItem
-                      key={b}
-                      value={b}
-                      selected={selectedBoard === b.toUpperCase()}
-                      onClick={() => changeBoard(b)}
-                    >
+                    <MenuItem key={b} value={b} onClick={() => changeBoard(b)}>
                       {b === "MCU:MINI" ? "MCU:mini" : b}
                     </MenuItem>
                   ))}
@@ -357,7 +255,7 @@ const Navbar = () => {
 
             {(isHome || isTeachable) && (
               <div style={{ padding: "12px" }}>
-                <NavPillButton
+                <Button
                   ref={langRef}
                   onClick={handleLangOpen}
                   id="navbar-language-select"
@@ -369,27 +267,38 @@ const Navbar = () => {
                     />
                   }
                   endIcon={<FontAwesomeIcon icon={faCaretDown} />}
+                  sx={{
+                    display: { xs: "none", sm: "none", md: "flex" },
+                  }}
+                  style={{
+                    textTransform: "none",
+                    cursor: "pointer",
+                    alignItems: "center",
+                    alignContent: "center",
+                    background: "transparent",
+                    color: "inherit",
+                    fontWeight: "bold",
+                    border: "2px solid white",
+                    borderRadius: "25px",
+                  }}
                 >
                   {language === "en_US" ? "English" : "Deutsch"}
-                </NavPillButton>
+                </Button>
                 <Menu
                   anchorEl={anchorElLang}
                   anchorOrigin={{ vertical: "bottom", horizontal: "center" }}
                   transformOrigin={{ vertical: "top", horizontal: "center" }}
                   open={Boolean(anchorElLang)}
                   onClose={handleLangClose}
-                  PaperProps={menuPaperProps}
                 >
                   <MenuItem
                     id="navbar-language-select-de"
-                    selected={language === "de_DE"}
                     onClick={() => changeLanguage("de_DE")}
                   >
                     Deutsch
                   </MenuItem>
                   <MenuItem
                     id="navbar-language-select-en"
-                    selected={language === "en_US"}
                     onClick={() => changeLanguage("en_US")}
                   >
                     English
@@ -398,38 +307,62 @@ const Navbar = () => {
               </div>
             )}
 
-            {(isHome || isCodeEditor || isProjectView) && serialSupported && (
+            {isHome && serialSupported && (
               <div style={{ padding: "12px" }}>
                 {deviceConnected ? (
                   <Tooltip title={Blockly.Msg.navbar_disconnect_device} arrow>
-                    <NavPillButton
+                    <Button
                       id="navbar-device-connect"
-                      filled
                       onClick={resetDevice}
                       startIcon={<FontAwesomeIcon icon={faCircleCheck} />}
+                      sx={{
+                        display: { xs: "none", sm: "none", md: "flex" },
+                      }}
+                      style={{
+                        textTransform: "none",
+                        cursor: "pointer",
+                        alignItems: "center",
+                        background: "white",
+                        color: "#4EAF47",
+                        fontWeight: "bold",
+                        border: "2px solid white",
+                        borderRadius: "25px",
+                      }}
                     >
                       {Blockly.Msg.navbar_device_connected}
-                    </NavPillButton>
+                    </Button>
                   </Tooltip>
                 ) : (
-                  <NavPillButton
+                  <Button
                     id="navbar-device-connect"
                     onClick={() => setConnectDialogOpen(true)}
                     startIcon={<FontAwesomeIcon icon={faPlug} />}
+                    sx={{
+                      display: { xs: "none", sm: "none", md: "flex" },
+                    }}
+                    style={{
+                      textTransform: "none",
+                      cursor: "pointer",
+                      alignItems: "center",
+                      background: "transparent",
+                      color: "inherit",
+                      fontWeight: "bold",
+                      border: "2px solid white",
+                      borderRadius: "25px",
+                    }}
                   >
                     {Blockly.Msg.navbar_connect_device}
-                  </NavPillButton>
+                  </Button>
                 )}
               </div>
             )}
 
             {(isHome || isAssessment) && (
-              <Tooltip title={Blockly.Msg.navbar_tour} arrow>
+              <Tooltip title={"Start Tour"} arrow>
                 <IconButton
                   color="inherit"
                   onClick={openTour}
-                  aria-label={Blockly.Msg.navbar_tour}
-                  sx={{ ml: "auto", mr: "30px" }}
+                  className={classes.tourButton}
                   size="large"
                 >
                   <FontAwesomeIcon icon={faQuestionCircle} />
@@ -459,44 +392,43 @@ const Navbar = () => {
                   }}
                   open={Boolean(anchorElUser)}
                   onClose={handleUserClose}
-                  PaperProps={{ sx: { ...menuPaperProps.sx, minWidth: 240 } }}
                 >
-                  <Box sx={{ px: 2, pt: 1, pb: 1.5 }}>
-                    <Typography variant="subtitle2" fontWeight={600}>
-                      {user.name}
-                    </Typography>
-                    <Typography
-                      variant="body2"
-                      sx={{ color: "text.secondary" }}
-                    >
+                  <div
+                    style={{
+                      paddingLeft: "16px",
+                      paddingRight: "16px",
+                      paddingTop: "16px",
+                    }}
+                  >
+                    <p style={{ fontWeight: "bold", margin: 0 }}>{user.name}</p>
+                    <p style={{ marginTop: 0, color: "#696969" }}>
                       {user.email}
-                    </Typography>
-                  </Box>
-                  <Divider sx={{ mb: 1 }} />
-                  <MenuItem
-                    component={Link}
-                    to={"/user"}
-                    onClick={handleUserClose}
-                  >
-                    <ListItemIcon>
-                      <FontAwesomeIcon icon={faUserCircle} />
-                    </ListItemIcon>
-                    {Blockly.Msg.navbar_account}
+                    </p>
+                  </div>
+                  <hr
+                    style={{
+                      borderTop: "3px solid #bbb",
+                      marginLeft: "5px",
+                      marginRight: "5px",
+                    }}
+                  />
+                  <MenuItem>
+                    <Link
+                      to={"/user"}
+                      style={{ textDecoration: "none", color: "black" }}
+                    >
+                      {Blockly.Msg.navbar_account}
+                    </Link>
                   </MenuItem>
-                  <MenuItem
-                    component={Link}
-                    to={"/settings"}
-                    onClick={handleUserClose}
-                  >
-                    <ListItemIcon>
-                      <FontAwesomeIcon icon={faCog} />
-                    </ListItemIcon>
-                    {Blockly.Msg.navbar_settings}
+                  <MenuItem>
+                    <Link
+                      to={"/settings"}
+                      style={{ textDecoration: "none", color: "black" }}
+                    >
+                      {Blockly.Msg.navbar_settings}
+                    </Link>
                   </MenuItem>
                   <MenuItem onClick={handleLogout}>
-                    <ListItemIcon>
-                      <FontAwesomeIcon icon={faSignOutAlt} />
-                    </ListItemIcon>
                     {Blockly.Msg.navbar_logout}
                   </MenuItem>
                 </Menu>
@@ -524,201 +456,143 @@ const Navbar = () => {
         anchor="left"
         onClose={toggleDrawer}
         open={open}
-        PaperProps={{
-          sx: {
-            width: { xs: "100%", sm: 280 },
-            borderTopRightRadius: { sm: 20 },
-            borderBottomRightRadius: { sm: 20 },
-            display: "flex",
-            flexDirection: "column",
-            overflowX: "hidden",
-          },
-        }}
+        classes={{ paper: classes.drawerWidth }}
         ModalProps={{ keepMounted: true }}
       >
-        {/* Header */}
-        <Box
-          sx={(theme) => ({
-            flexShrink: 0,
-            display: "flex",
-            alignItems: "center",
-            gap: 1.5,
-            px: 2.5,
-            py: 2,
-            color: "primary.contrastText",
-            background: `linear-gradient(135deg, ${theme.palette.primary.main} 0%, ${theme.palette.primary.dark} 100%)`,
-          })}
+        <div
+          className={classes.appBarColor}
+          style={{
+            height: "50px",
+            cursor: "pointer",
+            color: "white",
+            padding: "0 22px",
+          }}
+          onClick={toggleDrawer}
         >
-          <Box
-            component="img"
-            src={senseboxLogo}
-            alt="senseBox-Logo"
-            sx={{ width: 36, height: "auto" }}
-          />
-          <Box sx={{ flex: 1, minWidth: 0 }}>
-            <Typography variant="subtitle1" fontWeight={700} lineHeight={1.2}>
-              senseBox Blockly
-            </Typography>
-            <Typography variant="caption" sx={{ opacity: 0.8 }}>
-              {Blockly.Msg.navbar_menu}
-            </Typography>
-          </Box>
-          <IconButton
-            onClick={toggleDrawer}
-            size="small"
-            aria-label={Blockly.Msg.navbar_menu}
-            sx={{
-              color: "inherit",
-              bgcolor: "rgba(255,255,255,0.15)",
-              "&:hover": { bgcolor: "rgba(255,255,255,0.3)" },
+          <div
+            style={{
+              display: "table-cell",
+              verticalAlign: "middle",
+              height: "inherit",
+              width: "0.1%",
             }}
           >
-            <FontAwesomeIcon icon={faChevronLeft} size="xs" />
-          </IconButton>
-        </Box>
+            <Typography variant="h6" style={{ display: "inline" }}>
+              {Blockly.Msg.navbar_menu}
+            </Typography>
+            <div style={{ float: "right" }}>
+              <FontAwesomeIcon icon={faChevronLeft} />
+            </div>
+          </div>
+        </div>
 
-        {/* Navigation */}
-        <Box sx={{ flex: 1, overflowY: "auto", px: 1.5, pt: 1 }}>
+        <List>
           {[
             {
-              title: Blockly.Msg.navbar_group_code,
-              items: [
-                {
-                  text: Blockly.Msg.navbar_blockly,
-                  icon: faPuzzlePiece,
-                  link: "/",
-                },
-                { text: "Code Editor", icon: faCode, link: "/codeeditor" },
-                {
-                  text: Blockly.Msg.navbar_teachablesensebox,
-                  icon: faEye,
-                  link: "/teachable",
-                },
-              ],
+              text: Blockly.Msg.navbar_blockly,
+              icon: faPuzzlePiece,
+              link: "/",
             },
             {
-              title: Blockly.Msg.navbar_group_learn,
-              items: [
-                {
-                  text: Blockly.Msg.navbar_tutorials,
-                  icon: faChalkboardTeacher,
-                  link: "/tutorial",
-                },
-                {
-                  text: Blockly.Msg.navbar_tutorialbuilder,
-                  icon: faTools,
-                  link: "/tutorial/builder",
-                  restriction: user,
-                },
-                {
-                  text: Blockly.Msg.navbar_gallery,
-                  icon: faLightbulb,
-                  link: "/gallery",
-                },
-                {
-                  text: Blockly.Msg.navbar_projects,
-                  icon: faLayerGroup,
-                  link: "/project",
-                  restriction: isAuthenticated,
-                },
-              ],
+              text: Blockly.Msg.navbar_tutorials,
+              icon: faChalkboardTeacher,
+              link: "/tutorial",
             },
-          ].map((group) => (
-            <List
-              key={group.title}
-              dense
-              subheader={
-                <ListSubheader disableSticky sx={drawerSubheaderSx}>
-                  {group.title}
-                </ListSubheader>
-              }
-            >
-              {group.items.map(renderDrawerItem)}
-            </List>
-          ))}
-        </Box>
+            {
+              text: Blockly.Msg.navbar_tutorialbuilder,
+              icon: faTools,
+              link: "/tutorial/builder",
+              restriction: user,
+            },
+            {
+              text: Blockly.Msg.navbar_gallery,
+              icon: faLightbulb,
+              link: "/gallery",
+            },
+            {
+              text: Blockly.Msg.navbar_projects,
+              icon: faLayerGroup,
+              link: "/project",
+              restriction: isAuthenticated,
+            },
+            { text: "Code Editor", icon: faCode, link: "/codeeditor" },
+            {
+              text: Blockly.Msg.navbar_teachablesensebox,
+              icon: faEye,
+              link: "/teachable",
+            },
+          ].map((item, i) =>
+            item.restriction || !("restriction" in item) ? (
+              <Link
+                to={item.link}
+                key={i}
+                style={{ textDecoration: "none", color: "inherit" }}
+              >
+                <ListItem button onClick={toggleDrawer}>
+                  <ListItemIcon>
+                    <FontAwesomeIcon icon={item.icon} />
+                  </ListItemIcon>
+                  <ListItemText primary={item.text} />
+                </ListItem>
+              </Link>
+            ) : null,
+          )}
+        </List>
 
-        {/* Account & settings */}
-        <Box sx={{ flexShrink: 0, px: 1.5 }}>
-          <Divider sx={{ mx: 1 }} />
-          <List dense>
-            {[
-              {
-                text: Blockly.Msg.navbar_login,
-                icon: faSignInAlt,
-                link: "/user/login",
-                restriction: !isAuthenticated,
-              },
-              {
-                text: Blockly.Msg.navbar_account,
-                icon: faUserCircle,
-                link: "/user",
-                restriction: isAuthenticated,
-              },
-              {
-                text: Blockly.Msg.navbar_logout,
-                icon: faSignOutAlt,
-                action: handleLogout,
-                restriction: isAuthenticated,
-              },
-              { text: "FAQ", icon: faQuestionCircle, link: "/faq" },
-              {
-                text: Blockly.Msg.navbar_settings,
-                icon: faCog,
-                link: "/settings",
-              },
-            ].map(renderDrawerItem)}
-          </List>
-        </Box>
+        <Divider
+          classes={{ root: classes.appBarColor }}
+          style={{ marginTop: "auto" }}
+        />
 
-        {/* Legal links */}
-        <Box
-          sx={{
-            flexShrink: 0,
-            px: 2.5,
-            py: 1.5,
-            bgcolor: "background.grey",
-            borderTop: 1,
-            borderColor: "divider",
-            display: "flex",
-            flexWrap: "wrap",
-            alignItems: "center",
-            columnGap: 1,
-            rowGap: 0.5,
-          }}
-        >
-          <MuiLink
-            component={Link}
-            to="/impressum"
-            onClick={toggleDrawer}
-            sx={drawerLegalLinkSx}
-          >
-            {Blockly.Msg.navbar_impressum}
-          </MuiLink>
-          <Typography variant="caption" color="text.disabled">
-            ·
-          </Typography>
-          <MuiLink
-            component={Link}
-            to="/privacy"
-            onClick={toggleDrawer}
-            sx={drawerLegalLinkSx}
-          >
-            {Blockly.Msg.navbar_privacy}
-          </MuiLink>
-          <Typography variant="caption" color="text.disabled">
-            ·
-          </Typography>
-          <MuiLink
-            href="https://sensebox.de"
-            target="_blank"
-            rel="noopener noreferrer"
-            sx={drawerLegalLinkSx}
-          >
-            {Blockly.Msg.navbar_sensebox_website}{" "}
-            <FontAwesomeIcon icon={faArrowUpRightFromSquare} size="xs" />
-          </MuiLink>
-        </Box>
+        <List>
+          {[
+            {
+              text: Blockly.Msg.navbar_login,
+              icon: faSignInAlt,
+              link: "/user/login",
+              restriction: !isAuthenticated,
+            },
+            {
+              text: Blockly.Msg.navbar_account,
+              icon: faUserCircle,
+              link: "/user",
+              restriction: isAuthenticated,
+            },
+            {
+              text: Blockly.Msg.navbar_logout,
+              icon: faSignOutAlt,
+              action: handleLogout,
+              restriction: isAuthenticated,
+            },
+            { text: "FAQ", icon: faQuestionCircle, link: "/faq" },
+            {
+              text: Blockly.Msg.navbar_settings,
+              icon: faCog,
+              link: "/settings",
+            },
+          ].map((item, i) =>
+            item.restriction || !("restriction" in item) ? (
+              <Link
+                to={item.link || "#"}
+                key={i}
+                style={{ textDecoration: "none", color: "inherit" }}
+              >
+                <ListItem
+                  button
+                  onClick={() => {
+                    if (item.action) item.action();
+                    toggleDrawer();
+                  }}
+                >
+                  <ListItemIcon>
+                    <FontAwesomeIcon icon={item.icon} />
+                  </ListItemIcon>
+                  <ListItemText primary={item.text} />
+                </ListItem>
+              </Link>
+            ) : null,
+          )}
+        </List>
       </Drawer>
       <Tour
         steps={isHome ? home() : assessment()}

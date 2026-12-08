@@ -1,22 +1,29 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { setBoard } from "../../actions/boardAction";
 
 import * as Blockly from "blockly/core";
 
 import Snackbar from "../Snackbar";
-import BoardCard from "../BoardCard";
-import { BOARD_OPTIONS, getBoardLabel } from "../Blockly/helpers/boardOptions";
 
-import Box from "@mui/material/Box";
+import InputLabel from "@mui/material/InputLabel";
+import MenuItem from "@mui/material/MenuItem";
+import FormControl from "@mui/material/FormControl";
+import Select from "@mui/material/Select";
 import Typography from "@mui/material/Typography";
+import FormHelperText from "@mui/material/FormHelperText";
 
 export default function DeviceSelector() {
   const dispatch = useDispatch();
   const selectedBoard = useSelector((s) => s.board.board);
-  // re-render on language change so Blockly.Msg is up to date
-  useSelector((s) => s.general.language);
 
+  // force re-render so Blockly.Msg is up-to-date
+  const [, forceUpdate] = useState(0);
+  useEffect(() => {
+    forceUpdate((n) => n + 1);
+  }, []);
+
+  // snackbar state
   const [snackbarOpen, setSnackbarOpen] = useState(false);
   const [snackInfo, setSnackInfo] = useState({
     type: "success",
@@ -24,53 +31,71 @@ export default function DeviceSelector() {
     message: "",
   });
 
-  const handleSelect = (value) => {
+  const handleChange = (e) => {
+    const value = e.target.value;
     dispatch(setBoard(value));
+
+    let boardName;
+    switch (value) {
+      case "MCU":
+        boardName = "senseBox MCU";
+        break;
+      case "MCU-S2":
+        boardName = "senseBox MCU-S2";
+        break;
+      case "MCU-EYE":
+        boardName = "senseBox MCU Eye";
+        break;
+      default:
+        boardName = value;
+    }
+
     setSnackInfo({
       type: "success",
       key: Date.now(),
-      message: `${Blockly.Msg.settings_board_changed}: ${getBoardLabel(value)}`,
+      // you can replace this with a Blockly.Msg key if available
+      message: `${Blockly.Msg.settings_board} geändert: ${boardName}`,
     });
     setSnackbarOpen(true);
   };
 
   return (
-    <Box sx={{ py: 2 }}>
-      <Typography variant="subtitle1" fontWeight={600}>
+    <div>
+      <Typography style={{ fontWeight: "bold" }}>
         {Blockly.Msg.settings_board}
       </Typography>
-      <Typography
-        variant="body2"
-        sx={{ color: "text.secondary", lineHeight: 1.4, mb: 2, maxWidth: 720 }}
-      >
-        {Blockly.Msg.settings_board_text}
-      </Typography>
-      <Box
-        id="device-selector"
-        sx={{
-          display: "grid",
-          gridTemplateColumns: { xs: "1fr", xl: "repeat(3, 1fr)" },
-          gap: 1.5,
+      <FormHelperText
+        style={{
+          color: "black",
+          lineHeight: 1.3,
+          marginBottom: "8px",
         }}
       >
-        {BOARD_OPTIONS.map((board) => (
-          <BoardCard
-            key={board.value}
-            board={board}
-            compact
-            selected={selectedBoard === board.value}
-            onSelect={handleSelect}
-          />
-        ))}
-      </Box>
+        {Blockly.Msg.settings_board_text}
+      </FormHelperText>
+      <FormControl variant="standard">
+        <InputLabel id="device-selector-label">
+          {Blockly.Msg.settings_board}
+        </InputLabel>
+        <Select
+          variant="standard"
+          labelId="device-selector-label"
+          id="device-selector"
+          value={selectedBoard}
+          onChange={handleChange}
+        >
+          <MenuItem value="MCU">senseBox MCU</MenuItem>
+          <MenuItem value="MCU-S2">senseBox MCU-S2</MenuItem>
+          <MenuItem value="MCU-EYE">senseBox MCU Eye</MenuItem>
+        </Select>
+      </FormControl>
 
       <Snackbar
         open={snackbarOpen}
         message={snackInfo.message}
         type={snackInfo.type}
         snackbarKey={snackInfo.key}
-        onClose={() => setSnackbarOpen(false)}
       />
-    </Box>
+    </div>
   );
 }

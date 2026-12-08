@@ -1,17 +1,14 @@
-import React from "react";
-import { useSelector } from "react-redux";
-import { useLocation, useNavigate } from "react-router-dom";
+import React, { Component } from "react";
 
-import PageHeader from "../ui/PageHeader";
-import SectionCard from "../ui/SectionCard";
+import Breadcrumbs from "../ui/Breadcrumbs";
 
-import Box from "@mui/material/Box";
+import {} from "react-router-dom";
+
 import Button from "@mui/material/Button";
 import Typography from "@mui/material/Typography";
-import ArrowBackIcon from "@mui/icons-material/ArrowBack";
-import NewspaperIcon from "@mui/icons-material/Newspaper";
 import * as Blockly from "blockly";
 import ReactMarkdown from "react-markdown";
+import Container from "@mui/material/Container";
 
 const news = `
 
@@ -109,32 +106,50 @@ Falls ihr Fehler findet legt bitte ein Issue in folgendem Repository an: [React-
 
 `;
 
-export default function News({ button }) {
-  const navigate = useNavigate();
-  const location = useLocation();
-  // re-render on language change so Blockly.Msg is up to date
-  useSelector((state) => state.general.language);
+class News extends Component {
+  componentDidMount() {
+    // Ensure that Blockly.setLocale is adopted in the component.
+    // Otherwise, the text will not be displayed until the next update of the component.
+    this.forceUpdate();
+  }
 
-  return (
-    <Box sx={{ pb: 4 }}>
-      <PageHeader
-        breadcrumbs={[{ link: location.pathname, title: "News" }]}
-        icon={<NewspaperIcon />}
-        title="News"
-      />
-      <SectionCard>
-        <Typography component="div">
-          <ReactMarkdown>{news}</ReactMarkdown>
-        </Typography>
-      </SectionCard>
-      <Button
-        sx={{ mt: 3, textTransform: "none" }}
-        variant="outlined"
-        startIcon={<ArrowBackIcon />}
-        onClick={() => navigate(button ? button.link : "/")}
-      >
-        {button ? button.title : Blockly.Msg.button_back}
-      </Button>
-    </Box>
-  );
+  render() {
+    return (
+      <div>
+        <Breadcrumbs
+          content={[{ link: this.props.location.pathname, title: "News" }]}
+        />
+        <Container fixed>
+          <Typography variant="body1">
+            <ReactMarkdown children={news}></ReactMarkdown>
+          </Typography>
+        </Container>
+        {this.props.button ? (
+          <Button
+            style={{ marginTop: "20px" }}
+            variant="contained"
+            color="primary"
+            onClick={() => {
+              this.props.navigate(this.props.button.link);
+            }}
+          >
+            {this.props.button.title}
+          </Button>
+        ) : (
+          <Button
+            style={{ marginTop: "20px" }}
+            variant="contained"
+            color="primary"
+            onClick={() => {
+              this.props.navigate("/");
+            }}
+          >
+            {Blockly.Msg.button_back}
+          </Button>
+        )}
+      </div>
+    );
+  }
 }
+
+export default News;

@@ -29,7 +29,7 @@ export const generateBlocklySvg = async (xml, width, height) => {
         // Injiziere Blockly
         const workspace = Blockly.inject(container, {
           media: __BLOCKLY_MEDIA_PATH__,
-          renderer: "thrasos",
+          renderer: "geras",
         });
 
         // Lade XML
