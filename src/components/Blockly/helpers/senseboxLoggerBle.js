@@ -96,15 +96,26 @@ export const SENSEBOX_LOGGER_MAX_NAME_BYTES = 28;
 
 /**
  * The senseBox app (sensebox-bike-flutter) only lists devices whose name
- * starts with this prefix (case-sensitive).
+ * starts with this prefix (case-sensitive), so the block keeps it fixed at the
+ * start of the device name field.
  */
 export const SENSEBOX_LOGGER_NAME_PREFIX = "senseBox";
 
-/** Cuts the name to SENSEBOX_LOGGER_MAX_NAME_BYTES bytes (UTF-8). */
-export const limitSenseboxLoggerName = (name) => {
+export const SENSEBOX_LOGGER_DEFAULT_NAME = "senseBox:logger";
+
+/**
+ * Makes a valid BLE device name: it always starts with the prefix, contains
+ * no characters that would break the generated string, and fits into
+ * SENSEBOX_LOGGER_MAX_NAME_BYTES bytes (UTF-8).
+ */
+export const normalizeSenseboxLoggerDeviceName = (name) => {
+  let rest = String(name ?? "").replace(/[\\"]/g, "");
+  if (rest.startsWith(SENSEBOX_LOGGER_NAME_PREFIX)) {
+    rest = rest.slice(SENSEBOX_LOGGER_NAME_PREFIX.length);
+  }
   const encoder = new TextEncoder();
-  let result = "";
-  for (const char of name || "") {
+  let result = SENSEBOX_LOGGER_NAME_PREFIX;
+  for (const char of rest) {
     if (encoder.encode(result + char).length > SENSEBOX_LOGGER_MAX_NAME_BYTES) {
       break;
     }

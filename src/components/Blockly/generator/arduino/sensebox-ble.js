@@ -4,7 +4,7 @@ import {
   SENSEBOX_LOGGER_SERVICE_UUID,
   getSenseboxLoggerCharacteristicVar,
   getSenseboxLoggerPhenomenon,
-  limitSenseboxLoggerName,
+  normalizeSenseboxLoggerDeviceName,
 } from "@/components/Blockly/helpers/senseboxLoggerBle";
 
 Blockly.Generator.Arduino.forBlock["sensebox_phyphox_init"] = function () {
@@ -161,10 +161,8 @@ Blockly.Generator.Arduino.forBlock["sensebox_ble_init"] = function () {
  */
 
 Blockly.Generator.Arduino.forBlock["sensebox_logger_ble_init"] = function () {
-  const deviceName = limitSenseboxLoggerName(
-    (this.getFieldValue("devicename") || "senseBox:logger")
-      .replace(/\\/g, "")
-      .replace(/"/g, ""),
+  const deviceName = normalizeSenseboxLoggerDeviceName(
+    this.getFieldValue("devicename"),
   );
 
   // Register one characteristic per phenomenon that is sent somewhere in the
