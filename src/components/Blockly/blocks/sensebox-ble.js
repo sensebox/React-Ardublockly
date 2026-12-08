@@ -4,6 +4,8 @@ import {
   SENSEBOX_LOGGER_DEFAULT_PHENOMENON,
   SENSEBOX_LOGGER_PHENOMENA,
   getSenseboxLoggerPhenomenon,
+  limitSenseboxLoggerName,
+  SENSEBOX_LOGGER_NAME_PREFIX,
 } from "@/components/Blockly/helpers/senseboxLoggerBle";
 
 var checkUnitLength = function (unit) {
@@ -244,10 +246,24 @@ Blockly.Blocks["sensebox_logger_ble_init"] = {
     this.appendDummyInput()
       .setAlign(Blockly.inputs.Align.RIGHT)
       .appendField(Blockly.Msg.sensebox_logger_ble_devicename)
-      .appendField(new Blockly.FieldTextInput("senseBox:logger"), "devicename");
+      .appendField(
+        new Blockly.FieldTextInput("senseBox:logger", limitSenseboxLoggerName),
+        "devicename",
+      );
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
     this.setTooltip(Blockly.Msg.sensebox_logger_ble_init_tooltip);
+  },
+
+  onchange: function () {
+    if (!this.workspace || this.workspace.isFlyout) return;
+    const name = this.getFieldValue("devicename") || "";
+    this.setWarningText(
+      name.startsWith(SENSEBOX_LOGGER_NAME_PREFIX)
+        ? null
+        : Blockly.Msg.sensebox_logger_ble_missing_prefix,
+      "sensebox_logger_ble_prefix",
+    );
   },
 };
 

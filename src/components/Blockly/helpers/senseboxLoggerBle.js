@@ -87,6 +87,32 @@ export const getSenseboxLoggerPhenomenon = (key) =>
   SENSEBOX_LOGGER_PHENOMENA[key] ||
   SENSEBOX_LOGGER_PHENOMENA[SENSEBOX_LOGGER_DEFAULT_PHENOMENON];
 
+/**
+ * The SenseBoxBLE library refuses local names longer than 32 bytes and a BLE
+ * scan response only has room for 29 bytes of name. The senseBox:bike
+ * firmware uses names of 28 bytes, which are known to work.
+ */
+export const SENSEBOX_LOGGER_MAX_NAME_BYTES = 28;
+
+/**
+ * The senseBox app (sensebox-bike-flutter) only lists devices whose name
+ * starts with this prefix (case-sensitive).
+ */
+export const SENSEBOX_LOGGER_NAME_PREFIX = "senseBox";
+
+/** Cuts the name to SENSEBOX_LOGGER_MAX_NAME_BYTES bytes (UTF-8). */
+export const limitSenseboxLoggerName = (name) => {
+  const encoder = new TextEncoder();
+  let result = "";
+  for (const char of name || "") {
+    if (encoder.encode(result + char).length > SENSEBOX_LOGGER_MAX_NAME_BYTES) {
+      break;
+    }
+    result += char;
+  }
+  return result;
+};
+
 /** Name of the global variable holding the characteristic handle. */
 export const getSenseboxLoggerCharacteristicVar = (key) =>
   `loggerCharacteristic_${key}`;

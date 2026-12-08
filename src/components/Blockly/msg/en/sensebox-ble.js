@@ -48,7 +48,7 @@ export const BLE = {
   sensebox_logger_ble_init: "Start senseBox:logger Bluetooth",
   sensebox_logger_ble_devicename: "Device name",
   sensebox_logger_ble_init_tooltip:
-    "Starts Bluetooth so the senseBox:logger app can connect to your senseBox MCU-S2. The app lists the device by its name and the ID of your MCU, e.g. *senseBox:logger [1A2B3C]*. Place this block in *Setup()*.",
+    "Starts Bluetooth so the senseBox:logger app can connect to your senseBox MCU-S2. The app lists the device by its name. The name must start with *senseBox* so the app finds it, and can be at most 28 characters long. Place this block in *Setup()*.",
   sensebox_logger_ble_send: "Send to senseBox:logger app",
   sensebox_logger_ble_send_tooltip:
     "Sends every phenomenon placed inside this block to the senseBox:logger app. Requires the block *Start senseBox:logger Bluetooth*.",
@@ -57,6 +57,8 @@ export const BLE = {
     "Readings of your own sensors that are sent to the senseBox:logger app as the selected phenomenon. Some phenomena consist of several values (e.g. fine dust: PM1, PM2.5, PM4 and PM10) that are always sent together. Place this block inside the block *Send to senseBox:logger app*.",
   sensebox_logger_ble_missing_init:
     "Add the block *Start senseBox:logger Bluetooth* to Setup() so the values are sent.",
+  sensebox_logger_ble_missing_prefix:
+    "The device name must start with *senseBox*, otherwise the senseBox:logger app does not find your device.",
   sensebox_logger_ble_missing_send:
     "Place this block inside the block *Send to senseBox:logger app*.",
   sensebox_logger_ble_helpurl:

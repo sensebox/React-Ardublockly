@@ -4,6 +4,7 @@ import {
   SENSEBOX_LOGGER_SERVICE_UUID,
   getSenseboxLoggerCharacteristicVar,
   getSenseboxLoggerPhenomenon,
+  limitSenseboxLoggerName,
 } from "@/components/Blockly/helpers/senseboxLoggerBle";
 
 Blockly.Generator.Arduino.forBlock["sensebox_phyphox_init"] = function () {
@@ -160,9 +161,11 @@ Blockly.Generator.Arduino.forBlock["sensebox_ble_init"] = function () {
  */
 
 Blockly.Generator.Arduino.forBlock["sensebox_logger_ble_init"] = function () {
-  const deviceName = (this.getFieldValue("devicename") || "senseBox:logger")
-    .replace(/\\/g, "")
-    .replace(/"/g, "");
+  const deviceName = limitSenseboxLoggerName(
+    (this.getFieldValue("devicename") || "senseBox:logger")
+      .replace(/\\/g, "")
+      .replace(/"/g, ""),
+  );
 
   // Register one characteristic per phenomenon that is sent somewhere in the
   // workspace. Characteristics must be added right after the service.
@@ -180,8 +183,10 @@ Blockly.Generator.Arduino.forBlock["sensebox_logger_ble_init"] = function () {
   Blockly.Generator.Arduino.libraries_["library_senseBoxBLE"] =
     "#include <SenseBoxBLE.h>";
 
-  let setup = `SenseBoxBLE::start("senseBox-BLE");\n`;
-  setup += `SenseBoxBLE::setName(String("${deviceName} [") + SenseBoxBLE::getMCUId() + "]");\n`;
+  // start() sets the device name itself. Renaming afterwards with setName()
+  // did not work reliably, so the name is passed here directly.
+  let setup = `SenseBoxBLE::start("${deviceName}");\n`;
+  setup += `delay(500);\n`;
   setup += `SenseBoxBLE::addService("${SENSEBOX_LOGGER_SERVICE_UUID}");`;
   usedPhenomena.forEach((key) => {
     const characteristicVar = getSenseboxLoggerCharacteristicVar(key);
