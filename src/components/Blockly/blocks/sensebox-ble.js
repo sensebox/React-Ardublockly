@@ -1,10 +1,10 @@
 import * as Blockly from "blockly";
 import { getColour } from "@/components/Blockly/helpers/colour";
 import {
-  SENSEBOX_BIKE_DEFAULT_PHENOMENON,
-  SENSEBOX_BIKE_PHENOMENA,
-  getSenseboxBikePhenomenon,
-} from "@/components/Blockly/helpers/senseboxBikeBle";
+  SENSEBOX_LOGGER_DEFAULT_PHENOMENON,
+  SENSEBOX_LOGGER_PHENOMENA,
+  getSenseboxLoggerPhenomenon,
+} from "@/components/Blockly/helpers/senseboxLoggerBle";
 
 var checkUnitLength = function (unit) {
   var length = unit.length;
@@ -228,44 +228,44 @@ Blockly.Blocks["sensebox_ble_send"] = {
 };
 
 /**
- * senseBox:bike BLE
+ * senseBox:logger BLE
  *
- * Lets users build their own senseBox:bike (or any other mobile logger) with
- * custom sensors. Values are sent with the BLE service and characteristic
- * UUIDs of the senseBox:bike firmware, so the senseBox:bike app recognises
- * them as the selected phenomenon.
+ * Lets users build their own mobile senseBox:logger with custom sensors.
+ * Values are sent with the BLE service and characteristic UUIDs of the
+ * senseBox-bike-Arduino firmware, so the senseBox:logger app recognises them
+ * as the selected phenomenon.
  */
 
-Blockly.Blocks["sensebox_bike_ble_init"] = {
+Blockly.Blocks["sensebox_logger_ble_init"] = {
   init: function () {
     this.setColour(getColour().senseboxble);
-    this.setHelpUrl(Blockly.Msg.sensebox_bike_ble_helpurl);
-    this.appendDummyInput().appendField(Blockly.Msg.sensebox_bike_ble_init);
+    this.setHelpUrl(Blockly.Msg.sensebox_logger_ble_helpurl);
+    this.appendDummyInput().appendField(Blockly.Msg.sensebox_logger_ble_init);
     this.appendDummyInput()
       .setAlign(Blockly.inputs.Align.RIGHT)
-      .appendField(Blockly.Msg.sensebox_bike_ble_devicename)
-      .appendField(new Blockly.FieldTextInput("senseBox:bike"), "devicename");
+      .appendField(Blockly.Msg.sensebox_logger_ble_devicename)
+      .appendField(new Blockly.FieldTextInput("senseBox:logger"), "devicename");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
-    this.setTooltip(Blockly.Msg.sensebox_bike_ble_init_tooltip);
+    this.setTooltip(Blockly.Msg.sensebox_logger_ble_init_tooltip);
   },
 };
 
-const generateBikePhenomenaOptions = () =>
-  Object.entries(SENSEBOX_BIKE_PHENOMENA).map(([key, phenomenon]) => [
+const generateLoggerPhenomenaOptions = () =>
+  Object.entries(SENSEBOX_LOGGER_PHENOMENA).map(([key, phenomenon]) => [
     Blockly.Msg[phenomenon.label] || key,
     key,
   ]);
 
-Blockly.Blocks["sensebox_bike_ble_send"] = {
+Blockly.Blocks["sensebox_logger_ble_send"] = {
   init: function () {
     this.setColour(getColour().senseboxble);
-    this.setHelpUrl(Blockly.Msg.sensebox_bike_ble_helpurl);
-    this.appendDummyInput().appendField(Blockly.Msg.sensebox_bike_ble_send);
+    this.setHelpUrl(Blockly.Msg.sensebox_logger_ble_helpurl);
+    this.appendDummyInput().appendField(Blockly.Msg.sensebox_logger_ble_send);
     this.appendStatementInput("SEND");
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
-    this.setTooltip(Blockly.Msg.sensebox_bike_ble_send_tooltip);
+    this.setTooltip(Blockly.Msg.sensebox_logger_ble_send_tooltip);
   },
 
   onchange: function (event) {
@@ -278,23 +278,23 @@ Blockly.Blocks["sensebox_bike_ble_send"] = {
       return;
     }
     const hasInit =
-      this.workspace.getBlocksByType("sensebox_bike_ble_init", false).length >
+      this.workspace.getBlocksByType("sensebox_logger_ble_init", false).length >
       0;
     this.setWarningText(
-      hasInit ? null : Blockly.Msg.sensebox_bike_ble_missing_init,
-      "sensebox_bike_ble_init",
+      hasInit ? null : Blockly.Msg.sensebox_logger_ble_missing_init,
+      "sensebox_logger_ble_init",
     );
   },
 };
 
-Blockly.Blocks["sensebox_bike_ble_phenomenon"] = {
+Blockly.Blocks["sensebox_logger_ble_phenomenon"] = {
   init: function () {
     this.setColour(getColour().senseboxble);
-    this.setHelpUrl(Blockly.Msg.sensebox_bike_ble_helpurl);
+    this.setHelpUrl(Blockly.Msg.sensebox_logger_ble_helpurl);
     this.appendDummyInput()
-      .appendField(Blockly.Msg.sensebox_bike_ble_phenomenon)
+      .appendField(Blockly.Msg.sensebox_logger_ble_phenomenon)
       .appendField(
-        new Blockly.FieldDropdown(generateBikePhenomenaOptions, function (
+        new Blockly.FieldDropdown(generateLoggerPhenomenaOptions, function (
           newValue,
         ) {
           this.getSourceBlock().updateShape_(newValue);
@@ -304,8 +304,8 @@ Blockly.Blocks["sensebox_bike_ble_phenomenon"] = {
       );
     this.setPreviousStatement(true, null);
     this.setNextStatement(true, null);
-    this.setTooltip(Blockly.Msg.sensebox_bike_ble_phenomenon_tooltip);
-    this.updateShape_(SENSEBOX_BIKE_DEFAULT_PHENOMENON);
+    this.setTooltip(Blockly.Msg.sensebox_logger_ble_phenomenon_tooltip);
+    this.updateShape_(SENSEBOX_LOGGER_DEFAULT_PHENOMENON);
   },
 
   /**
@@ -313,7 +313,7 @@ Blockly.Blocks["sensebox_bike_ble_phenomenon"] = {
    * PM10 for fine dust). Inputs that still exist keep their connected blocks.
    */
   updateShape_: function (phenomenonKey) {
-    const values = getSenseboxBikePhenomenon(phenomenonKey).values;
+    const values = getSenseboxLoggerPhenomenon(phenomenonKey).values;
     for (let i = values.length; this.getInput("VALUE" + i); i++) {
       this.removeInput("VALUE" + i);
     }
@@ -354,12 +354,12 @@ Blockly.Blocks["sensebox_bike_ble_phenomenon"] = {
       return;
     }
     let parent = this.getSurroundParent();
-    while (parent && parent.type !== "sensebox_bike_ble_send") {
+    while (parent && parent.type !== "sensebox_logger_ble_send") {
       parent = parent.getSurroundParent();
     }
     this.setWarningText(
-      parent ? null : Blockly.Msg.sensebox_bike_ble_missing_send,
-      "sensebox_bike_ble_send",
+      parent ? null : Blockly.Msg.sensebox_logger_ble_missing_send,
+      "sensebox_logger_ble_send",
     );
   },
 };

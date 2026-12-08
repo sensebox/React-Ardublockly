@@ -389,23 +389,23 @@ export const ToolboxEsp = () => {
             <Block type="sensebox_phyphox_sendchannel" />
           </Category>
           <Category
-            id="senseboxBikeBle"
-            name="senseBox:bike"
+            id="senseboxLoggerBle"
+            name="senseBox:logger"
             colour={getColour().senseboxble}
           >
-            <Block type="sensebox_bike_ble_init" />
-            <Block type="sensebox_bike_ble_send">
+            <Block type="sensebox_logger_ble_init" />
+            <Block type="sensebox_logger_ble_send">
               <Statement name="SEND">
-                <Block type="sensebox_bike_ble_phenomenon">
+                <Block type="sensebox_logger_ble_phenomenon">
                   <Field name="phenomenon">temperature</Field>
                 </Block>
               </Statement>
             </Block>
-            <Block type="sensebox_bike_ble_phenomenon" />
-            <Block type="sensebox_bike_ble_phenomenon">
+            <Block type="sensebox_logger_ble_phenomenon" />
+            <Block type="sensebox_logger_ble_phenomenon">
               <Field name="phenomenon">humidity</Field>
             </Block>
-            <Block type="sensebox_bike_ble_phenomenon">
+            <Block type="sensebox_logger_ble_phenomenon">
               <Field name="phenomenon">finedust</Field>
             </Block>
           </Category>

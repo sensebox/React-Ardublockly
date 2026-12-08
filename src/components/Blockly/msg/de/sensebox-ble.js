@@ -40,51 +40,51 @@ export const BLE = {
     "Sendet die Messwerte an die Phyphox App",
 
   /**
-   * senseBox:bike BLE
+   * senseBox:logger BLE
    */
-  sensebox_bike_ble_init: "Starte senseBox:bike Bluetooth",
-  sensebox_bike_ble_devicename: "Gerätename",
-  sensebox_bike_ble_init_tooltip:
-    "Startet Bluetooth, damit sich die senseBox:bike App mit deiner senseBox MCU-S2 verbinden kann. Die App zeigt das Gerät unter dem Gerätenamen und der ID deiner MCU an, z. B. *senseBox:bike [1A2B3C]*. Füge diesen Block in *Setup()* ein.",
-  sensebox_bike_ble_send: "Sende an senseBox:bike App",
-  sensebox_bike_ble_send_tooltip:
-    "Sendet alle Phänomene, die in diesem Block stecken, an die senseBox:bike App. Benötigt den Block *Starte senseBox:bike Bluetooth*.",
-  sensebox_bike_ble_phenomenon: "Phänomen:",
-  sensebox_bike_ble_phenomenon_tooltip:
-    "Messwerte deiner eigenen Sensoren, die als ausgewähltes Phänomen an die senseBox:bike App gesendet werden. Einige Phänomene bestehen aus mehreren Werten (z. B. Feinstaub: PM1, PM2.5, PM4 und PM10), die immer gemeinsam gesendet werden. Füge diesen Block in den Block *Sende an senseBox:bike App* ein.",
-  sensebox_bike_ble_missing_init:
-    "Füge den Block *Starte senseBox:bike Bluetooth* in Setup() ein, damit die Werte gesendet werden.",
-  sensebox_bike_ble_missing_send:
-    "Füge diesen Block in den Block *Sende an senseBox:bike App* ein.",
-  sensebox_bike_ble_helpurl:
+  sensebox_logger_ble_init: "Starte senseBox:logger Bluetooth",
+  sensebox_logger_ble_devicename: "Gerätename",
+  sensebox_logger_ble_init_tooltip:
+    "Startet Bluetooth, damit sich die senseBox:logger App mit deiner senseBox MCU-S2 verbinden kann. Die App zeigt das Gerät unter dem Gerätenamen und der ID deiner MCU an, z. B. *senseBox:logger [1A2B3C]*. Füge diesen Block in *Setup()* ein.",
+  sensebox_logger_ble_send: "Sende an senseBox:logger App",
+  sensebox_logger_ble_send_tooltip:
+    "Sendet alle Phänomene, die in diesem Block stecken, an die senseBox:logger App. Benötigt den Block *Starte senseBox:logger Bluetooth*.",
+  sensebox_logger_ble_phenomenon: "Phänomen:",
+  sensebox_logger_ble_phenomenon_tooltip:
+    "Messwerte deiner eigenen Sensoren, die als ausgewähltes Phänomen an die senseBox:logger App gesendet werden. Einige Phänomene bestehen aus mehreren Werten (z. B. Feinstaub: PM1, PM2.5, PM4 und PM10), die immer gemeinsam gesendet werden. Füge diesen Block in den Block *Sende an senseBox:logger App* ein.",
+  sensebox_logger_ble_missing_init:
+    "Füge den Block *Starte senseBox:logger Bluetooth* in Setup() ein, damit die Werte gesendet werden.",
+  sensebox_logger_ble_missing_send:
+    "Füge diesen Block in den Block *Sende an senseBox:logger App* ein.",
+  sensebox_logger_ble_helpurl:
     "https://github.com/sensebox/senseBox-bike-Arduino",
-  sensebox_bike_ble_temperature: "Temperatur",
-  sensebox_bike_ble_humidity: "rel. Luftfeuchtigkeit",
-  sensebox_bike_ble_finedust: "Feinstaub",
-  sensebox_bike_ble_acceleration: "Beschleunigung",
-  sensebox_bike_ble_distance: "Abstand links",
-  sensebox_bike_ble_distance_right: "Abstand rechts",
-  sensebox_bike_ble_overtaking: "Überholvorgang",
-  sensebox_bike_ble_surface: "Oberflächenklassifikation",
-  sensebox_bike_ble_anomaly: "Oberflächenanomalie",
-  sensebox_bike_ble_battery: "Akkustand",
-  sensebox_bike_ble_value_temperature: "Temperatur in °C",
-  sensebox_bike_ble_value_humidity: "rel. Luftfeuchtigkeit in %",
-  sensebox_bike_ble_value_pm1: "PM1 in µg/m³",
-  sensebox_bike_ble_value_pm25: "PM2.5 in µg/m³",
-  sensebox_bike_ble_value_pm4: "PM4 in µg/m³",
-  sensebox_bike_ble_value_pm10: "PM10 in µg/m³",
-  sensebox_bike_ble_value_x: "X",
-  sensebox_bike_ble_value_y: "Y",
-  sensebox_bike_ble_value_z: "Z",
-  sensebox_bike_ble_value_distance: "Abstand in cm",
-  sensebox_bike_ble_value_overtaking_car: "Wahrscheinlichkeit Auto",
-  sensebox_bike_ble_value_overtaking_bike: "Wahrscheinlichkeit Fahrrad",
-  sensebox_bike_ble_value_asphalt: "Asphalt",
-  sensebox_bike_ble_value_compacted: "verdichtet",
-  sensebox_bike_ble_value_paving: "Pflaster",
-  sensebox_bike_ble_value_sett: "Kopfsteinpflaster",
-  sensebox_bike_ble_value_standing: "stehend",
-  sensebox_bike_ble_value_anomaly: "Anomalie",
-  sensebox_bike_ble_value_battery: "Akkustand in %",
+  sensebox_logger_ble_temperature: "Temperatur",
+  sensebox_logger_ble_humidity: "rel. Luftfeuchtigkeit",
+  sensebox_logger_ble_finedust: "Feinstaub",
+  sensebox_logger_ble_acceleration: "Beschleunigung",
+  sensebox_logger_ble_distance: "Abstand links",
+  sensebox_logger_ble_distance_right: "Abstand rechts",
+  sensebox_logger_ble_overtaking: "Überholvorgang",
+  sensebox_logger_ble_surface: "Oberflächenklassifikation",
+  sensebox_logger_ble_anomaly: "Oberflächenanomalie",
+  sensebox_logger_ble_battery: "Akkustand",
+  sensebox_logger_ble_value_temperature: "Temperatur in °C",
+  sensebox_logger_ble_value_humidity: "rel. Luftfeuchtigkeit in %",
+  sensebox_logger_ble_value_pm1: "PM1 in µg/m³",
+  sensebox_logger_ble_value_pm25: "PM2.5 in µg/m³",
+  sensebox_logger_ble_value_pm4: "PM4 in µg/m³",
+  sensebox_logger_ble_value_pm10: "PM10 in µg/m³",
+  sensebox_logger_ble_value_x: "X",
+  sensebox_logger_ble_value_y: "Y",
+  sensebox_logger_ble_value_z: "Z",
+  sensebox_logger_ble_value_distance: "Abstand in cm",
+  sensebox_logger_ble_value_overtaking_car: "Wahrscheinlichkeit Auto",
+  sensebox_logger_ble_value_overtaking_bike: "Wahrscheinlichkeit Fahrrad",
+  sensebox_logger_ble_value_asphalt: "Asphalt",
+  sensebox_logger_ble_value_compacted: "verdichtet",
+  sensebox_logger_ble_value_paving: "Pflaster",
+  sensebox_logger_ble_value_sett: "Kopfsteinpflaster",
+  sensebox_logger_ble_value_standing: "stehend",
+  sensebox_logger_ble_value_anomaly: "Anomalie",
+  sensebox_logger_ble_value_battery: "Akkustand in %",
 };

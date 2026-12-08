@@ -1,10 +1,10 @@
 import * as Blockly from "blockly/core";
 import {
-  SENSEBOX_BIKE_PHENOMENA,
-  SENSEBOX_BIKE_SERVICE_UUID,
-  getSenseboxBikeCharacteristicVar,
-  getSenseboxBikePhenomenon,
-} from "@/components/Blockly/helpers/senseboxBikeBle";
+  SENSEBOX_LOGGER_PHENOMENA,
+  SENSEBOX_LOGGER_SERVICE_UUID,
+  getSenseboxLoggerCharacteristicVar,
+  getSenseboxLoggerPhenomenon,
+} from "@/components/Blockly/helpers/senseboxLoggerBle";
 
 Blockly.Generator.Arduino.forBlock["sensebox_phyphox_init"] = function () {
   var name = this.getFieldValue("devicename");
@@ -154,13 +154,13 @@ Blockly.Generator.Arduino.forBlock["sensebox_ble_init"] = function () {
 };
 
 /**
- * senseBox:bike BLE
+ * senseBox:logger BLE
  *
  *
  */
 
-Blockly.Generator.Arduino.forBlock["sensebox_bike_ble_init"] = function () {
-  const deviceName = (this.getFieldValue("devicename") || "senseBox:bike")
+Blockly.Generator.Arduino.forBlock["sensebox_logger_ble_init"] = function () {
+  const deviceName = (this.getFieldValue("devicename") || "senseBox:logger")
     .replace(/\\/g, "")
     .replace(/"/g, "");
 
@@ -168,11 +168,11 @@ Blockly.Generator.Arduino.forBlock["sensebox_bike_ble_init"] = function () {
   // workspace. Characteristics must be added right after the service.
   const usedPhenomena = [];
   this.workspace
-    .getBlocksByType("sensebox_bike_ble_phenomenon", false)
+    .getBlocksByType("sensebox_logger_ble_phenomenon", false)
     .filter((block) => block.isEnabled())
     .forEach((block) => {
       const key = block.getFieldValue("phenomenon");
-      if (SENSEBOX_BIKE_PHENOMENA[key] && !usedPhenomena.includes(key)) {
+      if (SENSEBOX_LOGGER_PHENOMENA[key] && !usedPhenomena.includes(key)) {
         usedPhenomena.push(key);
       }
     });
@@ -182,28 +182,28 @@ Blockly.Generator.Arduino.forBlock["sensebox_bike_ble_init"] = function () {
 
   let setup = `SenseBoxBLE::start("senseBox-BLE");\n`;
   setup += `SenseBoxBLE::setName(String("${deviceName} [") + SenseBoxBLE::getMCUId() + "]");\n`;
-  setup += `SenseBoxBLE::addService("${SENSEBOX_BIKE_SERVICE_UUID}");`;
+  setup += `SenseBoxBLE::addService("${SENSEBOX_LOGGER_SERVICE_UUID}");`;
   usedPhenomena.forEach((key) => {
-    const characteristicVar = getSenseboxBikeCharacteristicVar(key);
+    const characteristicVar = getSenseboxLoggerCharacteristicVar(key);
     Blockly.Generator.Arduino.variables_[characteristicVar] =
       `int ${characteristicVar} = 0;`;
-    setup += `\n${characteristicVar} = SenseBoxBLE::addCharacteristic("${SENSEBOX_BIKE_PHENOMENA[key].uuid}");`;
+    setup += `\n${characteristicVar} = SenseBoxBLE::addCharacteristic("${SENSEBOX_LOGGER_PHENOMENA[key].uuid}");`;
   });
-  Blockly.Generator.Arduino.setupCode_["sensebox_bike_ble_init"] = setup;
-  Blockly.Generator.Arduino.loopCodeOnce_["sensebox_bike_ble_poll"] =
+  Blockly.Generator.Arduino.setupCode_["sensebox_logger_ble_init"] = setup;
+  Blockly.Generator.Arduino.loopCodeOnce_["sensebox_logger_ble_poll"] =
     "SenseBoxBLE::poll();";
   return "";
 };
 
-Blockly.Generator.Arduino.forBlock["sensebox_bike_ble_send"] = function () {
+Blockly.Generator.Arduino.forBlock["sensebox_logger_ble_send"] = function () {
   return Blockly.Generator.Arduino.statementToCode(this, "SEND");
 };
 
-Blockly.Generator.Arduino.forBlock["sensebox_bike_ble_phenomenon"] =
+Blockly.Generator.Arduino.forBlock["sensebox_logger_ble_phenomenon"] =
   function () {
     const key = this.getFieldValue("phenomenon");
-    const phenomenon = getSenseboxBikePhenomenon(key);
-    const characteristicVar = getSenseboxBikeCharacteristicVar(key);
+    const phenomenon = getSenseboxLoggerPhenomenon(key);
+    const characteristicVar = getSenseboxLoggerCharacteristicVar(key);
 
     Blockly.Generator.Arduino.libraries_["library_senseBoxBLE"] =
       "#include <SenseBoxBLE.h>";
@@ -220,7 +220,7 @@ Blockly.Generator.Arduino.forBlock["sensebox_bike_ble_phenomenon"] =
           "VALUE" + i,
           Blockly.Generator.Arduino.ORDER_ATOMIC,
         ) || "0";
-      const valueName = `bikeValue${i}`;
+      const valueName = `loggerValue${i}`;
       valueNames.push(valueName);
       code += `  float ${valueName} = ${value};\n`;
     });
