@@ -141,6 +141,7 @@ export default function ClassroomDashboard() {
   const [nicknames, setNicknames] = useState("");
   const [expanded, setExpanded] = useState({});
   const [tourOpen, setTourOpen] = useState(false);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [snackbar, setSnackbar] = useState({
     open: false,
     key: 0,
@@ -151,11 +152,23 @@ export default function ClassroomDashboard() {
   const showSnackbar = (text, type = "success") =>
     setSnackbar({ open: true, key: Date.now(), message: text, type });
 
-  const load = (silent) =>
-    dispatch(getClassroom(classroomId, silent)).catch(() => {
-      showSnackbar(Blockly.Msg.classroom_not_found, "error");
-      navigate("/classroom");
+  // only a missing or foreign classroom leads back to the list; other errors
+  // (e.g. network) keep the page and show a snackbar
+  const load = (silent) => {
+    setLoadFailed(false);
+    return dispatch(getClassroom(classroomId, silent)).catch((err) => {
+      const status = err?.response?.status;
+      if (status === 404 || status === 403) {
+        // this component unmounts, so the list shows the message
+        navigate("/classroom", {
+          state: { snackbar: Blockly.Msg.classroom_not_found },
+        });
+      } else {
+        setLoadFailed(true);
+        showSnackbar(classroomErrorMessage(err), "error");
+      }
     });
+  };
 
   useEffect(() => {
     load(false);
@@ -197,13 +210,46 @@ export default function ClassroomDashboard() {
       .catch((err) => showSnackbar(classroomErrorMessage(err), "error"));
   };
 
+  const snackbarElement = (
+    <Snackbar
+      open={snackbar.open}
+      message={snackbar.message}
+      type={snackbar.type}
+      snackbarKey={snackbar.key}
+      onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+    />
+  );
+
   if (!loaded) {
-    return progress ? (
+    if (!loadFailed) {
+      return progress ? (
+        <Box sx={{ pb: 4 }}>
+          <Skeleton variant="text" width={300} height={60} />
+          <Skeleton variant="rounded" height={160} sx={{ borderRadius: 3 }} />
+        </Box>
+      ) : null;
+    }
+    // the first load failed (e.g. network error)
+    return (
       <Box sx={{ pb: 4 }}>
-        <Skeleton variant="text" width={300} height={60} />
-        <Skeleton variant="rounded" height={160} sx={{ borderRadius: 3 }} />
+        <EmptyState
+          icon={<SchoolOutlinedIcon />}
+          title={Blockly.Msg.classroom_error_generic}
+          action={
+            <Button
+              onClick={() => load(false)}
+              variant="outlined"
+              startIcon={<RefreshIcon />}
+              data-testid="classroom-retry"
+              sx={buttonSx}
+            >
+              {Blockly.Msg.classroom_retry}
+            </Button>
+          }
+        />
+        {snackbarElement}
       </Box>
-    ) : null;
+    );
   }
 
   const students = classroom.students || [];
@@ -738,13 +784,7 @@ export default function ClassroomDashboard() {
         className="classroom-tour"
       />
 
-      <Snackbar
-        open={snackbar.open}
-        message={snackbar.message}
-        type={snackbar.type}
-        snackbarKey={snackbar.key}
-        onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
-      />
+      {snackbarElement}
     </Box>
   );
 }

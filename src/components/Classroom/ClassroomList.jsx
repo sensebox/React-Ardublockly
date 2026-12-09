@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { useDispatch, useSelector } from "react-redux";
-import { Link as RouterLink, useNavigate } from "react-router-dom";
+import { Link as RouterLink, useLocation, useNavigate } from "react-router-dom";
 import * as Blockly from "blockly/core";
 
 import { getClassrooms, createClassroom } from "@/actions/classroomActions";
@@ -49,6 +49,7 @@ const gridSx = {
 export default function ClassroomList() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const location = useLocation();
   const theme = useTheme();
 
   const classrooms = useSelector((state) => state.classroom.classrooms);
@@ -79,6 +80,15 @@ export default function ClassroomList() {
         if (!localStorage.getItem(TOUR_SEEN_KEY)) setTourOpen(true);
       });
   }, [dispatch]);
+
+  // message from a page that redirected here (e.g. classroom not found)
+  useEffect(() => {
+    const message = location.state?.snackbar;
+    if (!message) return;
+    showSnackbar(message, "error");
+    // clear it so it doesn't show again on reload or back navigation
+    navigate(location.pathname, { replace: true, state: null });
+  }, [location.state]);
 
   const closeTour = () => {
     setTourOpen(false);

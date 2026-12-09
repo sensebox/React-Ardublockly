@@ -860,6 +860,7 @@ export const UI = {
   classroom_error_generic:
     "Das hat nicht geklappt. Bitte versuche es noch einmal.",
   classroom_not_found: "Der Klassenraum wurde nicht gefunden.",
+  classroom_retry: "Erneut versuchen",
   classroom_join_subtitle:
     "Melde dich mit dem Code deiner Lehrkraft und deinem Spitznamen an.",
   classroom_join_button: "Beitreten",

@@ -837,6 +837,7 @@ export const UI = {
   classroom_error_duplicates: "These nicknames already exist:",
   classroom_error_generic: "That didn't work. Please try again.",
   classroom_not_found: "The classroom could not be found.",
+  classroom_retry: "Try again",
   classroom_join_subtitle:
     "Log in with the code from your teacher and your nickname.",
   classroom_join_button: "Join",
