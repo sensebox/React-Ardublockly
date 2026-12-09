@@ -104,6 +104,16 @@ export default function SaveClassroomProject({ style, project, projectType }) {
   // auto-save: at most every CLASSROOM_AUTOSAVE_DELAY while changes happen
   useEffect(() => {
     if (!isClassroomProject || !xml || xml === savedXmlRef.current) return;
+    // Blockly stores the loaded project in its own format (pretty printed,
+    // board attribute, start block), so it differs from project.xml. As long
+    // as the student made no change (loading runs without undo), the
+    // workspace xml is the saved state and nothing needs to be saved.
+    const ws = Blockly.getMainWorkspace();
+    if (ws && ws.getUndoStack().length === 0) {
+      savedXmlRef.current = xml;
+      setSavedXml(xml);
+      return;
+    }
     if (!timerRef.current) {
       timerRef.current = setTimeout(() => save(true), CLASSROOM_AUTOSAVE_DELAY);
     }
