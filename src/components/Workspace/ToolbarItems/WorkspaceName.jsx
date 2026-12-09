@@ -3,6 +3,7 @@ import PropTypes from "prop-types";
 import { useDispatch, useSelector } from "react-redux";
 import { workspaceName } from "../../../actions/workspaceActions";
 import { setDescription, updateProject } from "../../../actions/projectActions";
+import { updateStudentProject } from "../../../actions/classroomActions";
 
 import Snackbar from "../../Snackbar";
 import Dialog from "../../ui/Dialog";
@@ -49,11 +50,12 @@ export default function WorkspaceName({
     !project ||
     !projectType ||
     projectType === "project" ||
+    projectType === "classroom" ||
     (isGallery && user && user.email === project?.creator);
 
   const title = isGallery
     ? Blockly.Msg.rename_title_gallery
-    : projectType === "project"
+    : projectType === "project" || projectType === "classroom"
       ? Blockly.Msg.rename_title_project
       : Blockly.Msg.rename_title_new;
 
@@ -75,7 +77,16 @@ export default function WorkspaceName({
   const renameWorkspace = () => {
     dispatch(workspaceName(tempName));
     setOpen(false);
-    if (projectType === "project" || isGallery) {
+    if (projectType === "classroom") {
+      dispatch(updateStudentProject(project._id, { title: tempName })).catch(
+        () =>
+          setSnackbar({
+            open: true,
+            key: Date.now(),
+            message: Blockly.Msg.classroom_save_fail,
+          }),
+      );
+    } else if (projectType === "project" || isGallery) {
       if (isGallery) dispatch(setDescription(tempDescription));
       dispatch(updateProject(projectType, project._id));
     } else {

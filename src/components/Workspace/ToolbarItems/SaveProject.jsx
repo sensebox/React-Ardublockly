@@ -129,6 +129,7 @@ export default function SaveProject({ style, project, projectType }) {
             ? Blockly.Msg.tooltip_update_project
             : Blockly.Msg.tooltip_save_project
         }
+        color="senseboxColors.blue"
         onClick={handleClick}
       >
         <FontAwesomeIcon icon={faSave} size="xs" />
