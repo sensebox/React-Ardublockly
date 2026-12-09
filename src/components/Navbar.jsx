@@ -3,7 +3,7 @@ import PropTypes from "prop-types";
 import { useSelector, useDispatch } from "react-redux";
 import { Link, useLocation } from "react-router-dom";
 import { logout } from "../actions/authActions";
-import { leaveClassroom } from "../actions/classroomActions";
+import LeaveClassroomDialog from "./Classroom/LeaveClassroomDialog";
 import senseboxLogo from "@/sensebox_logo.svg";
 
 import { alpha } from "@mui/material/styles";
@@ -232,7 +232,8 @@ const Navbar = () => {
     dispatch(logout());
     handleUserClose();
   };
-  const handleLeaveClassroom = () => dispatch(leaveClassroom());
+  const [leaveDialogOpen, setLeaveDialogOpen] = useState(false);
+  const handleLeaveClassroom = () => setLeaveDialogOpen(true);
 
   const renderDrawerItem = (item) =>
     item.restriction || !("restriction" in item) ? (
@@ -276,6 +277,10 @@ const Navbar = () => {
       <ConnectDeviceDialog
         open={connectDialogOpen}
         onClose={() => setConnectDialogOpen(false)}
+      />
+      <LeaveClassroomDialog
+        open={leaveDialogOpen}
+        onClose={() => setLeaveDialogOpen(false)}
       />
       <AppBar
         position="relative"

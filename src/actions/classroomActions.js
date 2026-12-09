@@ -50,17 +50,14 @@ export const setupClassroomInterceptors = (store) => {
     return config;
   });
 
-  // nickname removed or classroom closed/deleted: end the student session
+  // nickname removed or classroom deleted (401): end the student session.
+  // Closing a classroom only blocks new joins, students who joined keep access.
   studentApi.interceptors.response.use(
     (response) => response,
     (error) => {
       const status = error.response?.status;
       const isJoin = error.config?.url === "/classroom/join";
-      if (
-        !isJoin &&
-        (status === 401 || status === 403) &&
-        store.getState().classroom.session
-      ) {
+      if (!isJoin && status === 401 && store.getState().classroom.session) {
         store.dispatch(leaveClassroom());
         store.dispatch(
           returnErrors(
@@ -164,6 +161,31 @@ export const joinClassroom = (code, nickname) => (dispatch) =>
 export const leaveClassroom = () => (dispatch) => {
   saveClassroomSession(null);
   dispatch({ type: CLASSROOM_LEAVE });
+};
+
+// Save of the open classroom project (registered by SaveClassroomProject while
+// it is mounted). Resolves once pending changes are saved.
+let pendingClassroomSave = null;
+
+export const registerClassroomSave = (save) => {
+  pendingClassroomSave = save;
+  return () => {
+    if (pendingClassroomSave === save) pendingClassroomSave = null;
+  };
+};
+
+// Leaving on purpose: pending changes are saved first, while the session (and
+// with it the token) still exists. The 401 interceptor uses leaveClassroom()
+// directly, the token is invalid there anyway.
+export const leaveClassroomAndSave = () => async (dispatch) => {
+  if (pendingClassroomSave) {
+    try {
+      await pendingClassroomSave();
+    } catch {
+      // save() shows the error itself, leave anyway
+    }
+  }
+  dispatch(leaveClassroom());
 };
 
 export const getStudentClassroom = () => (dispatch) => {

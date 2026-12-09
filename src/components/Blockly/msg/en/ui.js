@@ -804,6 +804,8 @@ export const UI = {
   classroom_closed: "Closed",
   classroom_last_activity: "Last change",
   classroom_no_activity: "No changes yet",
+  classroom_student_active: "Active right now (change in the last 5 minutes)",
+  classroom_tour: "Tour",
   classroom_code: "Join code",
   classroom_code_text:
     "Students join via “Join classroom” in the sidebar with this code and their nickname.",
@@ -814,7 +816,7 @@ export const UI = {
     "The old code will stop working. Students who already joined stay logged in.",
   classroom_open_switch: "Classroom open",
   classroom_open_switch_text:
-    "In a closed classroom students can neither join nor save.",
+    "New students can't join a closed classroom. Students who already joined can keep working and saving.",
   classroom_delete: "Delete classroom",
   classroom_delete_text:
     "The classroom will be deleted permanently, including all nicknames and projects.",
@@ -843,7 +845,7 @@ export const UI = {
   classroom_join_logged_in:
     "You are currently logged in. Log out to join a classroom as a student.",
   classroom_session_ended:
-    "You were logged out of the classroom because it was closed or your nickname was removed.",
+    "You were logged out of the classroom because it was deleted or your nickname was removed.",
   classroom_my_subtitle: "Logged in as",
   classroom_my_empty_title: "You haven't saved any projects yet.",
   classroom_my_empty_text:
@@ -853,6 +855,9 @@ export const UI = {
   classroom_project_delete_text:
     "Do you really want to delete this project? Your teacher won't be able to see it anymore either.",
   classroom_project_default_title: "My project",
+  classroom_leave_dialog_title: "Leave classroom?",
+  classroom_leave_dialog_text:
+    "Your projects stay in the classroom. You can rejoin at any time with the code and your nickname.",
   classroom_save_tooltip: "Save to classroom (also saved automatically)",
   classroom_save_success: "Saved to classroom.",
   classroom_save_dialog_title: "Save to classroom",

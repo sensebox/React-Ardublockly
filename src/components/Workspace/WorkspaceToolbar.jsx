@@ -23,6 +23,19 @@ const containerStyle = {
   alignItems: "center",
 };
 
+const dividerStyle = {
+  alignSelf: "stretch",
+  width: "1px",
+  margin: "4px 10px",
+  backgroundColor: "rgba(0, 0, 0, 0.12)",
+};
+
+const mainActionsStyle = {
+  display: "flex",
+  alignItems: "center",
+  gap: "8px",
+};
+
 const WorkspaceToolbar = ({
   assessment = false,
   multiple = false,
@@ -39,8 +52,26 @@ const WorkspaceToolbar = ({
 
   return (
     <div style={containerStyle}>
+      {/* main actions first, set apart: compile (or solution check), save, undo */}
+      {(assessment || !multiple) && (
+        <>
+          <div style={mainActionsStyle} data-testid="toolbar-main-actions">
+            {assessment ? <SolutionCheck /> : <Compile iconButton />}
+            {user && !multiple && (
+              <SaveProject projectType={projectType} project={project} />
+            )}
+            {isStudent && !multiple && !isReadOnly && (
+              <SaveClassroomProject
+                projectType={projectType}
+                project={project}
+              />
+            )}
+            {!multiple && <UndoWorkspace />}
+          </div>
+          <div style={dividerStyle} />
+        </>
+      )}
       {!assessment && !multiple && <AutoSave />}
-      {!multiple && <UndoWorkspace style={{ marginRight: "5px" }} />}
       {!assessment && !hideName && (
         <WorkspaceName
           style={{ marginRight: "5px" }}
@@ -50,23 +81,7 @@ const WorkspaceToolbar = ({
         />
       )}
 
-      {assessment ? <SolutionCheck /> : !multiple && <Compile iconButton />}
-
       {!multiple && <CopyCode iconButton />}
-      {user && !multiple && (
-        <SaveProject
-          style={{ marginRight: "5px" }}
-          projectType={projectType}
-          project={project}
-        />
-      )}
-      {isStudent && !multiple && !isReadOnly && (
-        <SaveClassroomProject
-          style={{ marginRight: "5px" }}
-          projectType={projectType}
-          project={project}
-        />
-      )}
       {!multiple && <DownloadProject style={{ marginRight: "5px" }} />}
       {!assessment && !multiple && (
         <>

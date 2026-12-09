@@ -826,6 +826,8 @@ export const UI = {
   classroom_closed: "Geschlossen",
   classroom_last_activity: "Letzte Änderung",
   classroom_no_activity: "Noch keine Änderung",
+  classroom_student_active: "Gerade aktiv (Änderung in den letzten 5 Minuten)",
+  classroom_tour: "Rundgang",
   classroom_code: "Beitrittscode",
   classroom_code_text:
     "Schüler:innen treten über „Klassenraum beitreten“ in der Seitenleiste mit diesem Code und ihrem Spitznamen bei.",
@@ -836,7 +838,7 @@ export const UI = {
     "Der alte Code funktioniert danach nicht mehr. Schüler:innen, die schon beigetreten sind, bleiben angemeldet.",
   classroom_open_switch: "Klassenraum geöffnet",
   classroom_open_switch_text:
-    "In einem geschlossenen Klassenraum können Schüler:innen nicht beitreten und nicht speichern.",
+    "Einem geschlossenen Klassenraum können keine neuen Schüler:innen beitreten. Wer schon beigetreten ist, kann weiterarbeiten und speichern.",
   classroom_delete: "Klassenraum löschen",
   classroom_delete_text:
     "Der Klassenraum wird mit allen Spitznamen und Projekten endgültig gelöscht.",
@@ -866,7 +868,7 @@ export const UI = {
   classroom_join_logged_in:
     "Du bist gerade eingeloggt. Melde dich ab, um als Schüler:in einem Klassenraum beizutreten.",
   classroom_session_ended:
-    "Du wurdest aus dem Klassenraum abgemeldet, weil er geschlossen oder dein Spitzname entfernt wurde.",
+    "Du wurdest aus dem Klassenraum abgemeldet, weil er gelöscht oder dein Spitzname entfernt wurde.",
   classroom_my_subtitle: "Angemeldet als",
   classroom_my_empty_title: "Du hast noch keine Projekte gespeichert.",
   classroom_my_empty_text:
@@ -876,6 +878,9 @@ export const UI = {
   classroom_project_delete_text:
     "Willst du das Projekt wirklich löschen? Deine Lehrkraft kann es danach auch nicht mehr sehen.",
   classroom_project_default_title: "Mein Projekt",
+  classroom_leave_dialog_title: "Klassenraum verlassen?",
+  classroom_leave_dialog_text:
+    "Deine Projekte bleiben im Klassenraum. Mit dem Code und deinem Spitznamen kannst du jederzeit wieder beitreten.",
   classroom_save_tooltip:
     "Im Klassenraum speichern (wird auch automatisch gespeichert)",
   classroom_save_success: "Im Klassenraum gespeichert.",

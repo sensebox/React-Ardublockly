@@ -161,7 +161,15 @@ describe("Classroom mode", () => {
 
     visitWith("/classroom/my/p1", asStudent);
     cy.wait("@getProject");
-    cy.get('[data-testid="classroom-save-status"]').should("be.visible");
+    // the save status is shown in the tooltip / aria-label of the button
+    cy.get('[data-testid="classroom-save"]')
+      .invoke("attr", "aria-label")
+      .should("match", /Gespeichert|Saved/);
+    // compile and save sit together in the main action group
+    cy.get('[data-testid="toolbar-main-actions"]').within(() => {
+      cy.get('button[aria-label="Compile code"]').should("be.visible");
+      cy.get('[data-testid="classroom-save"]').should("be.visible");
+    });
 
     cy.get('[data-testid="classroom-save"]').click();
     cy.get('[data-testid="classroom-save-title"]')
@@ -175,7 +183,127 @@ describe("Classroom mode", () => {
     cy.get('[data-testid="workspace-name"]').should("contain", "Ampel 2");
   });
 
-  it("[Classroom] student is logged out when the nickname was removed", () => {
+  it("[Classroom] leaving from the navbar saves pending changes first", () => {
+    const projectXml =
+      '<xml xmlns="https://developers.google.com/blockly/xml"><block type="arduino_functions" id="setup-loop" deletable="false" x="27" y="16"></block></xml>';
+    cy.intercept(api("GET", "**/classroom/me/projects/p1"), {
+      body: {
+        project: {
+          _id: "p1",
+          title: "Ampel",
+          xml: projectXml,
+          updatedAt: minutesAgo(10),
+        },
+      },
+    }).as("getProject");
+    cy.intercept(api("PUT", "**/classroom/me/projects/p1"), (req) =>
+      req.reply({
+        body: {
+          project: {
+            _id: "p1",
+            title: "Ampel",
+            xml: req.body.xml,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+      }),
+    ).as("update");
+
+    visitWith("/classroom/my/p1", asStudent);
+    cy.wait("@getProject");
+    cy.get(".blocklyBlockCanvas > .blocklyDraggable").should("exist");
+    // let the workspace finish loading the project
+    cy.wait(500);
+
+    // move the setup/loop block: a change that is not auto-saved yet
+    cy.get(".blocklyBlockCanvas > .blocklyDraggable")
+      .first()
+      .find(".blocklyPath")
+      .first()
+      .then(($path) => {
+        const rect = $path[0].getBoundingClientRect();
+        const x = rect.left + 20;
+        const y = rect.top + 20;
+        const pointer = {
+          eventConstructor: "PointerEvent",
+          pointerId: 1,
+          isPrimary: true,
+          pointerType: "mouse",
+          button: 0,
+          buttons: 1,
+          bubbles: true,
+          force: true,
+        };
+        cy.wrap($path).trigger("pointerdown", {
+          ...pointer,
+          clientX: x,
+          clientY: y,
+        });
+        cy.document()
+          .trigger("pointermove", { ...pointer, clientX: x + 30, clientY: y })
+          .trigger("pointermove", { ...pointer, clientX: x + 150, clientY: y })
+          .trigger("pointerup", {
+            ...pointer,
+            buttons: 0,
+            clientX: x + 150,
+            clientY: y,
+          });
+      });
+    cy.get('[data-testid="classroom-save-unsaved"]').should("exist");
+
+    cy.get('[data-testid="navbar-menu-button"]').click();
+    cy.contains(
+      ".MuiListItemButton-root",
+      /Klassenraum verlassen|Leave classroom/,
+    ).click();
+    cy.get('[data-testid="classroom-leave-confirm"]').click();
+
+    // the token is still there when the pending changes are saved
+    cy.wait("@update").then(({ request }) => {
+      expect(request.headers.authorization).to.equal("Bearer student-token");
+      expect(request.body.xml).to.contain("arduino_functions");
+    });
+    cy.location("pathname").should("equal", "/classroom/join");
+    cy.window()
+      .its("localStorage")
+      .invoke("getItem", "classroomSession")
+      .should("be.null");
+    cy.get("@update.all").should("have.length", 1);
+  });
+
+  it("[Classroom] leaving the classroom asks for confirmation", () => {
+    cy.intercept(api("GET", "**/classroom/me"), {
+      body: {
+        classroom: SESSION.classroom,
+        student: SESSION.student,
+        projects: [],
+      },
+    }).as("me");
+
+    visitWith("/classroom/my", asStudent);
+    cy.wait("@me");
+
+    // cancel keeps the session
+    cy.get('[data-testid="classroom-leave"]').click();
+    cy.get('[role="dialog"]')
+      .contains("button", /Abbrechen|Cancel/)
+      .click();
+    cy.get('[role="dialog"]').should("not.exist");
+    cy.window()
+      .its("localStorage")
+      .invoke("getItem", "classroomSession")
+      .should("contain", "student-token");
+
+    cy.get('[data-testid="classroom-leave"]').click();
+    cy.get('[data-testid="classroom-leave-confirm"]').click();
+    cy.location("pathname").should("equal", "/");
+    cy.window()
+      .its("localStorage")
+      .invoke("getItem", "classroomSession")
+      .should("be.null");
+  });
+
+  it("[Classroom] student is logged out when the nickname or classroom was removed", () => {
     cy.intercept(api("GET", "**/classroom/me"), {
       statusCode: 401,
       body: { message: "Classroom membership not found." },
@@ -190,6 +318,24 @@ describe("Classroom mode", () => {
       .its("localStorage")
       .invoke("getItem", "classroomSession")
       .should("be.null");
+  });
+
+  it("[Classroom] student stays logged in on a 403", () => {
+    // closing a classroom only blocks new joins; any other 403 must not end
+    // the session (unsaved work would be lost)
+    cy.intercept(api("GET", "**/classroom/me"), {
+      statusCode: 403,
+      body: { message: "Forbidden." },
+    }).as("me");
+
+    visitWith("/classroom/my", asStudent);
+    cy.wait("@me");
+
+    cy.location("pathname").should("equal", "/classroom/my");
+    cy.window()
+      .its("localStorage")
+      .invoke("getItem", "classroomSession")
+      .should("contain", "student-token");
   });
 
   it("[Classroom] creator sees students and their last change", () => {
@@ -229,7 +375,10 @@ describe("Classroom mode", () => {
       },
     }).as("classroom");
 
-    visitWith("/classroom/c1", { token: "teacher-token" });
+    visitWith("/classroom/c1", {
+      token: "teacher-token",
+      classroomTourSeen: "true",
+    });
     cy.wait("@classroom");
 
     cy.get('[data-testid="classroom-code"]').should("have.text", "K7MPQ2");
@@ -240,6 +389,15 @@ describe("Classroom mode", () => {
       .find('[data-testid="classroom-student-activity"]')
       .invoke("text")
       .should("match", /3/);
+    // changed 3 minutes ago -> active, never changed -> no status dot
+    cy.get('[data-testid="classroom-student-row"]')
+      .first()
+      .find('[data-testid="classroom-student-status"]')
+      .should("have.attr", "data-active", "true");
+    cy.get('[data-testid="classroom-student-row"]')
+      .last()
+      .find('[data-testid="classroom-student-status"]')
+      .should("not.exist");
 
     // expand the projects of the first student
     cy.get('[data-testid="classroom-student-row"]')
@@ -248,5 +406,90 @@ describe("Classroom mode", () => {
       .first()
       .click();
     cy.get('a[href="/classroom/c1/project/p1"]').should("be.visible");
+
+    // a click on the row itself collapses and expands it as well
+    cy.contains('[data-testid="classroom-student-row"]', "Fuchs").click();
+    cy.get('a[href="/classroom/c1/project/p1"]').should("not.exist");
+    cy.contains('[data-testid="classroom-student-row"]', "Fuchs").click();
+    cy.get('[data-testid="classroom-student-project"]')
+      .should("have.length", 1)
+      .and("contain", "Ampel");
+  });
+
+  it("[Classroom] creator gets a tour on the first visit only", () => {
+    cy.intercept(api("GET", "**/user"), {
+      body: {
+        user: {
+          email: "teacher@example.org",
+          blocklyRole: "user",
+          language: "de_DE",
+          status: [],
+        },
+      },
+    });
+    cy.intercept(api("GET", "**/classroom/c1"), {
+      body: {
+        classroom: {
+          _id: "c1",
+          name: "Klasse 7b",
+          code: "K7MPQ2",
+          closed: false,
+          students: [],
+        },
+      },
+    }).as("classroom");
+
+    // first visit: the tour opens by itself and is remembered when closed
+    visitWith("/classroom/c1", { token: "teacher-token" });
+    cy.wait("@classroom");
+    cy.get(".classroom-tour").should("be.visible");
+    cy.get(".classroom-tour .reactour__close").click();
+    cy.get(".classroom-tour").should("not.exist");
+    cy.window()
+      .its("localStorage")
+      .invoke("getItem", "classroomTourSeen")
+      .should("equal", "true");
+
+    // second visit: no tour, but it can be started from the header
+    cy.reload();
+    cy.wait("@classroom");
+    cy.get('[data-testid="classroom-code"]').should("be.visible");
+    cy.get(".classroom-tour").should("not.exist");
+    cy.get('[data-testid="classroom-tour"]').click();
+    cy.get(".classroom-tour").should("be.visible");
+  });
+
+  it("[Classroom] classroom list explains why to create a classroom", () => {
+    cy.intercept(api("GET", "**/user"), {
+      body: {
+        user: {
+          email: "teacher@example.org",
+          blocklyRole: "user",
+          language: "de_DE",
+          status: [],
+        },
+      },
+    });
+    cy.intercept(api("GET", "**/classroom"), {
+      body: { classrooms: [] },
+    }).as("classrooms");
+
+    // first visit: the tour opens by itself and starts with the "why"
+    visitWith("/classroom", { token: "teacher-token" });
+    cy.wait("@classrooms");
+    cy.get(".classroom-list-tour")
+      .should("be.visible")
+      .find("li")
+      .should("have.length", 4);
+    cy.get(".classroom-list-tour .reactour__close").click();
+    cy.get(".classroom-list-tour").should("not.exist");
+
+    // second visit: no tour, but it can be started from the header
+    cy.reload();
+    cy.wait("@classrooms");
+    cy.get('[data-testid="classroom-new"]').should("be.visible");
+    cy.get(".classroom-list-tour").should("not.exist");
+    cy.get('[data-testid="classroom-list-tour"]').click();
+    cy.get(".classroom-list-tour").should("be.visible");
   });
 });

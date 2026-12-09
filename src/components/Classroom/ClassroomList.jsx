@@ -14,7 +14,10 @@ import PageHeader from "@/components/ui/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
 import Dialog from "@/components/ui/Dialog";
 import Snackbar from "@/components/Snackbar";
+import { classroomList as classroomListTour } from "@/components/Tour";
+import Tour from "reactour";
 
+import { useTheme } from "@mui/material/styles";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
 import Card from "@mui/material/Card";
@@ -27,6 +30,10 @@ import Typography from "@mui/material/Typography";
 import AddIcon from "@mui/icons-material/Add";
 import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import KeyOutlinedIcon from "@mui/icons-material/KeyOutlined";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
+
+// the tour starts by itself only on the first visit of this page
+const TOUR_SEEN_KEY = "classroomListTourSeen";
 
 const gridSx = {
   display: "grid",
@@ -42,6 +49,7 @@ const gridSx = {
 export default function ClassroomList() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const theme = useTheme();
 
   const classrooms = useSelector((state) => state.classroom.classrooms);
   const progress = useSelector((state) => state.classroom.progress);
@@ -52,6 +60,7 @@ export default function ClassroomList() {
   const [name, setName] = useState("");
   const [nicknames, setNicknames] = useState("");
   const [saving, setSaving] = useState(false);
+  const [tourOpen, setTourOpen] = useState(false);
   const [snackbar, setSnackbar] = useState({
     open: false,
     key: 0,
@@ -63,10 +72,18 @@ export default function ClassroomList() {
     setSnackbar({ open: true, key: Date.now(), message: text, type });
 
   useEffect(() => {
-    dispatch(getClassrooms()).catch(() =>
-      showSnackbar(Blockly.Msg.classroom_error_generic, "error"),
-    );
+    dispatch(getClassrooms())
+      .catch(() => showSnackbar(Blockly.Msg.classroom_error_generic, "error"))
+      // start the tour once the list is there, so it points at the right elements
+      .finally(() => {
+        if (!localStorage.getItem(TOUR_SEEN_KEY)) setTourOpen(true);
+      });
   }, [dispatch]);
+
+  const closeTour = () => {
+    setTourOpen(false);
+    localStorage.setItem(TOUR_SEEN_KEY, "true");
+  };
 
   const closeDialog = () => {
     setDialogOpen(false);
@@ -89,6 +106,7 @@ export default function ClassroomList() {
       disableElevation
       startIcon={<AddIcon />}
       data-testid="classroom-new"
+      data-tour="classroom-new"
       sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
     >
       {Blockly.Msg.classroom_new}
@@ -96,7 +114,7 @@ export default function ClassroomList() {
   );
 
   return (
-    <Box sx={{ pb: 4 }}>
+    <Box sx={{ pb: 4 }} data-tour="classroom-list">
       <PageHeader
         breadcrumbs={[
           { link: "/classroom", title: Blockly.Msg.navbar_classrooms },
@@ -104,100 +122,121 @@ export default function ClassroomList() {
         icon={<SchoolOutlinedIcon />}
         title={Blockly.Msg.navbar_classrooms}
         subtitle={Blockly.Msg.classroom_list_subtitle}
-        actions={newButton}
+        actions={
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+            <Button
+              onClick={() => setTourOpen(true)}
+              variant="outlined"
+              startIcon={<HelpOutlineIcon />}
+              data-testid="classroom-list-tour"
+              sx={{ textTransform: "none", borderRadius: 2 }}
+            >
+              {Blockly.Msg.classroom_tour}
+            </Button>
+            {newButton}
+          </Box>
+        }
       />
 
-      {progress && classrooms.length === 0 ? (
-        <Box sx={gridSx}>
-          {[0, 1, 2].map((i) => (
-            <Skeleton
-              key={i}
-              variant="rounded"
-              height={150}
-              sx={{ borderRadius: 3 }}
-            />
-          ))}
-        </Box>
-      ) : classrooms.length > 0 ? (
-        <Box sx={gridSx}>
-          {classrooms.map((classroom) => (
-            <Card
-              key={classroom._id}
-              data-testid="classroom-card"
-              sx={{
-                borderRadius: 3,
-                boxShadow: 3,
-                border: 1,
-                borderColor: "divider",
-                transition: "box-shadow 0.2s ease-in-out",
-                "&:hover": { boxShadow: 6 },
-              }}
-            >
-              <CardActionArea
-                component={RouterLink}
-                to={`/classroom/${classroom._id}`}
-                sx={{ height: "100%" }}
+      <Box data-tour="classroom-list-content">
+        {progress && classrooms.length === 0 ? (
+          <Box sx={gridSx}>
+            {[0, 1, 2].map((i) => (
+              <Skeleton
+                key={i}
+                variant="rounded"
+                height={150}
+                sx={{ borderRadius: 3 }}
+              />
+            ))}
+          </Box>
+        ) : classrooms.length > 0 ? (
+          <Box sx={gridSx}>
+            {classrooms.map((classroom) => (
+              <Card
+                key={classroom._id}
+                data-testid="classroom-card"
+                sx={{
+                  borderRadius: 3,
+                  boxShadow: 3,
+                  border: 1,
+                  borderColor: "divider",
+                  transition: "box-shadow 0.2s ease-in-out",
+                  "&:hover": { boxShadow: 6 },
+                }}
               >
-                <CardContent>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      alignItems: "center",
-                      gap: 1,
-                      mb: 1.5,
-                    }}
-                  >
-                    <Typography
-                      variant="subtitle1"
-                      component="h3"
-                      fontWeight={600}
-                      noWrap
-                      sx={{ flex: 1 }}
+                <CardActionArea
+                  component={RouterLink}
+                  to={`/classroom/${classroom._id}`}
+                  sx={{ height: "100%" }}
+                >
+                  <CardContent>
+                    <Box
+                      sx={{
+                        display: "flex",
+                        alignItems: "center",
+                        gap: 1,
+                        mb: 1.5,
+                      }}
                     >
-                      {classroom.name}
+                      <Typography
+                        variant="subtitle1"
+                        component="h3"
+                        fontWeight={600}
+                        noWrap
+                        sx={{ flex: 1 }}
+                      >
+                        {classroom.name}
+                      </Typography>
+                      {classroom.closed && (
+                        <Chip
+                          size="small"
+                          label={Blockly.Msg.classroom_closed}
+                          color="default"
+                        />
+                      )}
+                    </Box>
+                    <Chip
+                      icon={<KeyOutlinedIcon />}
+                      label={classroom.code}
+                      variant="outlined"
+                      sx={{
+                        fontFamily: "monospace",
+                        fontWeight: 600,
+                        letterSpacing: 2,
+                        mb: 1.5,
+                      }}
+                    />
+                    <Typography
+                      variant="body2"
+                      sx={{ color: "text.secondary" }}
+                    >
+                      {classroom.studentCount}{" "}
+                      {Blockly.Msg.classroom_students_count} ·{" "}
+                      {classroom.projectCount}{" "}
+                      {Blockly.Msg.classroom_projects_count}
                     </Typography>
-                    {classroom.closed && (
-                      <Chip
-                        size="small"
-                        label={Blockly.Msg.classroom_closed}
-                        color="default"
-                      />
-                    )}
-                  </Box>
-                  <Chip
-                    icon={<KeyOutlinedIcon />}
-                    label={classroom.code}
-                    variant="outlined"
-                    sx={{
-                      fontFamily: "monospace",
-                      fontWeight: 600,
-                      letterSpacing: 2,
-                      mb: 1.5,
-                    }}
-                  />
-                  <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                    {classroom.studentCount}{" "}
-                    {Blockly.Msg.classroom_students_count} ·{" "}
-                    {classroom.projectCount}{" "}
-                    {Blockly.Msg.classroom_projects_count}
-                  </Typography>
-                  <Typography variant="body2" sx={{ color: "text.secondary" }}>
-                    {Blockly.Msg.classroom_last_activity}:{" "}
-                    {formatRelativeTime(classroom.lastActivity, language)}
-                  </Typography>
-                </CardContent>
-              </CardActionArea>
-            </Card>
-          ))}
-        </Box>
-      ) : (
-        <EmptyState
-          icon={<SchoolOutlinedIcon />}
-          title={Blockly.Msg.classroom_empty_title}
-          text={Blockly.Msg.classroom_empty_text}
-          action={newButton}
-        />
-      )}
+                    <Typography
+                      variant="body2"
+                      sx={{ color: "text.secondary" }}
+                    >
+                      {Blockly.Msg.classroom_last_activity}:{" "}
+                      {formatRelativeTime(classroom.lastActivity, language)}
+                    </Typography>
+                  </CardContent>
+                </CardActionArea>
+              </Card>
+            ))}
+          </Box>
+        ) : (
+          <EmptyState
+            icon={<SchoolOutlinedIcon />}
+            title={Blockly.Msg.classroom_empty_title}
+            text={Blockly.Msg.classroom_empty_text}
+            action={newButton}
+          />
+        )}
+      </Box>
 
       <Dialog
         open={dialogOpen}
@@ -246,6 +285,15 @@ export default function ClassroomList() {
           />
         </Box>
       </Dialog>
+
+      <Tour
+        steps={classroomListTour()}
+        isOpen={tourOpen}
+        onRequestClose={closeTour}
+        accentColor={theme.palette.primary.main}
+        rounded={12}
+        className="classroom-list-tour"
+      />
 
       <Snackbar
         open={snackbar.open}

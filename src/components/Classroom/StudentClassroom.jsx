@@ -7,13 +7,13 @@ import {
   getStudentClassroom,
   updateStudentProject,
   deleteStudentProject,
-  leaveClassroom,
 } from "@/actions/classroomActions";
 import { formatDateTime, formatRelativeTime } from "./classroomUtils";
 
 import PageHeader from "@/components/ui/PageHeader";
 import EmptyState from "@/components/ui/EmptyState";
 import Dialog from "@/components/ui/Dialog";
+import LeaveClassroomDialog from "./LeaveClassroomDialog";
 import Snackbar from "@/components/Snackbar";
 import BlocklyPreviewGenerator from "@/components/Gallery/BlocklyPreviewGenerator";
 
@@ -54,7 +54,7 @@ export default function StudentClassroom() {
   // re-render on language change so Blockly.Msg is up to date
   const language = useSelector((state) => state.general.language);
 
-  // null | { rename: project } | { remove: project }
+  // null | { rename: project } | { remove: project } | { leave: true }
   const [dialog, setDialog] = useState(null);
   const [title, setTitle] = useState("");
   const [snackbar, setSnackbar] = useState({
@@ -92,11 +92,6 @@ export default function StudentClassroom() {
       .catch(() => showSnackbar(Blockly.Msg.classroom_error_generic, "error"));
   };
 
-  const leave = () => {
-    dispatch(leaveClassroom());
-    navigate("/");
-  };
-
   if (!session) return null;
 
   const newButton = (
@@ -125,7 +120,7 @@ export default function StudentClassroom() {
           <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
             {newButton}
             <Button
-              onClick={leave}
+              onClick={() => setDialog({ leave: true })}
               variant="outlined"
               startIcon={<LogoutIcon />}
               data-testid="classroom-leave"
@@ -300,6 +295,12 @@ export default function StudentClassroom() {
           />
         </Box>
       </Dialog>
+
+      <LeaveClassroomDialog
+        open={Boolean(dialog?.leave)}
+        onClose={() => setDialog(null)}
+        onLeft={() => navigate("/")}
+      />
 
       <Dialog
         open={Boolean(dialog?.remove)}

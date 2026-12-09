@@ -24,9 +24,14 @@ import SectionCard from "@/components/ui/SectionCard";
 import EmptyState from "@/components/ui/EmptyState";
 import Dialog from "@/components/ui/Dialog";
 import Snackbar from "@/components/Snackbar";
+import { classroom as classroomTour } from "@/components/Tour";
+import Tour from "reactour";
 
+import { alpha, useTheme } from "@mui/material/styles";
+import Avatar from "@mui/material/Avatar";
 import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import Chip from "@mui/material/Chip";
 import Collapse from "@mui/material/Collapse";
 import FormControlLabel from "@mui/material/FormControlLabel";
 import IconButton from "@mui/material/IconButton";
@@ -50,14 +55,80 @@ import DeleteOutlineIcon from "@mui/icons-material/DeleteOutline";
 import PersonAddAltOutlinedIcon from "@mui/icons-material/PersonAddAltOutlined";
 import PersonRemoveOutlinedIcon from "@mui/icons-material/PersonRemoveOutlined";
 import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
-import KeyboardArrowUpIcon from "@mui/icons-material/KeyboardArrowUp";
+import ExtensionOutlinedIcon from "@mui/icons-material/ExtensionOutlined";
 import VisibilityOutlinedIcon from "@mui/icons-material/VisibilityOutlined";
+import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 
 const buttonSx = { textTransform: "none", borderRadius: 2 };
+
+// the tour starts by itself only the first time a classroom is opened
+const TOUR_SEEN_KEY = "classroomTourSeen";
+
+// a student counts as active if they changed something in the last 5 minutes
+const ACTIVE_WINDOW = 5 * 60 * 1000;
+const isRecentlyActive = (date) =>
+  Boolean(date) && Date.now() - new Date(date).getTime() < ACTIVE_WINDOW;
+
+// rounded, outlined table like the other cards and accordions in the app
+const tableWrapperSx = {
+  overflowX: "auto",
+  border: 1,
+  borderColor: "divider",
+  borderRadius: 3,
+};
+
+const tableSx = {
+  "& th": {
+    bgcolor: "background.grey",
+    color: "text.secondary",
+    fontSize: "0.8125rem",
+    fontWeight: 700,
+    py: 1.25,
+  },
+  "& td": { py: 1.25 },
+  // the outer border closes the table, so the last rows need no line
+  "& tbody tr:last-of-type > td, & tbody tr:nth-last-of-type(2) > td": {
+    borderBottom: 0,
+  },
+};
+
+const avatarSx = {
+  width: 32,
+  height: 32,
+  fontSize: "0.875rem",
+  fontWeight: 700,
+  color: "primary.main",
+  bgcolor: (theme) => alpha(theme.palette.primary.main, 0.15),
+};
+
+const projectListSx = {
+  display: "flex",
+  flexDirection: "column",
+  gap: 1,
+  bgcolor: "background.grey",
+  borderRadius: 2,
+  p: 1.5,
+  mb: 1.5,
+  ml: { sm: 7 },
+};
+
+const projectItemSx = {
+  display: "flex",
+  alignItems: "center",
+  flexWrap: "wrap",
+  gap: 1.5,
+  bgcolor: "background.paper",
+  border: 1,
+  borderColor: "divider",
+  borderRadius: 2,
+  px: 2,
+  py: 1,
+};
 
 export default function ClassroomDashboard() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const theme = useTheme();
   const { classroomId } = useParams();
 
   const classroom = useSelector((state) => state.classroom.classroom);
@@ -69,6 +140,7 @@ export default function ClassroomDashboard() {
   const [dialog, setDialog] = useState(null);
   const [nicknames, setNicknames] = useState("");
   const [expanded, setExpanded] = useState({});
+  const [tourOpen, setTourOpen] = useState(false);
   const [snackbar, setSnackbar] = useState({
     open: false,
     key: 0,
@@ -89,6 +161,17 @@ export default function ClassroomDashboard() {
     load(false);
     return () => dispatch(resetClassroom());
   }, [classroomId]);
+
+  const loaded = Boolean(classroom) && String(classroom._id) === classroomId;
+
+  useEffect(() => {
+    if (loaded && !localStorage.getItem(TOUR_SEEN_KEY)) setTourOpen(true);
+  }, [loaded]);
+
+  const closeTour = () => {
+    setTourOpen(false);
+    localStorage.setItem(TOUR_SEEN_KEY, "true");
+  };
 
   // runs a change and shows an error snackbar if it fails
   const run = (action, successText) =>
@@ -114,7 +197,7 @@ export default function ClassroomDashboard() {
       .catch((err) => showSnackbar(classroomErrorMessage(err), "error"));
   };
 
-  if (!classroom || String(classroom._id) !== classroomId) {
+  if (!loaded) {
     return progress ? (
       <Box sx={{ pb: 4 }}>
         <Skeleton variant="text" width={300} height={60} />
@@ -126,7 +209,7 @@ export default function ClassroomDashboard() {
   const students = classroom.students || [];
 
   return (
-    <Box sx={{ pb: 4 }}>
+    <Box sx={{ pb: 4 }} data-tour="classroom-dashboard">
       <PageHeader
         breadcrumbs={[
           { link: "/classroom", title: Blockly.Msg.navbar_classrooms },
@@ -135,15 +218,27 @@ export default function ClassroomDashboard() {
         icon={<SchoolOutlinedIcon />}
         title={classroom.name}
         actions={
-          <Button
-            onClick={() => load(true)}
-            variant="outlined"
-            startIcon={<RefreshIcon />}
-            data-testid="classroom-refresh"
-            sx={buttonSx}
-          >
-            {Blockly.Msg.classroom_refresh}
-          </Button>
+          <Box sx={{ display: "flex", flexWrap: "wrap", gap: 1 }}>
+            <Button
+              onClick={() => setTourOpen(true)}
+              variant="outlined"
+              startIcon={<HelpOutlineIcon />}
+              data-testid="classroom-tour"
+              sx={buttonSx}
+            >
+              {Blockly.Msg.classroom_tour}
+            </Button>
+            <Button
+              onClick={() => load(true)}
+              variant="outlined"
+              startIcon={<RefreshIcon />}
+              data-testid="classroom-refresh"
+              data-tour="classroom-refresh"
+              sx={buttonSx}
+            >
+              {Blockly.Msg.classroom_refresh}
+            </Button>
+          </Box>
         }
       />
 
@@ -163,6 +258,7 @@ export default function ClassroomDashboard() {
           >
             <Typography
               data-testid="classroom-code"
+              data-tour="classroom-code"
               sx={{
                 fontFamily: "monospace",
                 fontSize: { xs: 36, sm: 48 },
@@ -179,22 +275,27 @@ export default function ClassroomDashboard() {
             >
               {classroom.code}
             </Typography>
-            <Tooltip title={Blockly.Msg.classroom_code_copy}>
-              <IconButton
-                onClick={copyCode}
-                aria-label={Blockly.Msg.classroom_code_copy}
-              >
-                <ContentCopyIcon />
-              </IconButton>
-            </Tooltip>
-            <Button
-              variant="outlined"
-              startIcon={<AutorenewIcon />}
-              onClick={() => setDialog("code")}
-              sx={buttonSx}
+            <Box
+              data-tour="classroom-code-actions"
+              sx={{ display: "flex", alignItems: "center", gap: 2 }}
             >
-              {Blockly.Msg.classroom_code_regenerate}
-            </Button>
+              <Tooltip title={Blockly.Msg.classroom_code_copy}>
+                <IconButton
+                  onClick={copyCode}
+                  aria-label={Blockly.Msg.classroom_code_copy}
+                >
+                  <ContentCopyIcon />
+                </IconButton>
+              </Tooltip>
+              <Button
+                variant="outlined"
+                startIcon={<AutorenewIcon />}
+                onClick={() => setDialog("code")}
+                sx={buttonSx}
+              >
+                {Blockly.Msg.classroom_code_regenerate}
+              </Button>
+            </Box>
           </Box>
           <Box
             sx={{
@@ -205,7 +306,7 @@ export default function ClassroomDashboard() {
               mt: 3,
             }}
           >
-            <Box sx={{ flex: 1, minWidth: 240 }}>
+            <Box data-tour="classroom-open" sx={{ flex: 1, minWidth: 240 }}>
               <FormControlLabel
                 control={
                   <Switch
@@ -234,6 +335,7 @@ export default function ClassroomDashboard() {
               variant="outlined"
               startIcon={<DeleteOutlineIcon />}
               onClick={() => setDialog("delete")}
+              data-tour="classroom-delete"
               sx={buttonSx}
             >
               {Blockly.Msg.classroom_delete}
@@ -251,6 +353,7 @@ export default function ClassroomDashboard() {
               startIcon={<PersonAddAltOutlinedIcon />}
               onClick={() => setDialog("addStudents")}
               data-testid="classroom-add-students"
+              data-tour="classroom-add-students"
               sx={{ ...buttonSx, fontWeight: 600 }}
             >
               {Blockly.Msg.classroom_students_add}
@@ -258,86 +361,168 @@ export default function ClassroomDashboard() {
           }
         >
           {students.length === 0 ? (
-            <EmptyState
-              icon={<GroupOutlinedIcon />}
-              title={Blockly.Msg.classroom_students_empty}
-              sx={{ py: 3 }}
-            />
+            <Box data-tour="classroom-students">
+              <EmptyState
+                icon={<GroupOutlinedIcon />}
+                title={Blockly.Msg.classroom_students_empty}
+                sx={{ py: 3 }}
+              />
+            </Box>
           ) : (
-            <Box sx={{ overflowX: "auto" }}>
-              <Table size="small" data-testid="classroom-students">
+            <Box sx={tableWrapperSx} data-tour="classroom-students">
+              <Table data-testid="classroom-students" sx={tableSx}>
                 <TableHead>
                   <TableRow>
-                    <TableCell sx={{ width: 48 }} />
+                    <TableCell sx={{ width: 56 }} />
                     <TableCell>{Blockly.Msg.classroom_nickname}</TableCell>
-                    <TableCell align="right">
+                    <TableCell align="center">
                       {Blockly.Msg.classroom_projects}
                     </TableCell>
                     <TableCell>{Blockly.Msg.classroom_last_activity}</TableCell>
-                    <TableCell sx={{ width: 48 }} />
+                    <TableCell sx={{ width: 56 }} />
                   </TableRow>
                 </TableHead>
                 <TableBody>
                   {students.map((student) => {
                     const projects = student.projects || [];
+                    const hasProjects = projects.length > 0;
                     const isOpen = Boolean(expanded[student._id]);
+                    const active = isRecentlyActive(student.lastActivity);
+                    const toggle = () =>
+                      setExpanded((e) => ({
+                        ...e,
+                        [student._id]: !isOpen,
+                      }));
                     return (
                       <Fragment key={student._id}>
                         <TableRow
-                          hover
+                          hover={hasProjects}
                           data-testid="classroom-student-row"
-                          sx={{ "& > td": { borderBottom: isOpen ? 0 : 1 } }}
+                          onClick={hasProjects ? toggle : undefined}
+                          sx={{
+                            cursor: hasProjects ? "pointer" : "default",
+                            "& > td": { borderBottom: isOpen ? 0 : 1 },
+                          }}
                         >
                           <TableCell>
                             <IconButton
                               size="small"
-                              disabled={projects.length === 0}
-                              onClick={() =>
-                                setExpanded((e) => ({
-                                  ...e,
-                                  [student._id]: !isOpen,
-                                }))
-                              }
+                              disabled={!hasProjects}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                toggle();
+                              }}
                               aria-label={Blockly.Msg.classroom_projects}
+                              aria-expanded={isOpen}
                             >
-                              {isOpen ? (
-                                <KeyboardArrowUpIcon />
-                              ) : (
-                                <KeyboardArrowDownIcon />
-                              )}
+                              <KeyboardArrowDownIcon
+                                sx={{
+                                  transition: "transform 0.2s",
+                                  transform: isOpen ? "rotate(180deg)" : "none",
+                                }}
+                              />
                             </IconButton>
                           </TableCell>
-                          <TableCell sx={{ fontWeight: 600 }}>
-                            {student.nickname}
-                          </TableCell>
-                          <TableCell align="right">{projects.length}</TableCell>
                           <TableCell>
-                            <Tooltip
-                              title={formatDateTime(
-                                student.lastActivity,
-                                language,
-                              )}
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1.5,
+                              }}
                             >
-                              <span data-testid="classroom-student-activity">
-                                {formatRelativeTime(
+                              <Avatar sx={avatarSx}>
+                                {student.nickname.charAt(0).toUpperCase()}
+                              </Avatar>
+                              <Typography fontWeight={600}>
+                                {student.nickname}
+                              </Typography>
+                            </Box>
+                          </TableCell>
+                          <TableCell align="center">
+                            <Chip
+                              size="small"
+                              label={projects.length}
+                              color={hasProjects ? "primary" : "default"}
+                              variant={hasProjects ? "filled" : "outlined"}
+                              sx={{ minWidth: 36, fontWeight: 600 }}
+                            />
+                          </TableCell>
+                          <TableCell>
+                            <Box
+                              sx={{
+                                display: "flex",
+                                alignItems: "center",
+                                gap: 1,
+                              }}
+                            >
+                              {student.lastActivity && (
+                                <Tooltip
+                                  title={
+                                    active
+                                      ? Blockly.Msg.classroom_student_active
+                                      : ""
+                                  }
+                                >
+                                  <Box
+                                    data-testid="classroom-student-status"
+                                    data-active={active}
+                                    sx={{
+                                      width: 10,
+                                      height: 10,
+                                      flexShrink: 0,
+                                      borderRadius: "50%",
+                                      bgcolor: active
+                                        ? "primary.main"
+                                        : "action.disabled",
+                                    }}
+                                  />
+                                </Tooltip>
+                              )}
+                              <Tooltip
+                                title={formatDateTime(
                                   student.lastActivity,
                                   language,
                                 )}
-                              </span>
-                            </Tooltip>
+                              >
+                                <Typography
+                                  component="span"
+                                  variant="body2"
+                                  data-testid="classroom-student-activity"
+                                  sx={{
+                                    color: student.lastActivity
+                                      ? "text.primary"
+                                      : "text.secondary",
+                                    fontStyle: student.lastActivity
+                                      ? "normal"
+                                      : "italic",
+                                  }}
+                                >
+                                  {formatRelativeTime(
+                                    student.lastActivity,
+                                    language,
+                                  )}
+                                </Typography>
+                              </Tooltip>
+                            </Box>
                           </TableCell>
-                          <TableCell>
+                          <TableCell align="right">
                             <Tooltip
                               title={Blockly.Msg.classroom_student_remove}
                             >
                               <IconButton
                                 size="small"
-                                onClick={() =>
-                                  setDialog({ removeStudent: student })
-                                }
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setDialog({ removeStudent: student });
+                                }}
                                 aria-label={
                                   Blockly.Msg.classroom_student_remove
                                 }
+                                sx={{
+                                  color: "text.secondary",
+                                  "&:hover": { color: "error.main" },
+                                }}
                               >
                                 <PersonRemoveOutlinedIcon fontSize="small" />
                               </IconButton>
@@ -345,45 +530,65 @@ export default function ClassroomDashboard() {
                           </TableCell>
                         </TableRow>
                         <TableRow>
-                          <TableCell colSpan={5} sx={{ py: 0 }}>
+                          <TableCell
+                            colSpan={5}
+                            sx={{
+                              py: 0,
+                              borderBottom: isOpen ? 1 : 0,
+                            }}
+                          >
                             <Collapse in={isOpen} unmountOnExit>
-                              <Table size="small" sx={{ mb: 1 }}>
-                                <TableBody>
-                                  {projects.map((project) => (
-                                    <TableRow key={project._id}>
-                                      <TableCell sx={{ pl: 8 }}>
-                                        {project.title}
-                                      </TableCell>
-                                      <TableCell>
-                                        <Tooltip
-                                          title={formatDateTime(
-                                            project.updatedAt,
-                                            language,
-                                          )}
-                                        >
-                                          <span>
-                                            {formatRelativeTime(
-                                              project.updatedAt,
-                                              language,
-                                            )}
-                                          </span>
-                                        </Tooltip>
-                                      </TableCell>
-                                      <TableCell align="right">
-                                        <Button
-                                          size="small"
-                                          component={RouterLink}
-                                          to={`/classroom/${classroomId}/project/${project._id}`}
-                                          startIcon={<VisibilityOutlinedIcon />}
-                                          sx={buttonSx}
-                                        >
-                                          {Blockly.Msg.classroom_project_view}
-                                        </Button>
-                                      </TableCell>
-                                    </TableRow>
-                                  ))}
-                                </TableBody>
-                              </Table>
+                              <Box sx={projectListSx}>
+                                {projects.map((project) => (
+                                  <Box
+                                    key={project._id}
+                                    data-testid="classroom-student-project"
+                                    sx={projectItemSx}
+                                  >
+                                    <ExtensionOutlinedIcon
+                                      fontSize="small"
+                                      sx={{ color: "primary.main" }}
+                                    />
+                                    <Typography
+                                      fontWeight={600}
+                                      sx={{ flex: 1, minWidth: 0 }}
+                                      noWrap
+                                    >
+                                      {project.title}
+                                    </Typography>
+                                    <Tooltip
+                                      title={formatDateTime(
+                                        project.updatedAt,
+                                        language,
+                                      )}
+                                    >
+                                      <Typography
+                                        component="span"
+                                        variant="body2"
+                                        sx={{
+                                          color: "text.secondary",
+                                          whiteSpace: "nowrap",
+                                        }}
+                                      >
+                                        {formatRelativeTime(
+                                          project.updatedAt,
+                                          language,
+                                        )}
+                                      </Typography>
+                                    </Tooltip>
+                                    <Button
+                                      size="small"
+                                      variant="outlined"
+                                      component={RouterLink}
+                                      to={`/classroom/${classroomId}/project/${project._id}`}
+                                      startIcon={<VisibilityOutlinedIcon />}
+                                      sx={buttonSx}
+                                    >
+                                      {Blockly.Msg.classroom_project_view}
+                                    </Button>
+                                  </Box>
+                                ))}
+                              </Box>
                             </Collapse>
                           </TableCell>
                         </TableRow>
@@ -522,6 +727,15 @@ export default function ClassroomDashboard() {
             </Button>
           </>
         }
+      />
+
+      <Tour
+        steps={classroomTour()}
+        isOpen={tourOpen}
+        onRequestClose={closeTour}
+        accentColor={theme.palette.primary.main}
+        rounded={12}
+        className="classroom-tour"
       />
 
       <Snackbar

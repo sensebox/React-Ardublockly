@@ -6,10 +6,12 @@ import { workspaceName } from "../../../actions/workspaceActions";
 import {
   createStudentProject,
   updateStudentProject,
+  registerClassroomSave,
 } from "../../../actions/classroomActions";
 import { formatRelativeTime } from "../../Classroom/classroomUtils";
 
 import Snackbar from "../../Snackbar";
+import ToolbarIconButton from "./ToolbarIconButton";
 import Dialog from "../../ui/Dialog";
 
 import Box from "@mui/material/Box";
@@ -26,9 +28,6 @@ import * as Blockly from "blockly/core";
 
 // an open classroom project is saved at most this often while it is changed
 export const CLASSROOM_AUTOSAVE_DELAY = 30 * 1000;
-
-// accent colour so the button stands out from the other toolbar items
-const ACCENT = "senseboxColors.blue";
 
 /**
  * Save button for students who joined a classroom (no account).
@@ -116,6 +115,15 @@ export default function SaveClassroomProject({ style, project, projectType }) {
     return () => clearInterval(interval);
   }, [isClassroomProject]);
 
+  // leaving the classroom saves pending changes first (leaveClassroomAndSave),
+  // the unmount cleanup below would run without a session/token
+  const saveRef = useRef(save);
+  saveRef.current = save;
+  useEffect(() => {
+    if (!isClassroomProject) return undefined;
+    return registerClassroomSave(() => saveRef.current(true));
+  }, [isClassroomProject]);
+
   // save pending changes when the project is left
   useEffect(
     () => () => {
@@ -180,69 +188,18 @@ export default function SaveClassroomProject({ style, project, projectType }) {
 
   return (
     <div style={style}>
-      <Button
+      <ToolbarIconButton
+        // the save status is part of the tooltip, the button has no text
+        title={`${Blockly.Msg.classroom_save_tooltip} – ${status}`}
+        color="senseboxColors.blue"
         onClick={openDialog}
-        variant="contained"
-        disableElevation
         data-testid="classroom-save"
-        aria-label={Blockly.Msg.classroom_save_tooltip}
-        sx={{
-          height: 44,
-          pl: 2,
-          pr: 2.5,
-          gap: 1.25,
-          borderRadius: "25px",
-          textTransform: "none",
-          whiteSpace: "nowrap",
-          bgcolor: ACCENT,
-          color: "primary.contrastText",
-          boxShadow: 2,
-          "&:hover": {
-            bgcolor: ACCENT,
-            filter: "brightness(0.92)",
-            boxShadow: 4,
-          },
-        }}
+        // orange dot: there are changes that are not saved yet
+        badge={hasChanges}
+        badgeProps={{ "data-testid": "classroom-save-unsaved" }}
       >
-        <Box sx={{ position: "relative", display: "flex" }}>
-          <FontAwesomeIcon icon={faSave} style={{ height: 20, width: 20 }} />
-          {hasChanges && (
-            // orange dot: there are changes that are not saved yet
-            <Box
-              data-testid="classroom-save-unsaved"
-              sx={{
-                position: "absolute",
-                top: -4,
-                right: -5,
-                width: 10,
-                height: 10,
-                borderRadius: "50%",
-                bgcolor: "button.compile",
-                border: "2px solid white",
-              }}
-            />
-          )}
-        </Box>
-        <Box
-          sx={{
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "flex-start",
-            lineHeight: 1.15,
-          }}
-        >
-          <Typography component="span" fontWeight={700} fontSize={15}>
-            {Blockly.Msg.button_save}
-          </Typography>
-          <Typography
-            component="span"
-            data-testid="classroom-save-status"
-            sx={{ fontSize: 11, opacity: 0.9 }}
-          >
-            {status}
-          </Typography>
-        </Box>
-      </Button>
+        <FontAwesomeIcon icon={faSave} size="xs" />
+      </ToolbarIconButton>
 
       <Dialog
         open={dialogOpen}
