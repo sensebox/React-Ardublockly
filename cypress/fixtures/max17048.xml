@@ -1,0 +1,15 @@
+<xml xmlns="https://developers.google.com/blockly/xml" board="MCU-S2">
+  <block type="arduino_functions" id="start" x="27" y="16">
+    <statement name="LOOP_FUNC">
+      <block type="print_serial_monitor" id="print">
+        <field name="SERIAL_ID">Serial</field>
+        <field name="NEW_LINE">TRUE</field>
+        <value name="CONTENT">
+          <block type="sensebox_sensor_max17048" id="gauge">
+            <field name="value">soc</field>
+          </block>
+        </value>
+      </block>
+    </statement>
+  </block>
+</xml>
