@@ -1,15 +1,17 @@
 import * as Blockly from "blockly/core";
 import { initialXml } from "../initialXml";
+import { isDocMode } from "./docMode";
 
 /**
  * Ensures the arduino_functions start block exists in the workspace.
- * This block is required for Arduino code generation and should never be missing.
+ * This block is required for Arduino code generation and should never be missing,
+ * except in doc mode, where it may be deleted for documentation examples.
  *
  * @param {Blockly.WorkspaceSvg} workspace - The Blockly workspace to check
  * @returns {boolean} - True if the block was added, false if it already existed
  */
 export function ensureStartBlock(workspace) {
-  if (!workspace) return false;
+  if (!workspace || isDocMode()) return false;
 
   const existingBlocks = workspace.getBlocksByType("arduino_functions", false);
 

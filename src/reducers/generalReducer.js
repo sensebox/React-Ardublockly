@@ -10,6 +10,7 @@ import {
   AI_MODEL_UPLOAD,
   AI_MODEL_CLEAR,
 } from "../actions/types";
+import { initialDocMode } from "@/components/Blockly/helpers/docMode";
 
 const initialLanguage = () => {
   if (window.localStorage.getItem("locale")) {
@@ -117,6 +118,8 @@ const initialState = {
   platform: initialPlatform(),
   compiler: initialCompiler(),
   embeddedMode: false,
+  // ?docMode=true: for creating documentation examples (see helpers/docMode)
+  docMode: initialDocMode(),
   sessionId: initialSessionId(),
 };
 

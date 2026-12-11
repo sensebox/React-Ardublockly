@@ -33,6 +33,7 @@ import SpellClassification from "@/components/Pages/TeachableSensebox/spell/Spel
 import OrientationClassification from "@/components/Pages/TeachableSensebox/orientation/OrientationClassification";
 import BasicWithSerial from "../Pages/Basic/BasicWithSerial";
 import BasicProject from "../Pages/Basic/BasicProject";
+import OpenFromLink from "@/components/Pages/OpenFromLink";
 function AppRoutes({ platform, visitPage, setPlatform }) {
   const location = useLocation();
 
@@ -69,6 +70,15 @@ function AppRoutes({ platform, visitPage, setPlatform }) {
           element={
             <PublicRoute>
               <Home />
+            </PublicRoute>
+          }
+        />
+        {/* "Open in Blockly" links, e.g. from the documentation */}
+        <Route
+          path="/open"
+          element={
+            <PublicRoute>
+              <OpenFromLink />
             </PublicRoute>
           }
         />

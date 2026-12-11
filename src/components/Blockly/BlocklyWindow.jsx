@@ -5,7 +5,7 @@ import React, {
   useState,
   useCallback,
 } from "react";
-import { useDispatch, useSelector } from "react-redux";
+import { useDispatch, useSelector, useStore } from "react-redux";
 import PropTypes from "prop-types";
 
 import * as Blockly from "blockly/core";
@@ -22,6 +22,11 @@ import { getMaxInstances } from "./helpers/maxInstances";
 import { ensureStartBlock } from "./helpers/ensureStartBlock";
 import { withoutUndo } from "./helpers/withoutUndo";
 import {
+  DOC_XML_MENU_ID,
+  blockToDocXml,
+  applyDocMode,
+} from "./helpers/docMode";
+import {
   EMBEDDED_BLOCKLY_CONFIG,
   DEFAULT_BLOCKLY_CONFIG,
 } from "../../config/embeddedConfig";
@@ -33,6 +38,7 @@ import { BlocklyComponent } from "./BlocklyComponent";
 
 export default function BlocklyWindow(props) {
   const dispatch = useDispatch();
+  const store = useStore();
   const wrapperRef = useRef(null);
   const [snackbar, setSnackbar] = useState({
     open: false,
@@ -56,6 +62,7 @@ export default function BlocklyWindow(props) {
   const language = useSelector((state) => state.general.language);
   const selectedBoard = useSelector((state) => state.board.board);
   const isEmbedded = useSelector((state) => state.general.embeddedMode);
+  const docMode = useSelector((state) => state.general.docMode);
 
   const {
     svg,
@@ -80,12 +87,24 @@ export default function BlocklyWindow(props) {
     dispatch(onChangeWorkspace({}));
     dispatch(clearStats());
 
-    const orphanDisabler = Blockly.Events.disableOrphans;
+    // In doc mode single blocks stay enabled and the start block can be
+    // deleted (documentation examples)
+    const orphanDisabler = (event) => {
+      if (!docMode) {
+        Blockly.Events.disableOrphans(event);
+      } else if (
+        event.type === Blockly.Events.BLOCK_CREATE ||
+        event.type === Blockly.Events.BLOCK_MOVE
+      ) {
+        applyDocMode(ws);
+      }
+    };
     ws.addChangeListener(orphanDisabler);
+    if (docMode) applyDocMode(ws);
 
     const onAnyChange = (event) => {
       dispatch(onChangeWorkspace(event));
-      if (blockDisabled) {
+      if (blockDisabled && !docMode) {
         Blockly.Events.disableOrphans(event);
       }
     };
@@ -133,6 +152,30 @@ export default function BlocklyWindow(props) {
       backpack.init();
     }
 
+    // Doc mode: copy a single block as XML for documentation pages
+    const menu = Blockly.ContextMenuRegistry.registry;
+    if (docMode && !menu.getItem(DOC_XML_MENU_ID)) {
+      menu.register({
+        id: DOC_XML_MENU_ID,
+        scopeType: Blockly.ContextMenuRegistry.ScopeType.BLOCK,
+        weight: 0,
+        displayText: () => Blockly.Msg.docs_copy_xml,
+        preconditionFn: () => "enabled",
+        callback: ({ block }) => {
+          navigator.clipboard
+            .writeText(blockToDocXml(block, store.getState().board.board))
+            .then(() =>
+              setSnackbar({
+                open: true,
+                message: Blockly.Msg.codeviewer_copied,
+                type: "success",
+                key: Date.now(),
+              }),
+            );
+        },
+      });
+    }
+
     // Cleanup: remove listeners and dispose plugins
     return () => {
       if (ws && onAnyChange) ws.removeChangeListener(onAnyChange);
@@ -141,6 +184,7 @@ export default function BlocklyWindow(props) {
         ws.removeChangeListener(onWorkspaceChangedListener);
       if (zoomToFit) zoomToFit.dispose();
       if (backpack) backpack.dispose();
+      if (menu.getItem(DOC_XML_MENU_ID)) menu.unregister(DOC_XML_MENU_ID);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEmbedded]);
