@@ -57,7 +57,9 @@ const saveCodeWidth = (value) => {
 
 // `leading` is shown on the left of the bar when there are no tabs
 // (e.g. the breadcrumbs of a project)
-function Home({ project, projectType, leading = null }) {
+// `readOnly`: blocks can be looked at but not changed (e.g. classroom projects
+// viewed by the classroom creator)
+function Home({ project, projectType, leading = null, readOnly = false }) {
   const dispatch = useDispatch();
   const store = useStore();
   // Tabs are only available on the plain editor, not for loaded projects
@@ -263,6 +265,7 @@ function Home({ project, projectType, leading = null }) {
             <BlocklyWindow
               blocklyCSS={{ height: "100%" }}
               initialXml={project ? project.xml : initialXml}
+              readOnly={readOnly}
             />
           </Box>
         </Grid>
