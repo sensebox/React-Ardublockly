@@ -1,6 +1,7 @@
 import React, { memo } from "react";
 import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
+import { Divider } from "@mui/material";
 
 import WorkspaceName from "./ToolbarItems/WorkspaceName";
 import Compile from "./ToolbarItems/Compile";
@@ -21,13 +22,6 @@ const containerStyle = {
   width: "max-content",
   display: "flex",
   alignItems: "center",
-};
-
-const dividerStyle = {
-  alignSelf: "stretch",
-  width: "1px",
-  margin: "4px 10px",
-  backgroundColor: "rgba(0, 0, 0, 0.12)",
 };
 
 const mainActionsStyle = {
@@ -68,7 +62,7 @@ const WorkspaceToolbar = ({
             )}
             {!multiple && <UndoWorkspace />}
           </div>
-          <div style={dividerStyle} />
+          <Divider orientation="vertical" flexItem sx={{ mx: 1.25, my: 0.5 }} />
         </>
       )}
       {!assessment && !multiple && <AutoSave />}

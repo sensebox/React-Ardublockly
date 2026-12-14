@@ -79,13 +79,15 @@ export default function SaveClassroomProject({ style, project, projectType }) {
     setSavedAt(updatedAt || new Date().toISOString());
   };
 
-  // saves the open classroom project; `newTitle` only from the dialog
+  // saves the open classroom project; `newTitle` only from the dialog.
+  // Resolves to true on success, false on failure (never rejects, it is also
+  // called from the auto-save timer)
   const save = (silent, newTitle) => {
     clearTimeout(timerRef.current);
     timerRef.current = null;
     const current = xmlRef.current;
     // auto-save only real changes, so opening a project doesn't count as one
-    if (silent && current === savedXmlRef.current) return Promise.resolve();
+    if (silent && current === savedXmlRef.current) return Promise.resolve(true);
     const data = { xml: current };
     if (newTitle) data.title = newTitle;
     return dispatch(updateStudentProject(project._id, data))
@@ -93,17 +95,26 @@ export default function SaveClassroomProject({ style, project, projectType }) {
         markSaved(current, saved?.updatedAt);
         if (newTitle) dispatch(workspaceName(newTitle));
         if (!silent) showSnackbar(Blockly.Msg.classroom_save_success);
+        return true;
       })
-      .catch(() => showSnackbar(Blockly.Msg.classroom_save_fail, "error"));
+      .catch(() => {
+        showSnackbar(Blockly.Msg.classroom_save_fail, "error");
+        return false;
+      });
   };
 
+  // resolves to true on success, false on failure
   const create = (newTitle) =>
     dispatch(createStudentProject(newTitle, xmlRef.current))
       .then((saved) => {
         showSnackbar(Blockly.Msg.classroom_save_success);
         navigate(`/classroom/my/${saved._id}`);
+        return true;
       })
-      .catch(() => showSnackbar(Blockly.Msg.classroom_save_fail, "error"));
+      .catch(() => {
+        showSnackbar(Blockly.Msg.classroom_save_fail, "error");
+        return false;
+      });
 
   // auto-save: at most every CLASSROOM_AUTOSAVE_DELAY while changes happen
   useEffect(() => {
@@ -168,10 +179,12 @@ export default function SaveClassroomProject({ style, project, projectType }) {
     const request = isClassroomProject
       ? save(false, newTitle)
       : create(newTitle);
-    request.finally(() => {
-      setSaving(false);
-      setDialogOpen(false);
-    });
+    // on failure the dialog stays open, so the entered title isn't lost
+    request
+      .then((ok) => {
+        if (ok) setDialogOpen(false);
+      })
+      .finally(() => setSaving(false));
   };
 
   const hasChanges = isClassroomProject && xml && xml !== savedXml;

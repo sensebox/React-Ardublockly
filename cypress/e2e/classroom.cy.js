@@ -230,6 +230,29 @@ describe("Classroom mode", () => {
     cy.get('[data-testid="workspace-name"]').should("contain", "Ampel 2");
   });
 
+  it("[Classroom] save dialog stays open with the title when saving fails", () => {
+    cy.intercept(api("POST", "**/classroom/me/projects"), {
+      statusCode: 500,
+      body: { message: "Server error" },
+    }).as("create");
+
+    visitWith("/", asStudent);
+    cy.get('[data-testid="classroom-save"]').click();
+    cy.get('[data-testid="classroom-save-title"]')
+      .clear()
+      .type("Wetterstation");
+    cy.get('[data-testid="classroom-save-confirm"]').click();
+
+    cy.wait("@create");
+    cy.get('[role="dialog"]').should("be.visible");
+    cy.get('[data-testid="classroom-save-title"]').should(
+      "have.value",
+      "Wetterstation",
+    );
+    cy.get('[data-testid="classroom-save-confirm"]').should("not.be.disabled");
+    cy.location("pathname").should("equal", "/");
+  });
+
   it("[Classroom] leaving from the navbar saves pending changes first", () => {
     const projectXml =
       '<xml xmlns="https://developers.google.com/blockly/xml"><block type="arduino_functions" id="setup-loop" deletable="false" x="27" y="16"></block></xml>';
