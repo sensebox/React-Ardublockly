@@ -1,4 +1,14 @@
 import * as Blockly from "blockly/core";
+import {
+  barParts,
+  cppText,
+  drawColor,
+  emptyDesign,
+  HEIGHT,
+  inputName,
+  needsCp437,
+  WIDTH,
+} from "@/components/Blockly/fields/displayDesign";
 
 /*Display Blocks*/
 Blockly.Generator.Arduino.forBlock["sensebox_display_beginDisplay"] =
@@ -356,5 +366,79 @@ Blockly.Generator.Arduino.forBlock["sensebox_display_image"] = function () {
     "    }\n" +
     "  }\n" +
     "}\n";
+  return code;
+};
+
+Blockly.Generator.Arduino.forBlock["sensebox_display_designer"] = function (
+  block,
+) {
+  const design = block.design_ || emptyDesign();
+  const valueOf = (shape, fallback) =>
+    Blockly.Generator.Arduino.valueToCode(
+      block,
+      inputName(shape),
+      Blockly.Generator.Arduino.ORDER_ATOMIC,
+    ) || fallback;
+  const text = (shape, content) =>
+    `display.setTextSize(${shape.size});\n` +
+    `display.setTextColor(${drawColor(shape, design.inverted)});\n` +
+    `display.setCursor(${shape.x}, ${shape.y});\n` +
+    `display.print(${content});\n`;
+
+  if (
+    design.shapes.some(
+      (shape) => shape.type === "text" && needsCp437(shape.text),
+    )
+  ) {
+    // Use the correct code page 437 mapping for umlauts, ° and µ
+    Blockly.Generator.Arduino.setupCode_["sensebox_display_cp437"] =
+      "display.cp437(true);";
+  }
+
+  let code = "";
+  if (design.inverted) {
+    // white background; it covers the old content, so no clearDisplay()
+    code += `display.fillRect(0, 0, ${WIDTH}, ${HEIGHT}, WHITE);\n`;
+  } else if (block.getFieldValue("CLEAR") === "TRUE") {
+    code += "display.clearDisplay();\n";
+  }
+  design.shapes.forEach((shape) => {
+    const color = drawColor(shape, design.inverted);
+    switch (shape.type) {
+      case "line":
+        code += `display.drawLine(${shape.x1}, ${shape.y1}, ${shape.x2}, ${shape.y2}, ${color});\n`;
+        break;
+      case "rect":
+        code += `display.${shape.fill ? "fillRect" : "drawRect"}(${shape.x}, ${shape.y}, ${shape.w}, ${shape.h}, ${color});\n`;
+        break;
+      case "circle":
+        code += `display.${shape.fill ? "fillCircle" : "drawCircle"}(${shape.x}, ${shape.y}, ${shape.r}, ${color});\n`;
+        break;
+      case "text":
+        code += text(shape, cppText(shape.text));
+        break;
+      case "value":
+        code += text(shape, valueOf(shape, '"--"'));
+        break;
+      case "bar": {
+        const parts = barParts(shape, 1);
+        const { body, nub, fill } = parts;
+        // Own scope, so the block can contain several bars
+        code += "{\n";
+        code += `  float ratio = ((float)(${valueOf(shape, "0")}) - (${shape.min})) / ((${shape.max}) - (${shape.min}));\n`;
+        code += "  if (ratio < 0) ratio = 0;\n";
+        code += "  if (ratio > 1) ratio = 1;\n";
+        code += `  display.drawRect(${body.x}, ${body.y}, ${body.w}, ${body.h}, ${color});\n`;
+        if (nub) {
+          code += `  display.fillRect(${nub.x}, ${nub.y}, ${nub.w}, ${nub.h}, ${color});\n`;
+        }
+        code += `  display.fillRect(${fill.x}, ${fill.y}, (int)(${parts.innerWidth} * ratio), ${fill.h}, ${color});\n`;
+        code += "}\n";
+        break;
+      }
+      default:
+        break;
+    }
+  });
   return code;
 };

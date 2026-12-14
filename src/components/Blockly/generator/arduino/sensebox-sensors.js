@@ -1639,11 +1639,22 @@ Blockly.Generator.Arduino.forBlock["sensebox_sensor_icm20948"] = function () {
 Blockly.Generator.Arduino.forBlock["sensebox_sensor_max17048"] = function () {
   var code = "";
   var dropdown = this.getFieldValue("value");
+  Blockly.Generator.Arduino.libraries_["library_wire"] = "#include <Wire.h>";
   Blockly.Generator.Arduino.libraries_["adafruit_max1704x"] =
     `#include "Adafruit_MAX1704X.h" // http://librarymanager/All#Adafruit_MAX1704X`;
   Blockly.Generator.Arduino.definitions_["define_max17048"] =
     "Adafruit_MAX17048 maxlipo;";
   Blockly.Generator.Arduino.setupCode_["max17048.begin()"] = "maxlipo.begin();";
+  switch (dropdown) {
+    case "soc":
+      code = "maxlipo.cellPercent()";
+      break;
+    case "chargeRate":
+      code = "maxlipo.chargeRate()";
+      break;
+    default: // "voltage"
+      code = "maxlipo.cellVoltage()";
+  }
   return [code, Blockly.Generator.Arduino.ORDER_ATOMIC];
 };
 

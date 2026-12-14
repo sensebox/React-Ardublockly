@@ -617,11 +617,6 @@ const Navbar = () => {
                   link: "/",
                 },
                 { text: "Code Editor", icon: faCode, link: "/codeeditor" },
-                {
-                  text: Blockly.Msg.navbar_teachablesensebox,
-                  icon: faEye,
-                  link: "/teachable",
-                },
               ],
             },
             {
@@ -660,6 +655,11 @@ const Navbar = () => {
                   icon: faUserGraduate,
                   link: "/classroom/my",
                   restriction: Boolean(classroomSession),
+                },
+                {
+                  text: Blockly.Msg.navbar_teachablesensebox,
+                  icon: faEye,
+                  link: "/teachable",
                 },
               ],
             },
