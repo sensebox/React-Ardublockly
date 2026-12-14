@@ -33,6 +33,43 @@ const visitWith = (url, storage = {}) =>
 
 const asStudent = { classroomSession: JSON.stringify(SESSION) };
 
+// drags the first top-level block 150px to the right (an undoable change)
+const dragFirstBlock = () =>
+  cy
+    .get(".blocklyBlockCanvas > .blocklyDraggable")
+    .first()
+    .find(".blocklyPath")
+    .first()
+    .then(($path) => {
+      const rect = $path[0].getBoundingClientRect();
+      const x = rect.left + 20;
+      const y = rect.top + 20;
+      const pointer = {
+        eventConstructor: "PointerEvent",
+        pointerId: 1,
+        isPrimary: true,
+        pointerType: "mouse",
+        button: 0,
+        buttons: 1,
+        bubbles: true,
+        force: true,
+      };
+      cy.wrap($path).trigger("pointerdown", {
+        ...pointer,
+        clientX: x,
+        clientY: y,
+      });
+      cy.document()
+        .trigger("pointermove", { ...pointer, clientX: x + 30, clientY: y })
+        .trigger("pointermove", { ...pointer, clientX: x + 150, clientY: y })
+        .trigger("pointerup", {
+          ...pointer,
+          buttons: 0,
+          clientX: x + 150,
+          clientY: y,
+        });
+    });
+
 describe("Classroom mode", () => {
   it("[Classroom] shows the join entry in the sidebar when logged out", () => {
     visitWith("/");
@@ -216,39 +253,7 @@ describe("Classroom mode", () => {
     cy.wait(500);
 
     // move the setup/loop block: a change that is not auto-saved yet
-    cy.get(".blocklyBlockCanvas > .blocklyDraggable")
-      .first()
-      .find(".blocklyPath")
-      .first()
-      .then(($path) => {
-        const rect = $path[0].getBoundingClientRect();
-        const x = rect.left + 20;
-        const y = rect.top + 20;
-        const pointer = {
-          eventConstructor: "PointerEvent",
-          pointerId: 1,
-          isPrimary: true,
-          pointerType: "mouse",
-          button: 0,
-          buttons: 1,
-          bubbles: true,
-          force: true,
-        };
-        cy.wrap($path).trigger("pointerdown", {
-          ...pointer,
-          clientX: x,
-          clientY: y,
-        });
-        cy.document()
-          .trigger("pointermove", { ...pointer, clientX: x + 30, clientY: y })
-          .trigger("pointermove", { ...pointer, clientX: x + 150, clientY: y })
-          .trigger("pointerup", {
-            ...pointer,
-            buttons: 0,
-            clientX: x + 150,
-            clientY: y,
-          });
-      });
+    dragFirstBlock();
     cy.get('[data-testid="classroom-save-unsaved"]').should("exist");
 
     cy.get('[data-testid="navbar-menu-button"]').click();
@@ -269,6 +274,61 @@ describe("Classroom mode", () => {
       .invoke("getItem", "classroomSession")
       .should("be.null");
     cy.get("@update.all").should("have.length", 1);
+  });
+
+  it("[Classroom] undoing back to the loaded state after an auto-save is saved again", () => {
+    const projectXml =
+      '<xml xmlns="https://developers.google.com/blockly/xml"><block type="arduino_functions" id="setup-loop" deletable="false" x="27" y="16"></block></xml>';
+    cy.intercept(api("GET", "**/classroom/me/projects/p1"), {
+      body: {
+        project: {
+          _id: "p1",
+          title: "Ampel",
+          xml: projectXml,
+          updatedAt: minutesAgo(10),
+        },
+      },
+    }).as("getProject");
+    cy.intercept(api("PUT", "**/classroom/me/projects/p1"), (req) =>
+      req.reply({
+        body: {
+          project: {
+            _id: "p1",
+            title: "Ampel",
+            xml: req.body.xml,
+            updatedAt: new Date().toISOString(),
+          },
+        },
+      }),
+    ).as("update");
+
+    visitWith("/classroom/my/p1", asStudent);
+    cy.wait("@getProject");
+    cy.get(".blocklyBlockCanvas > .blocklyDraggable").should("exist");
+    // let the workspace finish loading the project
+    cy.wait(500);
+    // control the auto-save timer instead of waiting 30 s
+    cy.clock(null, ["setTimeout", "clearTimeout"]);
+
+    // change → auto-save
+    dragFirstBlock();
+    cy.get('[data-testid="classroom-save-unsaved"]').should("exist");
+    cy.tick(30 * 1000);
+    cy.wait("@update").its("request.body.xml").as("movedXml");
+    cy.get('[data-testid="classroom-save-unsaved"]').should("not.exist");
+
+    // undo → back to the loaded state, which the server doesn't have anymore
+    cy.get(".undoWorkspace").click();
+    cy.get('[data-testid="classroom-save-unsaved"]').should("exist");
+    cy.tick(30 * 1000);
+    cy.get("@movedXml").then((movedXml) => {
+      cy.wait("@update")
+        .its("request.body.xml")
+        .should("contain", "arduino_functions")
+        .and("not.equal", movedXml);
+    });
+    cy.get('[data-testid="classroom-save-unsaved"]').should("not.exist");
+    cy.get("@update.all").should("have.length", 2);
   });
 
   it("[Classroom] leaving the classroom asks for confirmation", () => {

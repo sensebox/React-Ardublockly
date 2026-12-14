@@ -66,10 +66,14 @@ export default function SaveClassroomProject({ style, project, projectType }) {
   const xmlRef = useRef(xml);
   const savedXmlRef = useRef(project?.xml);
   const timerRef = useRef(null);
+  // true once something was saved in this session: from then on an empty
+  // undo stack no longer means "workspace equals the server state"
+  const savedOnceRef = useRef(false);
 
   xmlRef.current = xml;
 
   const markSaved = (current, updatedAt) => {
+    savedOnceRef.current = true;
     savedXmlRef.current = current;
     setSavedXml(current);
     setSavedAt(updatedAt || new Date().toISOString());
@@ -108,8 +112,9 @@ export default function SaveClassroomProject({ style, project, projectType }) {
     // board attribute, start block), so it differs from project.xml. As long
     // as the student made no change (loading runs without undo), the
     // workspace xml is the saved state and nothing needs to be saved.
+    // After a save, undoing back to the loaded state is a real change.
     const ws = Blockly.getMainWorkspace();
-    if (ws && ws.getUndoStack().length === 0) {
+    if (!savedOnceRef.current && ws && ws.getUndoStack().length === 0) {
       savedXmlRef.current = xml;
       setSavedXml(xml);
       return;
