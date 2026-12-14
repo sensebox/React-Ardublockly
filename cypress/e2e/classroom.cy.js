@@ -70,6 +70,16 @@ const dragFirstBlock = () =>
         });
     });
 
+// Blockly fires change events via requestAnimationFrame → setTimeout(0);
+// with a faked clock they only run when the clock is ticked
+const flushBlocklyEvents = () => {
+  cy.window().then(
+    (win) =>
+      new Promise((resolve) => win.requestAnimationFrame(() => resolve())),
+  );
+  cy.tick(1);
+};
+
 describe("Classroom mode", () => {
   it("[Classroom] shows the join entry in the sidebar when logged out", () => {
     visitWith("/");
@@ -312,6 +322,7 @@ describe("Classroom mode", () => {
 
     // change → auto-save
     dragFirstBlock();
+    flushBlocklyEvents();
     cy.get('[data-testid="classroom-save-unsaved"]').should("exist");
     cy.tick(30 * 1000);
     cy.wait("@update").its("request.body.xml").as("movedXml");
@@ -319,6 +330,7 @@ describe("Classroom mode", () => {
 
     // undo → back to the loaded state, which the server doesn't have anymore
     cy.get(".undoWorkspace").click();
+    flushBlocklyEvents();
     cy.get('[data-testid="classroom-save-unsaved"]').should("exist");
     cy.tick(30 * 1000);
     cy.get("@movedXml").then((movedXml) => {
