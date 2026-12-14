@@ -68,7 +68,6 @@ const Compile = (props) => {
           color="button.compile"
           onClick={openDialog}
           aria-label="Compile code"
-          sx={{ mr: "5px" }}
         >
           <FontAwesomeIcon icon={faClipboardCheck} size="xs" />
         </ToolbarIconButton>

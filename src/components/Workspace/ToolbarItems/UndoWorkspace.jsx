@@ -3,8 +3,7 @@ import PropTypes from "prop-types";
 
 import * as Blockly from "blockly/core";
 
-import IconButton from "@mui/material/IconButton";
-import Tooltip from "@mui/material/Tooltip";
+import ToolbarIconButton from "./ToolbarIconButton";
 
 import { faRotateLeft } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -20,18 +19,13 @@ export default function UndoWorkspace({ style }) {
 
   return (
     <div style={style}>
-      <Tooltip title={Blockly.Msg.tooltip_undo} arrow>
-        {/* plain icon in the style of the AutoSave icon (SaveIcon) */}
-        <IconButton
-          className="undoWorkspace"
-          onClick={undo}
-          aria-label={Blockly.Msg.tooltip_undo}
-          size="small"
-          sx={{ width: "2rem", height: "2rem", p: 0, color: "primary.main" }}
-        >
-          <FontAwesomeIcon icon={faRotateLeft} size="lg" />
-        </IconButton>
-      </Tooltip>
+      <ToolbarIconButton
+        title={Blockly.Msg.tooltip_undo}
+        className="undoWorkspace"
+        onClick={undo}
+      >
+        <FontAwesomeIcon icon={faRotateLeft} size="xs" />
+      </ToolbarIconButton>
     </div>
   );
 }
