@@ -61,9 +61,6 @@ import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 
 const buttonSx = { textTransform: "none", borderRadius: 2 };
 
-// the tour starts by itself only the first time a classroom is opened
-const TOUR_SEEN_KEY = "classroomTourSeen";
-
 // a student counts as active if they changed something in the last 5 minutes
 const ACTIVE_WINDOW = 5 * 60 * 1000;
 const isRecentlyActive = (date) =>
@@ -177,14 +174,7 @@ export default function ClassroomDashboard() {
 
   const loaded = Boolean(classroom) && String(classroom._id) === classroomId;
 
-  useEffect(() => {
-    if (loaded && !localStorage.getItem(TOUR_SEEN_KEY)) setTourOpen(true);
-  }, [loaded]);
-
-  const closeTour = () => {
-    setTourOpen(false);
-    localStorage.setItem(TOUR_SEEN_KEY, "true");
-  };
+  const closeTour = () => setTourOpen(false);
 
   // runs a change and shows an error snackbar if it fails
   const run = (action, successText) =>

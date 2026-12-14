@@ -32,9 +32,6 @@ import SchoolOutlinedIcon from "@mui/icons-material/SchoolOutlined";
 import KeyOutlinedIcon from "@mui/icons-material/KeyOutlined";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 
-// the tour starts by itself only on the first visit of this page
-const TOUR_SEEN_KEY = "classroomListTourSeen";
-
 const gridSx = {
   display: "grid",
   gridTemplateColumns: {
@@ -73,12 +70,9 @@ export default function ClassroomList() {
     setSnackbar({ open: true, key: Date.now(), message: text, type });
 
   useEffect(() => {
-    dispatch(getClassrooms())
-      .catch(() => showSnackbar(Blockly.Msg.classroom_error_generic, "error"))
-      // start the tour once the list is there, so it points at the right elements
-      .finally(() => {
-        if (!localStorage.getItem(TOUR_SEEN_KEY)) setTourOpen(true);
-      });
+    dispatch(getClassrooms()).catch(() =>
+      showSnackbar(Blockly.Msg.classroom_error_generic, "error"),
+    );
   }, [dispatch]);
 
   // message from a page that redirected here (e.g. classroom not found)
@@ -90,10 +84,7 @@ export default function ClassroomList() {
     navigate(location.pathname, { replace: true, state: null });
   }, [location.state]);
 
-  const closeTour = () => {
-    setTourOpen(false);
-    localStorage.setItem(TOUR_SEEN_KEY, "true");
-  };
+  const closeTour = () => setTourOpen(false);
 
   const closeDialog = () => {
     setDialogOpen(false);

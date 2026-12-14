@@ -375,10 +375,7 @@ describe("Classroom mode", () => {
       },
     }).as("classroom");
 
-    visitWith("/classroom/c1", {
-      token: "teacher-token",
-      classroomTourSeen: "true",
-    });
+    visitWith("/classroom/c1", { token: "teacher-token" });
     cy.wait("@classroom");
 
     cy.get('[data-testid="classroom-code"]').should("have.text", "K7MPQ2");
@@ -416,7 +413,7 @@ describe("Classroom mode", () => {
       .and("contain", "Ampel");
   });
 
-  it("[Classroom] creator gets a tour on the first visit only", () => {
+  it("[Classroom] creator tour opens only on click", () => {
     cy.intercept(api("GET", "**/user"), {
       body: {
         user: {
@@ -439,24 +436,15 @@ describe("Classroom mode", () => {
       },
     }).as("classroom");
 
-    // first visit: the tour opens by itself and is remembered when closed
+    // the tour never opens by itself, only from the header button
     visitWith("/classroom/c1", { token: "teacher-token" });
-    cy.wait("@classroom");
-    cy.get(".classroom-tour").should("be.visible");
-    cy.get(".classroom-tour .reactour__close").click();
-    cy.get(".classroom-tour").should("not.exist");
-    cy.window()
-      .its("localStorage")
-      .invoke("getItem", "classroomTourSeen")
-      .should("equal", "true");
-
-    // second visit: no tour, but it can be started from the header
-    cy.reload();
     cy.wait("@classroom");
     cy.get('[data-testid="classroom-code"]').should("be.visible");
     cy.get(".classroom-tour").should("not.exist");
     cy.get('[data-testid="classroom-tour"]').click();
     cy.get(".classroom-tour").should("be.visible");
+    cy.get(".classroom-tour .reactour__close").click();
+    cy.get(".classroom-tour").should("not.exist");
   });
 
   it("[Classroom] classroom list explains why to create a classroom", () => {
@@ -474,22 +462,17 @@ describe("Classroom mode", () => {
       body: { classrooms: [] },
     }).as("classrooms");
 
-    // first visit: the tour opens by itself and starts with the "why"
+    // the tour never opens by itself; on click it starts with the "why"
     visitWith("/classroom", { token: "teacher-token" });
     cy.wait("@classrooms");
+    cy.get('[data-testid="classroom-new"]').should("be.visible");
+    cy.get(".classroom-list-tour").should("not.exist");
+    cy.get('[data-testid="classroom-list-tour"]').click();
     cy.get(".classroom-list-tour")
       .should("be.visible")
       .find("li")
       .should("have.length", 4);
     cy.get(".classroom-list-tour .reactour__close").click();
     cy.get(".classroom-list-tour").should("not.exist");
-
-    // second visit: no tour, but it can be started from the header
-    cy.reload();
-    cy.wait("@classrooms");
-    cy.get('[data-testid="classroom-new"]').should("be.visible");
-    cy.get(".classroom-list-tour").should("not.exist");
-    cy.get('[data-testid="classroom-list-tour"]').click();
-    cy.get(".classroom-list-tour").should("be.visible");
   });
 });
