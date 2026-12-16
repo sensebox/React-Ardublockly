@@ -39,6 +39,8 @@ import ClassroomDashboard from "@/components/Classroom/ClassroomDashboard";
 import ClassroomJoin from "@/components/Classroom/ClassroomJoin";
 import StudentClassroom from "@/components/Classroom/StudentClassroom";
 import ClassroomProject from "@/components/Classroom/ClassroomProject";
+const QooolLab = React.lazy(() => import("../Pages/QooolLab/QooolLab"));
+
 function AppRoutes({ platform, visitPage, setPlatform }) {
   const location = useLocation();
 
@@ -128,6 +130,17 @@ function AppRoutes({ platform, visitPage, setPlatform }) {
 
         {/* Code Editor */}
         <Route path="/codeeditor" element={<CodeEditor />} />
+
+        <Route
+          path="/qoool"
+          element={
+            <PublicRoute>
+              <React.Suspense fallback={<div>QOOOL Lab…</div>}>
+                <QooolLab />
+              </React.Suspense>
+            </PublicRoute>
+          }
+        />
 
         {/* Teachable Machine */}
         <Route

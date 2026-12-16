@@ -334,7 +334,7 @@ const Navbar = () => {
               justifyContent: "center",
             }}
           >
-            {(isHome || isProjectView) && (
+            {(isHome || isProjectView || location.pathname === "/qoool") && (
               <div style={{ padding: "12px" }}>
                 <NavPillButton
                   id="navbar-selected-board" // 👈 eindeutig für Cypress
@@ -368,7 +368,7 @@ const Navbar = () => {
               </div>
             )}
 
-            {(isHome || isTeachable) && (
+            {(isHome || isTeachable || location.pathname === "/qoool") && (
               <div style={{ padding: "12px" }}>
                 <NavPillButton
                   ref={langRef}
@@ -655,6 +655,11 @@ const Navbar = () => {
                   icon: faUserGraduate,
                   link: "/classroom/my",
                   restriction: Boolean(classroomSession),
+                },
+                {
+                  text: "QOOOL Lab",
+                  icon: faLightbulb,
+                  link: "/qoool",
                 },
                 {
                   text: Blockly.Msg.navbar_teachablesensebox,

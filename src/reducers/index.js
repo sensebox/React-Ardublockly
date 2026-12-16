@@ -10,6 +10,9 @@ import boardReducer from "./boardReducer";
 import sensorwikiReducer from "./sensorwikiReducer";
 import tabsReducer from "./tabsReducer";
 import classroomReducer from "./classroomReducer";
+import simulatorReducer from "./simulatorReducer";
+import fluoroASMReducer from "./fluoroASMReducer";
+import logReducer from "./logReducer";
 
 export default combineReducers({
   auth: authReducer,
@@ -23,4 +26,7 @@ export default combineReducers({
   sensorwiki: sensorwikiReducer,
   tabs: tabsReducer,
   classroom: classroomReducer,
+  simulator: simulatorReducer,
+  fluoroASM: fluoroASMReducer,
+  logs: logReducer,
 });

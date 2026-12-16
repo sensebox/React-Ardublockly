@@ -16,8 +16,11 @@ import CheckIcon from "@mui/icons-material/Check";
 import CodeIcon from "@mui/icons-material/Code";
 import ContentCopyIcon from "@mui/icons-material/ContentCopy";
 import DataObjectIcon from "@mui/icons-material/DataObject";
+import MemoryIcon from "@mui/icons-material/Memory";
 import MonacoEditor from "@monaco-editor/react";
 import * as Blockly from "blockly";
+import Simulator from "@/components/Simulator";
+import { SIMULATOR_BOARD } from "@/components/Simulator/constants";
 import { toLineRanges, updateSignal } from "./codeDiff";
 import { getBlockLines } from "./blockCode";
 import {
@@ -67,13 +70,28 @@ const signalStyles = (
   />
 );
 
-const CodeViewer = () => {
+const CodeViewer = ({ onSimulatorOpenChange }) => {
   const theme = useTheme();
   const arduino = useSelector((s) => s.workspace.code.arduino);
   const xml = useSelector((s) => s.workspace.code.xml);
-  // "arduino" (default, main focus) or "xml"
+  const simulatorAvailable = useSelector(
+    (s) => s.board.board === SIMULATOR_BOARD,
+  );
+  // "arduino" (default, main focus), "xml" or "simulator" (MCU-S2 only)
   const [view, setView] = useState("arduino");
   const [copied, setCopied] = useState(false);
+
+  // Leave the simulator when a board without simulator is selected
+  useEffect(() => {
+    if (!simulatorAvailable) {
+      setView((current) => (current === "simulator" ? "arduino" : current));
+    }
+  }, [simulatorAvailable]);
+
+  const isSimulator = simulatorAvailable && view === "simulator";
+  useEffect(() => {
+    onSimulatorOpenChange?.(isSimulator);
+  }, [isSimulator, onSimulatorOpenChange]);
 
   // Code signaling: highlight the lines added/changed by the last edit.
   // The highlight stays until the next edit that adds or changes code.
@@ -278,6 +296,7 @@ const CodeViewer = () => {
   };
 
   const isArduino = view === "arduino";
+  const isXml = view === "xml";
 
   return (
     <Card
@@ -316,17 +335,15 @@ const CodeViewer = () => {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            bgcolor: isArduino ? "primary.main" : "grey.600",
+            bgcolor: isXml ? "grey.600" : "primary.main",
             color: "common.white",
             flexShrink: 0,
             transition: "background-color 0.2s ease-in-out",
           }}
         >
-          {isArduino ? (
-            <CodeIcon fontSize="small" />
-          ) : (
-            <DataObjectIcon fontSize="small" />
-          )}
+          {isArduino && <CodeIcon fontSize="small" />}
+          {isXml && <DataObjectIcon fontSize="small" />}
+          {isSimulator && <MemoryIcon fontSize="small" />}
         </Box>
         <Typography
           id="codeviewer-headline"
@@ -335,9 +352,9 @@ const CodeViewer = () => {
           noWrap
           sx={{ flex: 1, minWidth: 0 }}
         >
-          {isArduino
-            ? Blockly.Msg.codeviewer_arduino
-            : Blockly.Msg.codeviewer_xml}
+          {isArduino && Blockly.Msg.codeviewer_arduino}
+          {isXml && Blockly.Msg.codeviewer_xml}
+          {isSimulator && Blockly.Msg.codeviewer_simulator}
         </Typography>
 
         <ToggleButtonGroup
@@ -368,27 +385,36 @@ const CodeViewer = () => {
           <ToggleButton value="xml" data-testid="codeviewer-xml">
             XML
           </ToggleButton>
+          {simulatorAvailable && (
+            <ToggleButton value="simulator" data-testid="codeviewer-simulator">
+              {Blockly.Msg.codeviewer_simulator}
+            </ToggleButton>
+          )}
         </ToggleButtonGroup>
 
-        <Tooltip
-          title={
-            copied ? Blockly.Msg.codeviewer_copied : Blockly.Msg.codeviewer_copy
-          }
-          arrow
-        >
-          <IconButton
-            size="small"
-            onClick={copyCode}
-            aria-label={Blockly.Msg.codeviewer_copy}
-            sx={{ color: copied ? "primary.main" : "text.secondary" }}
+        {!isSimulator && (
+          <Tooltip
+            title={
+              copied
+                ? Blockly.Msg.codeviewer_copied
+                : Blockly.Msg.codeviewer_copy
+            }
+            arrow
           >
-            {copied ? (
-              <CheckIcon fontSize="small" />
-            ) : (
-              <ContentCopyIcon fontSize="small" />
-            )}
-          </IconButton>
-        </Tooltip>
+            <IconButton
+              size="small"
+              onClick={copyCode}
+              aria-label={Blockly.Msg.codeviewer_copy}
+              sx={{ color: copied ? "primary.main" : "text.secondary" }}
+            >
+              {copied ? (
+                <CheckIcon fontSize="small" />
+              ) : (
+                <ContentCopyIcon fontSize="small" />
+              )}
+            </IconButton>
+          </Tooltip>
+        )}
       </Box>
 
       {/* Arduino code stays mounted so the code signaling keeps its state */}
@@ -410,7 +436,7 @@ const CodeViewer = () => {
         />
       </Box>
 
-      {!isArduino && (
+      {isXml && (
         <Box sx={{ flex: "1 1 0", minHeight: 0 }}>
           <MonacoEditor
             height="100%"
@@ -420,6 +446,21 @@ const CodeViewer = () => {
             value={xml}
             options={{ ...editorOptions, wordWrap: "on" }}
           />
+        </Box>
+      )}
+
+      {simulatorAvailable && (
+        // Stays mounted while hidden: the simulator reads the sensor sliders
+        // from the DOM and keeps running.
+        <Box
+          id="codeviewer-simulator"
+          sx={{
+            flex: "1 1 0",
+            minHeight: 0,
+            display: isSimulator ? "block" : "none",
+          }}
+        >
+          <Simulator />
         </Box>
       )}
     </Card>

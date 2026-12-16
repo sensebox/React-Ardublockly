@@ -15,6 +15,7 @@ import CodeViewer from "../Workspace/CodeViewer";
 import DeviceSelection from "../DeviceSelection";
 import TooltipViewer from "@/components/Workspace/TooltipViewer";
 import Dialog from "@/components/ui/Dialog";
+import { SIMULATOR_BOARD } from "@/components/Simulator/constants";
 
 import {
   Grid,
@@ -31,25 +32,27 @@ import { faCode } from "@fortawesome/free-solid-svg-icons";
 // width of the code column (percent of the row) on md+ screens
 const CODE_WIDTH_KEY = "codeViewerWidth";
 const CODE_WIDTH_DEFAULT = 100 / 3;
+// the simulator in the code column needs more room
+const CODE_WIDTH_DEFAULT_SIMULATOR = 125 / 3;
 const CODE_WIDTH_MIN = 20;
 const CODE_WIDTH_MAX = 60;
 const clampCodeWidth = (value) =>
   Math.min(CODE_WIDTH_MAX, Math.max(CODE_WIDTH_MIN, value));
 
+// null: the user hasn't chosen a width, the default of the board applies
 const readCodeWidth = () => {
   try {
     const stored = parseFloat(localStorage.getItem(CODE_WIDTH_KEY));
-    return Number.isFinite(stored)
-      ? clampCodeWidth(stored)
-      : CODE_WIDTH_DEFAULT;
+    return Number.isFinite(stored) ? clampCodeWidth(stored) : null;
   } catch {
-    return CODE_WIDTH_DEFAULT;
+    return null;
   }
 };
 
 const saveCodeWidth = (value) => {
   try {
-    localStorage.setItem(CODE_WIDTH_KEY, String(value));
+    if (value === null) localStorage.removeItem(CODE_WIDTH_KEY);
+    else localStorage.setItem(CODE_WIDTH_KEY, String(value));
   } catch {
     // storage unavailable (private mode) – the width just isn't remembered
   }
@@ -74,7 +77,13 @@ function Home({ project, projectType, leading = null, readOnly = false }) {
 
   const [codeOn, setCodeOn] = useState(true);
   const [open, setOpen] = useState(true);
-  const [codeWidth, setCodeWidth] = useState(readCodeWidth);
+  const [simulatorOpen, setSimulatorOpen] = useState(false);
+  const [chosenCodeWidth, setChosenCodeWidth] = useState(readCodeWidth);
+  const codeWidth =
+    chosenCodeWidth ??
+    (selectedBoard === SIMULATOR_BOARD
+      ? CODE_WIDTH_DEFAULT_SIMULATOR
+      : CODE_WIDTH_DEFAULT);
   const [resizing, setResizing] = useState(false);
   const rowRef = useRef(null);
   const [initialXml] = useState(() => {
@@ -140,12 +149,12 @@ function Home({ project, projectType, leading = null, readOnly = false }) {
       if (frame) return;
       frame = requestAnimationFrame(() => {
         frame = null;
-        setCodeWidth(width);
+        setChosenCodeWidth(width);
       });
     };
     const onUp = () => {
       if (frame) cancelAnimationFrame(frame);
-      setCodeWidth(width);
+      setChosenCodeWidth(width);
       saveCodeWidth(width);
       setResizing(false);
       document.body.style.userSelect = "";
@@ -159,8 +168,8 @@ function Home({ project, projectType, leading = null, readOnly = false }) {
   };
 
   const resetCodeWidth = () => {
-    setCodeWidth(CODE_WIDTH_DEFAULT);
-    saveCodeWidth(CODE_WIDTH_DEFAULT);
+    setChosenCodeWidth(null);
+    saveCodeWidth(null);
   };
 
   // md+ column widths from the drag handle (xs stays stacked at 100%)
@@ -328,8 +337,9 @@ function Home({ project, projectType, leading = null, readOnly = false }) {
                 gap: 2,
               }}
             >
-              <CodeViewer />
-              <TooltipViewer />
+              <CodeViewer onSimulatorOpenChange={setSimulatorOpen} />
+              {/* The open simulator needs the space */}
+              {!simulatorOpen && <TooltipViewer />}
             </Box>
           </Grid>
         )}
