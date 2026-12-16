@@ -247,6 +247,9 @@ Die Messwerte für Temperatur, Luftfeuchtigkeit und Luftdruck können direkt ver
   senseBox_accelerometer: "ESP32-S2 Beschleunigungssensor",
   senseBox_accelerometer_tooltip:
     "Die senseBox MCU S2 hat einen der folgenden Beschleunigungssensoren an Bord: MPU6050, ICM-42670-P oder ICM-20948. Diese Sensoren geben dir die Beschleunigung in m/s² zurück.",
+  senseBox_accelerometer_spell: "Zauberspruch",
+  senseBox_accelerometer_spell_tooltip:
+    "Gibt den zuletzt gezeichneten Zauberspruch zurück. Bewege die senseBox wie einen Zauberstab um einen Zauberspruch zu zeichnen.",
   senseBox_accelerometer_helpurl:
     "https://docs.sensebox.de/docs/hardware/sensors/mpu6050", // TODO: mpu6050 is just one of the supported acceleration sensors of this block
 
@@ -267,6 +270,17 @@ Die Messwerte für Temperatur, Luftfeuchtigkeit und Luftdruck können direkt ver
    * ICM Accel/Gyro
    */
   senseBox_icm20948: "Beschleunigungs-/Gyroskopsensor (ICM20948)",
+  /**
+   * MAX17048 Akku-Ladestandsanzeige
+   */
+  senseBox_max17048: "Akku-Ladestand",
+  senseBox_max17048_value_voltage: "Spannung in V",
+  senseBox_max17048_value_soc: "Ladestand in %",
+  senseBox_max17048_value_chargerate: "Laderate in %/h",
+  senseBox_max17048_tooltip:
+    "Der MAX17048 misst den Zustand eines angeschlossenen LiPo-Akkus. Schließe ihn an einen der I2C-Anschlüsse an. Er liefert die Akkuspannung in Volt, den Ladestand in Prozent und die Laderate in Prozent pro Stunde (positiv beim Laden, negativ beim Entladen).",
+  senseBox_max17048_helpurl:
+    "https://docs.sensebox.de/docs/hardware/sensors/max17048", // TODO: docs page does not exist yet
   /**
    * Camera
    */

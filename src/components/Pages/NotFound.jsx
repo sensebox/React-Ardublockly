@@ -1,57 +1,53 @@
-import React, { Component } from "react";
+import React from "react";
+import { useSelector } from "react-redux";
+import { useLocation, useNavigate } from "react-router-dom";
+import * as Blockly from "blockly";
+
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import ExploreOffOutlinedIcon from "@mui/icons-material/ExploreOffOutlined";
+import HomeRoundedIcon from "@mui/icons-material/HomeRounded";
 
 import Breadcrumbs from "../ui/Breadcrumbs";
+import EmptyState from "../ui/EmptyState";
 
-import {} from "react-router-dom";
+export default function NotFound({ button }) {
+  const navigate = useNavigate();
+  const location = useLocation();
+  // re-render on language change so Blockly.Msg is up to date
+  useSelector((state) => state.general.language);
 
-import Button from "@mui/material/Button";
-import Typography from "@mui/material/Typography";
-import * as Blockly from "blockly";
-import { withRouterV6 } from "@/helpers/withRouter";
-
-class NotFound extends Component {
-  componentDidMount() {
-    // Ensure that Blockly.setLocale is adopted in the component.
-    // Otherwise, the text will not be displayed until the next update of the component.
-    this.forceUpdate();
-  }
-
-  render() {
-    return (
-      <div>
-        <Breadcrumbs
-          content={[{ link: this.props.location.pathname, title: "Error" }]}
-        />
-        <Typography variant="h4" style={{ marginBottom: "5px" }}>
-          {Blockly.Msg.notfound_head}
-        </Typography>
-        <Typography variant="body1">{Blockly.Msg.notfound_text}</Typography>
-        {this.props.button ? (
+  return (
+    <Box>
+      <Breadcrumbs
+        content={[
+          { link: location.pathname, title: Blockly.Msg.notfound_breadcrumb },
+        ]}
+      />
+      <EmptyState
+        icon={<ExploreOffOutlinedIcon />}
+        title={Blockly.Msg.notfound_head}
+        text={Blockly.Msg.notfound_text}
+        sx={{ py: { xs: 6, md: 10 } }}
+        action={
           <Button
-            style={{ marginTop: "20px" }}
             variant="contained"
-            color="primary"
-            onClick={() => {
-              this.props.navigate(this.props.button.link);
+            disableElevation
+            size="large"
+            data-testid="notfound-home"
+            startIcon={button ? undefined : <HomeRoundedIcon />}
+            onClick={() => navigate(button ? button.link : "/")}
+            sx={{
+              mt: 1,
+              textTransform: "none",
+              fontWeight: 600,
+              borderRadius: 2,
             }}
           >
-            {this.props.button.title}
+            {button ? button.title : Blockly.Msg.notfound_button_home}
           </Button>
-        ) : (
-          <Button
-            style={{ marginTop: "20px" }}
-            variant="contained"
-            color="primary"
-            onClick={() => {
-              this.props.navigate("/");
-            }}
-          >
-            {Blockly.Msg.button_back}
-          </Button>
-        )}
-      </div>
-    );
-  }
+        }
+      />
+    </Box>
+  );
 }
-
-export default withRouterV6(NotFound);

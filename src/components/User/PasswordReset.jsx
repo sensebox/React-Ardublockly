@@ -1,32 +1,31 @@
-// In deiner PasswordReset.jsx
 import React, { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { useDispatch } from "react-redux";
 import { resetPassword } from "../../actions/authActions";
+import * as Blockly from "blockly/core";
 import {
-  Box,
-  TextField,
-  Button,
-  Typography,
-  CircularProgress,
   Alert,
+  Box,
+  Button,
+  CircularProgress,
+  Typography,
 } from "@mui/material";
+import LockResetIcon from "@mui/icons-material/LockReset";
 import Snackbar from "../Snackbar";
+import AuthCard from "./AuthCard";
+import PasswordField from "./PasswordField";
 
 const PasswordReset = () => {
   const location = useLocation();
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
-  const queryParams = new URLSearchParams(location.search);
-  const token = queryParams.get("token");
+  const token = new URLSearchParams(location.search).get("token");
 
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
   const [loading, setLoading] = useState(false);
-
   const [serverMessage, setServerMessage] = useState({ type: "", message: "" });
-
   const [snackbar, setSnackbar] = useState(false);
   const [snackInfo, setSnackInfo] = useState({
     type: "success",
@@ -34,141 +33,128 @@ const PasswordReset = () => {
     message: "",
   });
 
+  const showSnackbar = (text, type) => {
+    setSnackInfo({ type, key: Date.now(), message: text });
+    setSnackbar(true);
+  };
+
   const handleSubmit = (e) => {
     e.preventDefault();
-
-    // 🔥 Reset der vorherigen Servermeldung
     setServerMessage({ type: "", message: "" });
 
     if (newPassword !== confirmNewPassword) {
-      setSnackInfo({
-        type: "error",
-        key: Date.now(),
-        message: "Die Passwörter stimmen nicht überein.",
-      });
-      setSnackbar(true);
+      showSnackbar(Blockly.Msg.messages_password_mismatch, "error");
       return;
     }
-
     if (newPassword.length < 6) {
-      setSnackInfo({
-        type: "error",
-        key: Date.now(),
-        message: "Das Passwort muss mindestens 6 Zeichen lang sein.",
-      });
-      setSnackbar(true);
+      showSnackbar(Blockly.Msg.messages_password_too_short, "error");
       return;
     }
 
     setLoading(true);
-
     dispatch(resetPassword({ token, newPassword }))
       .then((response) => {
         if (response?.status === 200 || response?.includes("SUCCESS")) {
-          setSnackInfo({
-            type: "success",
-            key: Date.now(),
-            message:
-              "Passwort erfolgreich zurückgesetzt. Du kannst dich jetzt anmelden.",
-          });
-          setSnackbar(true);
-
+          showSnackbar(Blockly.Msg.reset_success_snackbar, "success");
           setServerMessage({
             type: "success",
-            message: "Passwort erfolgreich zurückgesetzt!",
+            message: Blockly.Msg.reset_success,
           });
-
-          setTimeout(() => {
-            navigate("/user/login");
-          }, 3000);
+          setTimeout(() => navigate("/user/login"), 3000);
         } else {
-          const errorMsg =
-            response?.payload?.message ||
-            "Fehler beim Zurücksetzen des Passworts.";
           setServerMessage({
             type: "error",
-            message: errorMsg,
+            message: response?.payload?.message || Blockly.Msg.reset_fail,
           });
         }
       })
       .catch((error) => {
         console.error("Reset Password Error:", error);
-        const errorMsg =
-          error.response?.data?.message ||
-          "Ein unbekannter Fehler ist aufgetreten.";
         setServerMessage({
           type: "error",
-          message: errorMsg,
+          message:
+            error.response?.data?.message || Blockly.Msg.reset_fail_unknown,
         });
       })
-      .finally(() => {
-        setLoading(false);
-      });
+      .finally(() => setLoading(false));
   };
 
-  if (!token) {
-    return (
-      <Box sx={{ maxWidth: "500px", margin: "auto", mt: 4 }}>
-        <Typography color="error">
-          Kein gültiger Reset-Link. Bitte fordere einen neuen Link an.
-        </Typography>
-      </Box>
-    );
-  }
-
   return (
-    <Box sx={{ maxWidth: "500px", margin: "auto", mt: 4 }}>
-      <Typography variant="h5" gutterBottom>
-        Neues Passwort setzen
-      </Typography>
-      <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-        Gib dein neues Passwort ein.
-      </Typography>
-
-      {serverMessage.message && (
-        <Alert
-          severity={serverMessage.type === "success" ? "success" : "error"}
-          sx={{ mb: 2 }}
-        >
-          {serverMessage.message}
-        </Alert>
-      )}
-
-      <form onSubmit={handleSubmit}>
-        <TextField
-          variant="standard"
-          fullWidth
-          label="Neues Passwort"
-          type="password"
-          value={newPassword}
-          onChange={(e) => setNewPassword(e.target.value)}
-          margin="normal"
-          required
-        />
-        <TextField
-          variant="standard"
-          fullWidth
-          label="Neues Passwort bestätigen"
-          type="password"
-          value={confirmNewPassword}
-          onChange={(e) => setConfirmNewPassword(e.target.value)}
-          margin="normal"
-          required
-        />
-        <Box sx={{ mt: 2, display: "flex", justifyContent: "space-between" }}>
-          <Button variant="outlined" onClick={() => navigate("/user/login")}>
-            Abbrechen
-          </Button>
+    <AuthCard
+      icon={<LockResetIcon />}
+      title={Blockly.Msg.reset_title}
+      subtitle={token ? Blockly.Msg.reset_subtitle : undefined}
+    >
+      {!token ? (
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2 }}>
+          <Alert severity="error" sx={{ borderRadius: 2 }}>
+            {Blockly.Msg.reset_invalid_link}
+          </Alert>
           <Button
-            variant="contained"
-            color="primary"
-            type="submit"
-            disabled={loading}
+            variant="outlined"
+            onClick={() => navigate("/user/login")}
+            sx={{ textTransform: "none", borderRadius: 2 }}
           >
-            {loading ? <CircularProgress size={20} /> : "Passwort setzen"}
+            {Blockly.Msg.register_success_to_login}
           </Button>
         </Box>
-      </form>
+      ) : (
+        <Box
+          component="form"
+          onSubmit={handleSubmit}
+          sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+        >
+          {serverMessage.message && (
+            <Alert
+              severity={serverMessage.type === "success" ? "success" : "error"}
+              sx={{ borderRadius: 2 }}
+            >
+              <Typography variant="body2">{serverMessage.message}</Typography>
+            </Alert>
+          )}
+          <PasswordField
+            label={Blockly.Msg.reset_new_password}
+            autoComplete="new-password"
+            value={newPassword}
+            onChange={(e) => setNewPassword(e.target.value)}
+            required
+          />
+          <PasswordField
+            label={Blockly.Msg.reset_confirm_password}
+            autoComplete="new-password"
+            value={confirmNewPassword}
+            onChange={(e) => setConfirmNewPassword(e.target.value)}
+            required
+          />
+          <Box sx={{ display: "flex", gap: 1 }}>
+            <Button
+              variant="outlined"
+              onClick={() => navigate("/user/login")}
+              sx={{ textTransform: "none", borderRadius: 2 }}
+            >
+              {Blockly.Msg.button_cancel}
+            </Button>
+            <Button
+              variant="contained"
+              type="submit"
+              disableElevation
+              disabled={loading}
+              sx={{
+                flex: 1,
+                textTransform: "none",
+                fontWeight: 600,
+                borderRadius: 2,
+              }}
+            >
+              {loading ? (
+                <CircularProgress color="inherit" size={20} />
+              ) : (
+                Blockly.Msg.reset_button
+              )}
+            </Button>
+          </Box>
+        </Box>
+      )}
 
       <Snackbar
         open={snackbar}
@@ -177,7 +163,7 @@ const PasswordReset = () => {
         snackbarKey={snackInfo.key}
         onClose={() => setSnackbar(false)}
       />
-    </Box>
+    </AuthCard>
   );
 };
 

@@ -73,11 +73,11 @@ const initialSessionId = () => {
   return id;
 };
 
+// Geras was removed as an option – a stored "geras" falls back to Thrasos
+const RENDERERS = ["thrasos", "zelos"];
 const initialRenderer = () => {
-  if (window.localStorage.getItem("renderer")) {
-    return window.localStorage.getItem("renderer");
-  }
-  return "geras";
+  const stored = window.localStorage.getItem("renderer");
+  return RENDERERS.includes(stored) ? stored : "thrasos";
 };
 
 const initialStatistics = () => {

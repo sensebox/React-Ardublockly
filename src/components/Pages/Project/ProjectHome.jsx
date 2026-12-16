@@ -1,265 +1,258 @@
-import React, { Component } from "react";
-import PropTypes from "prop-types";
-import { connect } from "react-redux";
+import React, { useEffect, useRef, useState } from "react";
+import { useDispatch, useSelector } from "react-redux";
+import { Link as RouterLink, useLocation } from "react-router-dom";
+import * as Blockly from "blockly/core";
+
 import { getProjects, resetProject } from "@/actions/projectActions";
 import { clearMessages } from "@/actions/messageActions";
 
-import { Link } from "react-router-dom";
-
-import Breadcrumbs from "@/components/ui/Breadcrumbs";
+import PageHeader from "@/components/ui/PageHeader";
+import EmptyState from "@/components/ui/EmptyState";
 import Snackbar from "@/components/Snackbar";
 import WorkspaceToolbar from "@/components/Workspace/WorkspaceToolbar";
-
-import withStyles from "@mui/styles/withStyles";
-import Grid from "@mui/material/Grid";
-import Paper from "@mui/material/Paper";
-import Divider from "@mui/material/Divider";
-import Typography from "@mui/material/Typography";
-import Backdrop from "@mui/material/Backdrop";
-import CircularProgress from "@mui/material/CircularProgress";
 import DeviceSelection from "@/components/DeviceSelection";
-import { withRouterV6 } from "@/helpers/withRouter";
 import BlocklyPreviewGenerator from "@/components/Gallery/BlocklyPreviewGenerator";
-import { Box } from "@mui/material";
 
-const styles = (theme) => ({
-  link: {
-    color: theme.palette.primary.main,
-    textDecoration: "none",
-    "&:hover": {
-      color: theme.palette.primary.main,
-      textDecoration: "underline",
-    },
+import Box from "@mui/material/Box";
+import Button from "@mui/material/Button";
+import Card from "@mui/material/Card";
+import CardActionArea from "@mui/material/CardActionArea";
+import CardContent from "@mui/material/CardContent";
+import Skeleton from "@mui/material/Skeleton";
+import Typography from "@mui/material/Typography";
+import FolderOutlinedIcon from "@mui/icons-material/FolderOutlined";
+import AddIcon from "@mui/icons-material/Add";
+import CollectionsOutlinedIcon from "@mui/icons-material/CollectionsOutlined";
+
+const gridSx = {
+  display: "grid",
+  gridTemplateColumns: {
+    xs: "1fr",
+    sm: "repeat(2, 1fr)",
+    md: "repeat(3, 1fr)",
+    xl: "repeat(4, 1fr)",
   },
-});
-
-class ProjectHome extends Component {
-  state = {
-    snackbar: false,
-    type: "",
-    key: "",
-    message: "",
-  };
-
-  componentDidMount() {
-    var type = this.props.location.pathname.replace("/", "");
-    this.props.getProjects(type);
-    if (this.props.message) {
-      if (this.props.message.id === "PROJECT_DELETE_SUCCESS") {
-        this.setState({
-          snackbar: true,
-          key: Date.now(),
-          message: `Dein Projekt wurde erfolgreich gelöscht.`,
-          type: "success",
-        });
-      } else if (this.props.message.id === "GALLERY_DELETE_SUCCESS") {
-        this.setState({
-          snackbar: true,
-          key: Date.now(),
-          message: `Dein Galerie-Projekt wurde erfolgreich gelöscht.`,
-          type: "success",
-        });
-      } else if (this.props.message.id === "GET_PROJECT_FAIL") {
-        this.setState({
-          snackbar: true,
-          key: Date.now(),
-          message: `Dein angefragtes ${
-            type === "gallery" ? "Galerie-" : ""
-          }Projekt konnte nicht gefunden werden.`,
-          type: "error",
-        });
-      }
-    }
-    console.log(this.props.projects);
-  }
-
-  componentDidUpdate(props) {
-    if (props.location.pathname !== this.props.location.pathname) {
-      this.setState({ snackbar: false });
-
-      this.props.getProjects(this.props.location.pathname.replace("/", ""));
-    }
-    if (props.message !== this.props.message) {
-      if (this.props.message.id === "PROJECT_DELETE_SUCCESS") {
-        this.setState({
-          snackbar: true,
-          key: Date.now(),
-          message: `Dein Projekt wurde erfolgreich gelöscht.`,
-          type: "success",
-        });
-      } else if (this.props.message.id === "GALLERY_DELETE_SUCCESS") {
-        this.setState({
-          snackbar: true,
-          key: Date.now(),
-          message: `Dein Galerie-Projekt wurde erfolgreich gelöscht.`,
-          type: "success",
-        });
-      }
-    }
-  }
-
-  componentWillUnmount() {
-    this.props.resetProject();
-    this.props.clearMessages();
-  }
-
-  render() {
-    var data =
-      this.props.location.pathname === "/project" ? "Projekte" : "Galerie";
-    return (
-      <div>
-        <Breadcrumbs
-          content={[{ link: this.props.location.pathname, title: data }]}
-        />
-
-        <h1>{data}</h1>
-        <DeviceSelection />
-        {this.props.progress ? (
-          <Backdrop open invisible>
-            <CircularProgress color="primary" />
-          </Backdrop>
-        ) : (
-          <div>
-            {this.props.projects.length > 0 ? (
-              <Grid container spacing={2}>
-                {this.props.projects.map((project, i) => {
-                  return (
-                    <Grid item xs={12} sm={6} md={4} xl={3} key={i}>
-                      <Paper
-                        style={{
-                          padding: "1rem",
-                          position: "relative",
-                          overflow: "hidden",
-                        }}
-                      >
-                        <Link
-                          to={`/${
-                            data === "Projekte" ? "project" : "gallery"
-                          }/${project._id}`}
-                          style={{
-                            textDecoration: "none",
-                            color: "inherit",
-                          }}
-                        >
-                          <h3 style={{ marginTop: 0 }}>{project.title}</h3>
-                          <Divider
-                            style={{
-                              marginTop: "1rem",
-                              marginBottom: "10px",
-                            }}
-                          />
-                          <Box
-                            sx={{
-                              height: 160,
-                              backgroundColor: "#f5f5f5",
-                              display: "flex",
-                              alignItems: "center",
-                              justifyContent: "center",
-                              overflow: "hidden",
-                            }}
-                          >
-                            <BlocklyPreviewGenerator
-                              xml={project.xml}
-                              title={project.title}
-                              maxWidth={400}
-                              maxHeight={160}
-                            />
-                          </Box>
-                          <Typography
-                            variant="body2"
-                            style={{
-                              fontStyle: "italic",
-                              margin: 0,
-                              marginTop: "-10px",
-                            }}
-                          >
-                            {project.description}
-                          </Typography>
-                        </Link>
-                        {this.props.user &&
-                        this.props.user.email === project.creator ? (
-                          <div>
-                            <Divider
-                              style={{
-                                marginTop: "10px",
-                                marginBottom: "10px",
-                              }}
-                            />
-                            <div
-                              style={{
-                                float: "right",
-                              }}
-                            >
-                              <WorkspaceToolbar
-                                multiple
-                                project={project}
-                                projectType={this.props.location.pathname.replace(
-                                  "/",
-                                  "",
-                                )}
-                              />
-                            </div>
-                          </div>
-                        ) : null}
-                      </Paper>
-                    </Grid>
-                  );
-                })}
-              </Grid>
-            ) : (
-              <div>
-                <Typography style={{ marginBottom: "10px" }}>
-                  Es sind aktuell keine Projekte vorhanden.
-                </Typography>
-                {this.props.location.pathname.replace("/", "") === "project" ? (
-                  <Typography>
-                    Erstelle jetzt dein{" "}
-                    <Link to={"/"} className={this.props.classes.link}>
-                      eigenes Projekt
-                    </Link>{" "}
-                    oder lasse dich von Projektbeispielen in der{" "}
-                    <Link to={"/gallery"} className={this.props.classes.link}>
-                      Galerie
-                    </Link>{" "}
-                    inspirieren.
-                  </Typography>
-                ) : null}
-              </div>
-            )}
-          </div>
-        )}
-        <Snackbar
-          open={this.state.snackbar}
-          message={this.state.message}
-          type={this.state.type}
-          snackbarKey={this.state.key}
-        />
-      </div>
-    );
-  }
-}
-
-ProjectHome.propTypes = {
-  getProjects: PropTypes.func.isRequired,
-  resetProject: PropTypes.func.isRequired,
-  clearMessages: PropTypes.func.isRequired,
-  projects: PropTypes.array.isRequired,
-  progress: PropTypes.bool.isRequired,
-  user: PropTypes.object,
-  message: PropTypes.object.isRequired,
+  gap: 3,
 };
 
-const mapStateToProps = (state) => ({
-  projects: state.project.projects,
-  progress: state.project.progress,
-  user: state.auth.user,
-  message: state.message,
-});
+export default function ProjectHome() {
+  const dispatch = useDispatch();
+  const location = useLocation();
+  const type = location.pathname.replace("/", "");
 
-export default withRouterV6(
-  connect(mapStateToProps, {
-    getProjects,
-    resetProject,
-    clearMessages,
-  })(withStyles(styles, { withTheme: true })(ProjectHome)),
-);
+  const projects = useSelector((state) => state.project.projects);
+  const progress = useSelector((state) => state.project.progress);
+  const user = useSelector((state) => state.auth.user);
+  const message = useSelector((state) => state.message);
+  // re-render on language change so Blockly.Msg is up to date
+  useSelector((state) => state.general.language);
+
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    key: 0,
+    message: "",
+    type: "success",
+  });
+  const isFirstMessage = useRef(true);
+
+  const showSnackbar = (text, snackType) =>
+    setSnackbar({
+      open: true,
+      key: Date.now(),
+      message: text,
+      type: snackType,
+    });
+
+  useEffect(() => {
+    setSnackbar((s) => ({ ...s, open: false }));
+    dispatch(getProjects(type));
+  }, [type, dispatch]);
+
+  useEffect(() => {
+    if (!message) return;
+    if (message.id === "PROJECT_DELETE_SUCCESS") {
+      showSnackbar(Blockly.Msg.projects_delete_success, "success");
+    } else if (message.id === "GALLERY_DELETE_SUCCESS") {
+      showSnackbar(Blockly.Msg.projects_gallery_delete_success, "success");
+    } else if (message.id === "GET_PROJECT_FAIL" && isFirstMessage.current) {
+      // only reported when redirected here from a missing project
+      showSnackbar(Blockly.Msg.projects_not_found, "error");
+    }
+    isFirstMessage.current = false;
+  }, [message]);
+
+  useEffect(
+    () => () => {
+      dispatch(resetProject());
+      dispatch(clearMessages());
+    },
+    [dispatch],
+  );
+
+  const title =
+    type === "project" ? Blockly.Msg.projects_head : Blockly.Msg.gallery_head;
+
+  return (
+    <Box sx={{ pb: 4 }}>
+      <PageHeader
+        breadcrumbs={[{ link: location.pathname, title }]}
+        icon={<FolderOutlinedIcon />}
+        title={title}
+        subtitle={type === "project" ? Blockly.Msg.projects_subtitle : null}
+        actions={
+          type === "project" && (
+            <Button
+              component={RouterLink}
+              to="/"
+              variant="contained"
+              disableElevation
+              startIcon={<AddIcon />}
+              sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+            >
+              {Blockly.Msg.projects_new}
+            </Button>
+          )
+        }
+      />
+      <DeviceSelection />
+
+      {progress ? (
+        <Box sx={gridSx}>
+          {[0, 1, 2].map((i) => (
+            <Skeleton
+              key={i}
+              variant="rounded"
+              height={280}
+              sx={{ borderRadius: 3 }}
+            />
+          ))}
+        </Box>
+      ) : projects.length > 0 ? (
+        <Box sx={gridSx}>
+          {projects.map((project) => (
+            <Card
+              key={project._id}
+              sx={{
+                borderRadius: 3,
+                boxShadow: 3,
+                border: 1,
+                borderColor: "divider",
+                display: "flex",
+                flexDirection: "column",
+                transition: "box-shadow 0.2s ease-in-out",
+                "&:hover": { boxShadow: 6 },
+              }}
+            >
+              <CardActionArea
+                component={RouterLink}
+                to={`/${type}/${project._id}`}
+                sx={{ flex: 1, display: "flex", flexDirection: "column" }}
+              >
+                <Box
+                  sx={{
+                    width: "100%",
+                    height: 160,
+                    bgcolor: "background.grey",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    overflow: "hidden",
+                    borderBottom: 1,
+                    borderColor: "divider",
+                  }}
+                >
+                  <BlocklyPreviewGenerator
+                    xml={project.xml}
+                    title={project.title}
+                    maxWidth={400}
+                    maxHeight={160}
+                  />
+                </Box>
+                <CardContent sx={{ width: "100%", flex: 1 }}>
+                  <Typography
+                    variant="subtitle1"
+                    component="h3"
+                    fontWeight={600}
+                    noWrap
+                  >
+                    {project.title}
+                  </Typography>
+                  {project.description && (
+                    <Typography
+                      variant="body2"
+                      sx={{
+                        color: "text.secondary",
+                        display: "-webkit-box",
+                        WebkitLineClamp: 2,
+                        WebkitBoxOrient: "vertical",
+                        overflow: "hidden",
+                      }}
+                    >
+                      {project.description}
+                    </Typography>
+                  )}
+                </CardContent>
+              </CardActionArea>
+              {user && user.email === project.creator && (
+                <Box
+                  sx={{
+                    display: "flex",
+                    justifyContent: "flex-end",
+                    px: 2,
+                    py: 1.5,
+                    borderTop: 1,
+                    borderColor: "divider",
+                  }}
+                >
+                  <WorkspaceToolbar
+                    multiple
+                    project={project}
+                    projectType={type}
+                  />
+                </Box>
+              )}
+            </Card>
+          ))}
+        </Box>
+      ) : (
+        <EmptyState
+          icon={<FolderOutlinedIcon />}
+          title={Blockly.Msg.projects_empty_title}
+          text={type === "project" ? Blockly.Msg.projects_empty_text : null}
+          action={
+            type === "project" && (
+              <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+                <Button
+                  component={RouterLink}
+                  to="/"
+                  variant="contained"
+                  disableElevation
+                  startIcon={<AddIcon />}
+                  sx={{ textTransform: "none", borderRadius: 2 }}
+                >
+                  {Blockly.Msg.projects_new}
+                </Button>
+                <Button
+                  component={RouterLink}
+                  to="/gallery"
+                  variant="outlined"
+                  startIcon={<CollectionsOutlinedIcon />}
+                  sx={{ textTransform: "none", borderRadius: 2 }}
+                >
+                  {Blockly.Msg.gallery_head}
+                </Button>
+              </Box>
+            )
+          }
+        />
+      )}
+      <Snackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        type={snackbar.type}
+        snackbarKey={snackbar.key}
+        onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+      />
+    </Box>
+  );
+}

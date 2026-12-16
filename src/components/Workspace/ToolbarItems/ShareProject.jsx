@@ -1,6 +1,6 @@
-import React, { Component } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import PropTypes from "prop-types";
-import { connect, useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { shareProject } from "../../../actions/projectActions";
 import { clearMessages } from "../../../actions/messageActions";
 import QRCode from "qrcode.react";
@@ -10,426 +10,320 @@ import moment from "moment";
 
 import Dialog from "../../ui/Dialog";
 import Snackbar from "../../Snackbar";
+import ToolbarIconButton from "./ToolbarIconButton";
 
-// import { Link } from "react-router-dom";
-
-import GridLoader from "react-spinners/GridLoader";
 import {
   EmailShareButton,
   FacebookShareButton,
   TwitterShareButton,
   WhatsappShareButton,
-} from "react-share";
-import {
   EmailIcon,
   FacebookIcon,
   TwitterIcon,
   WhatsappIcon,
 } from "react-share";
-import withStyles from "@mui/styles/withStyles";
-import IconButton from "@mui/material/IconButton";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
+import CircularProgress from "@mui/material/CircularProgress";
+import IconButton from "@mui/material/IconButton";
+import Link from "@mui/material/Link";
 import Tooltip from "@mui/material/Tooltip";
 import Typography from "@mui/material/Typography";
+import ContentCopyIcon from "@mui/icons-material/ContentCopy";
+import DownloadIcon from "@mui/icons-material/Download";
+import ShareOutlinedIcon from "@mui/icons-material/ShareOutlined";
+import ScheduleIcon from "@mui/icons-material/Schedule";
 
-import {
-  faShareAlt,
-  faCopy,
-  faDownload,
-} from "@fortawesome/free-solid-svg-icons";
+import { faShareAlt } from "@fortawesome/free-solid-svg-icons";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 
 import * as Blockly from "blockly/core";
 
-const styles = (theme) => {
-  return {
-    iconButton: {
-      backgroundColor: theme.palette.primary.main,
-      color: theme.palette.primary.contrastText,
-      width: "40px",
-      height: "40px",
-      "&:hover": {
-        backgroundColor: theme.palette.primary.main,
-        color: theme.palette.primary.contrastText,
-      },
-    },
-    button: {
-      backgroundColor: theme.palette.primary.main,
-      color: theme.palette.primary.contrastText,
-      "&:hover": {
-        backgroundColor: theme.palette.primary.main,
-        color: theme.palette.primary.contrastText,
-      },
-      borderRadius: 20,
-    },
-    link: {
-      color: theme.palette.primary.main,
-      textDecoration: "none",
-      "&:hover": {
-        color: theme.palette.primary.main,
-        textDecoration: "underline",
-      },
-    },
-  };
+const SHARE_TEXT = "I created this sketch for my senseBox. Have a look!";
+
+const remainingValidity = (shared) => {
+  const now = moment().utc();
+  const days = moment(shared).diff(now, "days");
+  if (days !== 0) return `${days} ${Blockly.Msg.share_unit_days}`;
+  const hours = moment(shared).diff(now, "hours");
+  if (hours !== 0) return `${hours} ${Blockly.Msg.share_unit_hours}`;
+  return `${moment(shared).diff(now, "minutes")} ${Blockly.Msg.share_unit_minutes}`;
 };
 
-class ShareProject extends Component {
-  constructor(props) {
-    super(props);
-    this.inputRef = React.createRef();
-    this.state = {
-      snackbar: false,
-      type: "",
-      key: "",
-      message: "",
-      title: "",
-      content: "",
-      open: false,
-      id: "",
-      shortLink: "",
-      isFetching: false,
-      loading: false,
-    };
-  }
+export default function ShareProject({
+  style,
+  multiple,
+  project,
+  projectType,
+}) {
+  const dispatch = useDispatch();
+  const name = useSelector((state) => state.workspace.name);
+  const message = useSelector((state) => state.message);
+  const isEmbedded = useSelector((state) => state.general.embeddedMode);
 
-  componentDidUpdate(props) {
-    if (this.props.message !== props.message) {
-      if (
-        this.props.message.id === "SHARE_SUCCESS" &&
-        (!this.props.multiple ||
-          this.props.message.status === this.props.project._id)
-      ) {
-        this.createShortlink(this.props.message.status);
-        this.setState({
-          share: true,
-          open: true,
-          title: Blockly.Msg.messages_SHARE_SUCCESS,
-          id: this.props.message.status,
-        });
-      } else if (
-        this.props.message.id === "SHARE_FAIL" &&
-        (!this.props.multiple ||
-          this.props.message.status === this.props.project._id)
-      ) {
-        this.setState({
-          snackbar: true,
-          key: Date.now(),
-          message: Blockly.Msg.messages_SHARE_FAIL,
-          type: "error",
-        });
-        window.scrollTo(0, 0);
-      }
-    }
-  }
+  const [open, setOpen] = useState(false);
+  const [shortLink, setShortLink] = useState("");
+  const [isFetching, setIsFetching] = useState(false);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    key: 0,
+    message: "",
+    type: "success",
+  });
+  const prevMessage = useRef(message);
 
-  componentWillUnmount() {
-    this.props.clearMessages();
-  }
+  const showSnackbar = (text, type = "success") =>
+    setSnackbar({ open: true, key: Date.now(), message: text, type });
 
-  toggleDialog = () => {
-    this.setState({ open: !this.state, title: "", content: "" });
+  const createShortlink = (id) => {
+    setIsFetching(true);
+    createShareShortLink(id, isEmbedded)
+      .then((link) => setShortLink(link))
+      .catch(() => {})
+      .finally(() => setIsFetching(false));
   };
 
-  shareBlocks = () => {
-    if (this.props.projectType === "project" && this.props.project.shared) {
+  useEffect(() => {
+    if (prevMessage.current === message) return;
+    prevMessage.current = message;
+    const isMine = !multiple || message.status === project?._id;
+    if (message.id === "SHARE_SUCCESS" && isMine) {
+      createShortlink(message.status);
+      setOpen(true);
+    } else if (message.id === "SHARE_FAIL" && isMine) {
+      showSnackbar(Blockly.Msg.messages_SHARE_FAIL, "error");
+      window.scrollTo(0, 0);
+    }
+  }, [message]);
+
+  useEffect(() => () => dispatch(clearMessages()), [dispatch]);
+
+  const shareBlocks = () => {
+    if (projectType === "project" && project.shared) {
       // project is already shared
-      this.setState({
-        open: true,
-        title: Blockly.Msg.messages_SHARE_SUCCESS,
-        id: this.props.project._id,
-      });
+      setOpen(true);
     } else {
-      this.props.shareProject(
-        this.props.name || this.props.project.title,
-        this.props.projectType,
-        this.props.project ? this.props.project._id : undefined,
+      dispatch(
+        shareProject(
+          name || project.title,
+          projectType,
+          project ? project._id : undefined,
+        ),
       );
     }
   };
 
-  createShortlink(id) {
-    this.setState({ isFetching: true, loading: true });
-    createShareShortLink(id, this.props.isEmbedded)
-      .then((shortLink) => {
-        this.setState({
-          shortLink: shortLink,
-          isFetching: false,
-          loading: false,
-        });
-      })
-      .catch((error) => {
-        this.setState({
-          isFetching: false,
-          loading: false,
-        });
-      });
-  }
-
-  downloadQRCode = () => {
-    // Generate download with use canvas and stream
+  const downloadQRCode = () => {
     const canvas = document.getElementById("qr-gen");
     const pngUrl = canvas
       .toDataURL("image/png")
       .replace("image/png", "image/octet-stream");
-    let downloadLink = document.createElement("a");
+    const downloadLink = document.createElement("a");
     downloadLink.href = pngUrl;
-    downloadLink.download = `${this.state.shortLink}.png`;
+    downloadLink.download = `${shortLink}.png`;
     document.body.appendChild(downloadLink);
     downloadLink.click();
     document.body.removeChild(downloadLink);
   };
 
-  render() {
-    const tooltipText = Blockly.Msg.tooltip_share_project;
-    return (
-      <div style={this.props.style}>
-        {this.props.isEmbedded ? (
-          <Button
-            className={`shareBlocks embedded-button embedded-button-primary`}
-            onClick={() => this.shareBlocks()}
-            variant="contained"
-            startIcon={<FontAwesomeIcon icon={faShareAlt} size="sm" />}
-          >
-            <span className="embedded-button-label">{tooltipText}</span>
-          </Button>
-        ) : (
-          <Tooltip title={tooltipText} arrow>
-            <IconButton
-              className={`shareBlocks ${this.props.classes.iconButton}`}
-              onClick={() => this.shareBlocks()}
-              size="large"
-            >
-              <FontAwesomeIcon icon={faShareAlt} size="xs" />
-            </IconButton>
-          </Tooltip>
-        )}
+  const alreadyShared =
+    project && project.shared && message.id !== "SHARE_SUCCESS";
 
-        <Snackbar
-          open={this.state.snackbar}
-          message={this.state.message}
-          type={this.state.type}
-          snackbarKey={this.state.key}
-        />
-        <Dialog
-          open={this.state.open}
-          title={this.state.title}
-          content={this.state.content}
-          onClose={this.toggleDialog}
-          onClick={this.toggleDialog}
-          button={Blockly.Msg.button_close}
+  return (
+    <div style={style}>
+      {isEmbedded ? (
+        <Button
+          className="shareBlocks embedded-button embedded-button-primary"
+          onClick={shareBlocks}
+          variant="contained"
+          startIcon={<FontAwesomeIcon icon={faShareAlt} size="sm" />}
         >
-          {this.state.isFetching ? (
-            <div
-              style={{
+          <span className="embedded-button-label">
+            {Blockly.Msg.tooltip_share_project}
+          </span>
+        </Button>
+      ) : (
+        <ToolbarIconButton
+          title={Blockly.Msg.tooltip_share_project}
+          className="shareBlocks"
+          onClick={shareBlocks}
+        >
+          <FontAwesomeIcon icon={faShareAlt} size="xs" />
+        </ToolbarIconButton>
+      )}
+
+      <Snackbar
+        open={snackbar.open}
+        message={snackbar.message}
+        type={snackbar.type}
+        snackbarKey={snackbar.key}
+        onClose={() => setSnackbar((s) => ({ ...s, open: false }))}
+      />
+      <Dialog
+        open={open}
+        maxWidth="sm"
+        fullWidth
+        icon={<ShareOutlinedIcon />}
+        title={Blockly.Msg.messages_SHARE_SUCCESS}
+        subtitle={
+          isEmbedded
+            ? Blockly.Msg.share_link_text_embedded
+            : Blockly.Msg.share_link_text
+        }
+        onClose={() => setOpen(false)}
+      >
+        {isFetching ? (
+          <Box sx={{ display: "flex", justifyContent: "center", py: 6 }}>
+            <CircularProgress />
+          </Box>
+        ) : (
+          <Box sx={{ display: "flex", flexDirection: "column", gap: 2.5 }}>
+            {/* Link with copy button */}
+            <Box
+              sx={{
                 display: "flex",
-                justifyContent: "center",
+                alignItems: "center",
+                gap: 1,
+                bgcolor: "background.grey",
+                border: 1,
+                borderColor: "divider",
+                borderRadius: 2,
+                pl: 2,
+                pr: 0.5,
+                py: 0.5,
               }}
             >
-              <GridLoader
-                color={"#4EAF47"}
-                loading={this.state.loading}
-                size={50}
-              />
-            </div>
-          ) : (
-            <div style={{ marginTop: "10px" }}>
-              <Typography>
-                {this.props.isEmbedded
-                  ? "Über den folgenden Link kannst du dein Programm in der senseBox Connect App öffnen:"
-                  : "Über den folgenden Link kannst du dein Programm teilen:"}
-              </Typography>
-              <div
-                style={{
-                  textAlign: "center",
-                  display: "flex",
-                  alignItems: "center",
-                  justifyContent: "center",
-                  gap: "8px",
-                }}
-              >
-                {this.props.isEmbedded ? (
-                  <Typography
-                    style={{
-                      wordBreak: "break-all",
-                      padding: "8px",
-                      backgroundColor: "#f5f5f5",
-                      borderRadius: "4px",
-                      flex: 1,
-                      maxWidth: "100%",
-                    }}
-                  >
-                    {this.state.shortLink}
-                  </Typography>
-                ) : (
-                  <a
-                    href={this.state.shortLink}
-                    onClick={() => this.toggleDialog()}
-                    className={this.props.classes.link}
-                    target="_blank"
-                    rel="noreferrer"
-                  >
-                    {this.state.shortLink}
-                  </a>
-                )}
-                <Tooltip
-                  title={Blockly.Msg.tooltip_copy_link}
-                  arrow
-                  style={{ marginRight: "5px" }}
+              {isEmbedded ? (
+                <Typography sx={{ flex: 1, wordBreak: "break-all" }}>
+                  {shortLink}
+                </Typography>
+              ) : (
+                <Link
+                  href={shortLink}
+                  target="_blank"
+                  rel="noreferrer"
+                  underline="hover"
+                  onClick={() => setOpen(false)}
+                  sx={{ flex: 1, wordBreak: "break-all" }}
                 >
-                  <IconButton
-                    onClick={() => {
-                      navigator.clipboard.writeText(this.state.shortLink);
-                      this.setState({
-                        snackbar: true,
-                        key: Date.now(),
-                        message: Blockly.Msg.messages_copylink_success,
-                        type: "success",
-                      });
-                    }}
-                    size="large"
-                  >
-                    <FontAwesomeIcon icon={faCopy} size="xs" />
-                  </IconButton>
-                </Tooltip>
-              </div>
-              <div
-                style={{
-                  marginTop: "10px",
-                  display: "flex",
-                  justifyContent: "center",
+                  {shortLink}
+                </Link>
+              )}
+              <Tooltip title={Blockly.Msg.tooltip_copy_link} arrow>
+                <IconButton
+                  aria-label={Blockly.Msg.tooltip_copy_link}
+                  onClick={() => {
+                    navigator.clipboard.writeText(shortLink);
+                    showSnackbar(Blockly.Msg.messages_copylink_success);
+                  }}
+                >
+                  <ContentCopyIcon fontSize="small" />
+                </IconButton>
+              </Tooltip>
+            </Box>
+
+            {/* QR code */}
+            <Box
+              sx={{
+                display: "flex",
+                flexDirection: "column",
+                alignItems: "center",
+                gap: 2,
+              }}
+            >
+              <Box
+                sx={{
+                  p: 2,
+                  borderRadius: 3,
+                  border: 1,
+                  borderColor: "divider",
+                  bgcolor: "common.white",
+                  lineHeight: 0,
                 }}
               >
                 <QRCode
                   id="qr-gen"
-                  value={this.state.shortLink}
-                  size={256}
-                  level={"L"}
+                  value={shortLink}
+                  size={200}
+                  level="L"
                   includeMargin={false}
                 />
-              </div>
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "center",
-                  marginTop: "20px",
-                }}
+              </Box>
+              <Button
+                className="download QR Code"
+                onClick={downloadQRCode}
+                variant="outlined"
+                startIcon={<DownloadIcon />}
+                sx={{ textTransform: "none", borderRadius: 2 }}
               >
-                <Button
-                  className={`download QR Code ${this.props.classes.button}`}
-                  onClick={() => this.downloadQRCode()}
-                  variant="contained"
-                  startIcon={<FontAwesomeIcon icon={faDownload} size="xs" />}
+                {Blockly.Msg.share_download_qr}
+              </Button>
+            </Box>
+
+            {!isEmbedded && (
+              <Box sx={{ display: "flex", justifyContent: "center", gap: 1 }}>
+                <FacebookShareButton
+                  url={shortLink}
+                  quote={SHARE_TEXT}
+                  hashtag="#senseBox"
                 >
-                  Download QR code
-                </Button>
-              </div>
-              {!this.props.isEmbedded && (
-                <div
-                  style={{
-                    display: "flex",
-                    justifyContent: "center",
-                    marginTop: "20px",
-                  }}
+                  <FacebookIcon size={36} round />
+                </FacebookShareButton>
+                <TwitterShareButton
+                  url={shortLink}
+                  title={SHARE_TEXT}
+                  hashtags={["senseBox", "Blockly", "citizenScience"]}
                 >
-                  <FacebookShareButton
-                    url={this.state.shortLink}
-                    quote={
-                      "I created this sketch for my senseBox. Have a look!"
-                    }
-                    hashtag={"#senseBox"}
-                  >
-                    <FacebookIcon size={32} round />
-                  </FacebookShareButton>
-                  <TwitterShareButton
-                    url={this.state.shortLink}
-                    title={
-                      "I created this sketch for my senseBox. Have a look!"
-                    }
-                    hashtags={["senseBox", "Blockly", "citizenScience"]}
-                  >
-                    <TwitterIcon size={32} round />
-                  </TwitterShareButton>
-                  <WhatsappShareButton
-                    url={this.state.shortLink}
-                    title={
-                      "Look at my SenseBox sketch that I created with Blockly!"
-                    }
-                    separator={": "}
-                  >
-                    <WhatsappIcon size={32} round />
-                  </WhatsappShareButton>
-                  <EmailShareButton
-                    url={this.state.shortLink}
-                    subject={"SenseBox Blockly Sketch"}
-                    body={"I created this sketch for my senseBox. Have a look!"}
-                    separator={": "}
-                  >
-                    <EmailIcon size={32} round />
-                  </EmailShareButton>
-                </div>
-              )}
-              {this.props.project &&
-              this.props.project.shared &&
-              this.props.message.id !== "SHARE_SUCCESS" ? (
-                <Typography variant="body2" style={{ marginTop: "20px" }}>
-                  {`Das Projekt wurde bereits geteilt. Der Link ist noch mindestens ${
-                    moment(this.props.project.shared).diff(
-                      moment().utc(),
-                      "days",
-                    ) === 0
-                      ? moment(this.props.project.shared).diff(
-                          moment().utc(),
-                          "hours",
-                        ) === 0
-                        ? `${moment(this.props.project.shared).diff(
-                            moment().utc(),
-                            "minutes",
-                          )} Minuten`
-                        : `${moment(this.props.project.shared).diff(
-                            moment().utc(),
-                            "hours",
-                          )} Stunden`
-                      : `${moment(this.props.project.shared).diff(
-                          moment().utc(),
-                          "days",
-                        )} Tage`
-                  } gültig.`}
-                </Typography>
-              ) : (
-                <Typography variant="body2" style={{ marginTop: "20px" }}>
-                  {`Der Link ist nun ${import.meta.env.VITE_SHARE_LINK_EXPIRES} Tage gültig.`}
-                </Typography>
-              )}
-            </div>
-          )}
-        </Dialog>
-      </div>
-    );
-  }
+                  <TwitterIcon size={36} round />
+                </TwitterShareButton>
+                <WhatsappShareButton
+                  url={shortLink}
+                  title={SHARE_TEXT}
+                  separator=": "
+                >
+                  <WhatsappIcon size={36} round />
+                </WhatsappShareButton>
+                <EmailShareButton
+                  url={shortLink}
+                  subject="SenseBox Blockly Sketch"
+                  body={SHARE_TEXT}
+                  separator=": "
+                >
+                  <EmailIcon size={36} round />
+                </EmailShareButton>
+              </Box>
+            )}
+
+            <Box
+              sx={{
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                gap: 1,
+                color: "text.secondary",
+              }}
+            >
+              <ScheduleIcon fontSize="small" />
+              <Typography variant="body2">
+                {alreadyShared
+                  ? `${Blockly.Msg.share_valid_remaining_1} ${remainingValidity(
+                      project.shared,
+                    )} ${Blockly.Msg.share_valid_remaining_2}`
+                  : `${Blockly.Msg.share_valid_new_1} ${
+                      import.meta.env.VITE_SHARE_LINK_EXPIRES
+                    } ${Blockly.Msg.share_valid_new_2}`}
+              </Typography>
+            </Box>
+          </Box>
+        )}
+      </Dialog>
+    </div>
+  );
 }
 
 ShareProject.propTypes = {
-  shareProject: PropTypes.func.isRequired,
-  clearMessages: PropTypes.func.isRequired,
-  name: PropTypes.string,
-  message: PropTypes.object.isRequired,
-  isEmbedded: PropTypes.bool,
+  style: PropTypes.object,
+  multiple: PropTypes.bool,
+  project: PropTypes.object,
+  projectType: PropTypes.string,
 };
-
-const mapStateToProps = (state) => ({
-  name: state.workspace.name,
-  message: state.message,
-});
-
-const ShareProjectWithStyles = connect(mapStateToProps, {
-  shareProject,
-  clearMessages,
-})(withStyles(styles, { withTheme: true })(ShareProject));
-
-// Wrapper component to get isEmbedded from hook
-const ShareProjectWrapper = (props) => {
-  const isEmbedded = useSelector((state) => state.general.embeddedMode);
-  return <ShareProjectWithStyles {...props} isEmbedded={isEmbedded} />;
-};
-
-export default ShareProjectWrapper;

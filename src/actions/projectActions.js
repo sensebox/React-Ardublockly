@@ -111,11 +111,13 @@ export const getProjects = (type) => (dispatch) => {
   });
 };
 
-export const updateProject = (type, id) => (dispatch, getState) => {
+// `extra` (optional): fields are sent along with the body, e.g. `{ boards }`
+export const updateProject = (type, id, extra) => (dispatch, getState) => {
   var workspace = getState().workspace;
   var body = {
     xml: workspace.code.xml,
     title: workspace.name,
+    ...extra,
   };
   var project = getState().project;
   if (type === "gallery") {

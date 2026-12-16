@@ -421,20 +421,21 @@ Blockly.Generator.Arduino.forBlock["sensebox_ws2812_matrix_fullcolor"] =
       .split(",")
       .map((value) => parseInt(value.trim(), 10));
     var dropdown_pin = this.getFieldValue("Port");
+    const color565 = (((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)).toString(
+      16,
+    );
     for (let i = 1; i <= 8; i += 1) {
       for (let j = 1; j <= 12; j += 1) {
-        bitmap +=
-          "0x" +
-          (((r >> 3) << 11) | ((g >> 2) << 5) | (b >> 3)).toString(16) +
-          ", ";
+        bitmap += "0x" + color565 + ", ";
       }
       bitmap += "\n";
     }
-    console.log(bitmap);
-    Blockly.Generator.Arduino.definitions_[
-      `define_custom_draw_bitmap_full_${r}}`
-    ] = `const uint16_t bitmap_full_${r}[] = {${bitmap}};`;
-    var code = `matrix_${dropdown_pin}.drawRGBBitmap(0,0,bitmap_full_${r},WIDTH,HEIGHT);\n`;
+    // Name the bitmap after the full RGB565 value so that different colours
+    // (e.g. red, orange, yellow – all with r = 255) don't collide.
+    const bitmapName = `bitmap_full_${color565}`;
+    Blockly.Generator.Arduino.definitions_[`define_${bitmapName}`] =
+      `const uint16_t ${bitmapName}[] = {${bitmap}};`;
+    var code = `matrix_${dropdown_pin}.drawRGBBitmap(0,0,${bitmapName},WIDTH,HEIGHT);\n`;
     code += `matrix_${dropdown_pin}.show();\n`;
     return code;
   };

@@ -19,8 +19,24 @@ describe("Code Editor Page Tests", () => {
   it("[CodeEditor] opens reset dialog", () => {
     cy.visit("/codeeditor");
     cy.get('img[alt="Sensebox ESP"]').click();
-    cy.get("button").contains("Code zurücksetzen").click();
+    // The toolbar shows only icons at this width; target the button itself
+    cy.contains("button", "Code zurücksetzen").click();
     cy.get("button").contains("Zurücksetzen").should("exist");
+  });
+
+  it("[CodeEditor] shows the code in a visible editor", () => {
+    cy.visit("/codeeditor");
+    cy.get('img[alt="Sensebox ESP"]').click();
+    cy.get(".monaco-editor .view-lines", { timeout: 20000 }).should(
+      "contain.text",
+      "setup()",
+    );
+    // The editor once collapsed to a few pixels and looked empty
+    cy.get(".monaco-editor")
+      .should("be.visible")
+      .invoke("outerHeight")
+      .should("be.greaterThan", 200);
+    cy.get(".monaco-editor .line-numbers").should("be.visible");
   });
 
   it("[CodeEditor] fetches libraries", () => {

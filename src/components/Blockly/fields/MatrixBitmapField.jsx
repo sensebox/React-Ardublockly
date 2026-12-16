@@ -1,16 +1,11 @@
 import React, { useRef, useState } from "react";
 import { createRoot } from "react-dom/client";
 import * as Blockly from "blockly/core";
-import {
-  Box,
-  Button,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Stack,
-  Typography,
-} from "@mui/material";
+import { Box, Button, Stack, Typography } from "@mui/material";
+import { ThemeProvider } from "@mui/material/styles";
+import GridOnIcon from "@mui/icons-material/GridOn";
+import Dialog from "@/components/ui/Dialog";
+import theme from "@/theme";
 
 const WIDTH = 12;
 const HEIGHT = 8;
@@ -72,127 +67,133 @@ function MatrixBitmapEditor({ block, onClose }) {
       onClose={onClose}
       fullWidth
       maxWidth="sm"
-      aria-labelledby="matrix-editor-title"
+      icon={<GridOnIcon />}
+      title={`${message("title")} — ${block.getFieldValue("name")}`}
+      subtitle={message("hint")}
+      actions={
+        <>
+          <Button sx={{ textTransform: "none" }} onClick={onClose}>
+            {message("cancel")}
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            disableElevation
+            sx={{ textTransform: "none", fontWeight: 600 }}
+            onClick={save}
+          >
+            {message("save")}
+          </Button>
+        </>
+      }
     >
-      <DialogTitle id="matrix-editor-title">
-        {message("title")} — {block.getFieldValue("name")}
-      </DialogTitle>
-      <DialogContent dividers>
-        <Stack spacing={2}>
-          <Typography>{message("hint")}</Typography>
-          <Stack
-            direction="row"
-            spacing={2}
-            alignItems="center"
-            flexWrap="wrap"
+      <Stack spacing={2}>
+        <Stack direction="row" spacing={2} alignItems="center" flexWrap="wrap">
+          <label>
+            {message("color")}{" "}
+            <input
+              type="color"
+              aria-label={message("color")}
+              value={color}
+              onChange={(event) => {
+                setColor(event.target.value);
+                setErasing(false);
+              }}
+            />
+          </label>
+          <Button
+            variant={erasing ? "contained" : "outlined"}
+            disableElevation
+            sx={{ textTransform: "none" }}
+            aria-pressed={erasing}
+            onClick={() => setErasing(!erasing)}
           >
-            <label>
-              {message("color")}{" "}
-              <input
-                type="color"
-                aria-label={message("color")}
-                value={color}
-                onChange={(event) => {
-                  setColor(event.target.value);
-                  setErasing(false);
-                }}
-              />
-            </label>
-            <Button
-              variant={erasing ? "contained" : "outlined"}
-              aria-pressed={erasing}
-              onClick={() => setErasing(!erasing)}
-            >
-              {message("eraser")}
-            </Button>
-            <Button
-              onClick={() => setPixels(Array(WIDTH * HEIGHT).fill(BLACK))}
-            >
-              {message("clear")}
-            </Button>
-          </Stack>
-          <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
-            {PALETTE.map((value) => (
-              <button
-                key={value}
-                type="button"
-                aria-label={value}
-                aria-pressed={!erasing && color === value}
-                onClick={() => {
-                  setColor(value);
-                  setErasing(false);
-                }}
-                style={{
-                  backgroundColor: value,
-                  width: 32,
-                  height: 32,
-                  border:
-                    color === value && !erasing
-                      ? "3px solid #555"
-                      : "1px solid #aaa",
-                  borderRadius: 4,
-                  cursor: "pointer",
-                }}
-              />
-            ))}
-          </Box>
-          <Box
-            ref={grid}
-            aria-label={message("title")}
-            data-testid="matrix-pixel-grid"
-            sx={{
-              display: "grid",
-              gridTemplateColumns: `repeat(${WIDTH}, 1fr)`,
-              width: "100%",
-              aspectRatio: `${WIDTH} / ${HEIGHT}`,
-              touchAction: "none",
-              userSelect: "none",
-            }}
-            onPointerDown={(event) => {
-              if (event.button !== 0) return;
-              drawing.current = true;
-              event.currentTarget.setPointerCapture(event.pointerId);
-              paintAt(event);
-            }}
-            onPointerMove={(event) => {
-              if (drawing.current) paintAt(event);
-            }}
-            onPointerUp={() => {
-              drawing.current = false;
-            }}
-            onPointerCancel={() => {
-              drawing.current = false;
-            }}
-            onLostPointerCapture={() => {
-              drawing.current = false;
-            }}
+            {message("eraser")}
+          </Button>
+          <Button
+            sx={{ textTransform: "none" }}
+            onClick={() => setPixels(Array(WIDTH * HEIGHT).fill(BLACK))}
           >
-            {pixels.map((pixel, index) => (
-              <button
-                key={index}
-                type="button"
-                data-pixel={index}
-                aria-label={`${(index % WIDTH) + 1}, ${Math.floor(index / WIDTH) + 1}: ${pixel}`}
-                onClick={() => paint(index)}
-                style={{
-                  backgroundColor: pixel,
-                  border: "1px solid #777",
-                  padding: 0,
-                  minWidth: 0,
-                  cursor: "crosshair",
-                }}
-              />
-            ))}
-          </Box>
-          <Typography variant="caption">12 × 8 · {message("black")}</Typography>
+            {message("clear")}
+          </Button>
         </Stack>
-      </DialogContent>
-      <DialogActions>
-        <Button onClick={onClose}>{message("cancel")}</Button>
-        <Button variant="contained" onClick={save}>
-          {message("save")}
-        </Button>
-      </DialogActions>
+        <Box sx={{ display: "flex", gap: 1, flexWrap: "wrap" }}>
+          {PALETTE.map((value) => (
+            <button
+              key={value}
+              type="button"
+              aria-label={value}
+              aria-pressed={!erasing && color === value}
+              onClick={() => {
+                setColor(value);
+                setErasing(false);
+              }}
+              style={{
+                backgroundColor: value,
+                width: 32,
+                height: 32,
+                border:
+                  color === value && !erasing
+                    ? "3px solid #555"
+                    : "1px solid #aaa",
+                borderRadius: 4,
+                cursor: "pointer",
+              }}
+            />
+          ))}
+        </Box>
+        <Box
+          ref={grid}
+          aria-label={message("title")}
+          data-testid="matrix-pixel-grid"
+          sx={{
+            display: "grid",
+            gridTemplateColumns: `repeat(${WIDTH}, 1fr)`,
+            width: "100%",
+            aspectRatio: `${WIDTH} / ${HEIGHT}`,
+            touchAction: "none",
+            userSelect: "none",
+          }}
+          onPointerDown={(event) => {
+            if (event.button !== 0) return;
+            drawing.current = true;
+            event.currentTarget.setPointerCapture(event.pointerId);
+            paintAt(event);
+          }}
+          onPointerMove={(event) => {
+            if (drawing.current) paintAt(event);
+          }}
+          onPointerUp={() => {
+            drawing.current = false;
+          }}
+          onPointerCancel={() => {
+            drawing.current = false;
+          }}
+          onLostPointerCapture={() => {
+            drawing.current = false;
+          }}
+        >
+          {pixels.map((pixel, index) => (
+            <button
+              key={index}
+              type="button"
+              data-pixel={index}
+              aria-label={`${(index % WIDTH) + 1}, ${Math.floor(index / WIDTH) + 1}: ${pixel}`}
+              onClick={() => paint(index)}
+              style={{
+                backgroundColor: pixel,
+                border: "1px solid #777",
+                padding: 0,
+                minWidth: 0,
+                cursor: "crosshair",
+              }}
+            />
+          ))}
+        </Box>
+        <Typography variant="caption" sx={{ color: "text.secondary" }}>
+          12 × 8 · {message("black")}
+        </Typography>
+      </Stack>
     </Dialog>
   );
 }
@@ -213,11 +214,14 @@ export default class MatrixBitmapField extends Blockly.Field {
     this.editorContainer_ = document.createElement("div");
     document.body.appendChild(this.editorContainer_);
     this.editorRoot_ = createRoot(this.editorContainer_);
+    // Rendered outside the App tree, so the app theme has to be provided here
     this.editorRoot_.render(
-      <MatrixBitmapEditor
-        block={this.getSourceBlock()}
-        onClose={() => this.closeEditor_()}
-      />,
+      <ThemeProvider theme={theme}>
+        <MatrixBitmapEditor
+          block={this.getSourceBlock()}
+          onClose={() => this.closeEditor_()}
+        />
+      </ThemeProvider>,
     );
   }
 

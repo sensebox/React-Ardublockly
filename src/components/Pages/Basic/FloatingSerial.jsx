@@ -9,11 +9,8 @@ import {
   useTheme,
   Tooltip,
   Modal,
-  Dialog,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
 } from "@mui/material";
+import Dialog from "@/components/ui/Dialog";
 import {
   PlayArrow,
   Stop,
@@ -299,12 +296,32 @@ const FloatingSerial = () => {
         </Box>
       </Paper>
 
-      <Dialog open={dialogOpen} onClose={handleCloseDialog}>
-        <DialogTitle>Projekt speichern</DialogTitle>
-        <DialogContent>
+      <Dialog
+        open={dialogOpen}
+        onClose={handleCloseDialog}
+        maxWidth="sm"
+        fullWidth
+        icon={<SaveIcon />}
+        title="Projekt speichern"
+        actions={
+          <>
+            <Button onClick={handleCloseDialog} sx={{ textTransform: "none" }}>
+              Abbrechen
+            </Button>
+            <Button
+              onClick={handleSaveProject}
+              variant="contained"
+              disableElevation
+              sx={{ textTransform: "none", fontWeight: 600 }}
+            >
+              Speichern
+            </Button>
+          </>
+        }
+      >
+        <Box sx={{ display: "flex", flexDirection: "column", gap: 2, pt: 1 }}>
           <TextField
             autoFocus
-            margin="dense"
             label="Titel"
             type="text"
             fullWidth
@@ -312,7 +329,6 @@ const FloatingSerial = () => {
             onChange={(e) => setProjectTitle(e.target.value)}
           />
           <TextField
-            margin="dense"
             label="Beschreibung"
             type="text"
             fullWidth
@@ -321,15 +337,7 @@ const FloatingSerial = () => {
             value={projectDescription}
             onChange={(e) => setProjectDescription(e.target.value)}
           />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleCloseDialog} color="secondary">
-            Abbrechen
-          </Button>
-          <Button onClick={handleSaveProject} color="primary">
-            Speichern
-          </Button>
-        </DialogActions>
+        </Box>
       </Dialog>
     </>
   );

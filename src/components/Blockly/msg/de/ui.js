@@ -36,6 +36,10 @@ export const UI = {
    * Toolbox
    */
   toolbox_sensors: "Sensoren",
+  toolbox_search: "Suche",
+  toolbox_search_placeholder: "Blöcke suchen",
+  toolbox_search_hint: "Gib mindestens 3 Zeichen ein, um Blöcke zu suchen",
+  toolbox_search_no_results: "Keine passenden Blöcke gefunden",
   toolbox_logic: "Logik",
   toolbox_loops: "Schleifen",
   toolbox_math: "Mathematik",
@@ -54,6 +58,9 @@ export const UI = {
   toolbox_label_internalRTC: "Interne RTC",
   toolbox_label_led_matrix: "LED-Matrix",
   toolbox_label_led_ws2812: "RGB-LED",
+  toolbox_label_edu_s2_sensors: "✓ In der senseBox:edu S2 enthalten",
+  toolbox_label_edu_sensors: "✓ In der senseBox:edu enthalten",
+  toolbox_label_other_sensors: "Weitere Sensoren",
   variable_NUMBER: "Zahl (int)",
   variable_SHORT_NUMBER: "char",
   variable_LONG: "große Zahl (long)",
@@ -87,6 +94,8 @@ export const UI = {
   tooltip_share_blocks: "Blöcke teilen",
   tooltip_show_code: "Code anzeigen",
   tooltip_hide_code: "Code ausblenden",
+  tooltip_resize_code:
+    "Ziehen, um die Breite anzupassen. Doppelklick setzt sie zurück.",
   tooltip_delete_project: "Projekt löschen",
   tooltip_project_name: "Name des Projektes",
   tooltip_download_project: "Projekt herunterladen",
@@ -101,6 +110,7 @@ export const UI = {
   tooltip_trashcan_delete: "Blöcke endgültig löschen",
   tooltip_project_title: "Titel des Projektes",
   tooltip_check_solution: "Lösung kontrollieren",
+  tooltip_undo: "Rückgängig machen (Strg+Z)",
   tooltip_copy_code: "Code in die Zwischenablage kopieren",
   tooltip_statistics_current: "Anzahl aktueller Blöcke",
   tooltip_statistics_new: "Anzahl neuer Blöcke",
@@ -245,6 +255,27 @@ export const UI = {
    */
 
   button_cancel: "Abbrechen",
+
+  /**
+   * Workspace Tabs
+   */
+  tabs_label: "Workspaces",
+  tabs_new: "Neuer Workspace",
+  tabs_close: "Workspace schließen",
+  tabs_close_headline: "Workspace schließen?",
+  tabs_close_confirm:
+    "Der Workspace wird geschlossen und das Programm darin gelöscht. Speichere oder lade es vorher herunter, wenn du es behalten möchtest.",
+  tabs_close_button: "Schließen",
+  tabs_rename: "Doppelklick oder F2 zum Umbenennen, ziehen zum Verschieben",
+  tabs_rename_button: "Umbenennen",
+  tabs_rename_input: "Name des Workspaces",
+  tabs_duplicate: "Duplizieren",
+  tabs_copy_suffix: "(Kopie)",
+  tabs_close_all: "Alle schließen",
+  tabs_close_all_headline: "Alle Workspaces schließen?",
+  tabs_close_all_confirm:
+    "Alle Workspaces werden geschlossen und die Programme darin gelöscht. Danach ist ein neuer, leerer Workspace geöffnet. Speichere oder lade Programme vorher herunter, wenn du sie behalten möchtest.",
+  tabs_limit_reached: "Du kannst höchstens 10 Workspaces gleichzeitig öffnen.",
   button_close: "Schließen",
   button_save: "Speichern",
   button_accept: "Bestätigen",
@@ -253,6 +284,7 @@ export const UI = {
   button_back: "Zurück",
   button_next: "nächster Schritt",
   button_tutorial_overview: "Tutorial Übersicht",
+  tutorial_reset_answers: "Tutorialfortschritt zurücksetzen",
   button_login: "Anmelden",
   button_createVariable: "Variable erstellen",
 
@@ -274,7 +306,7 @@ export const UI = {
   settings_language_en: "Englisch",
   settings_renderer: "Renderer",
   settings_renderer_text:
-    "Der eingestellte Renderer bestimmt das Aussehen der Blöcke. Es kann zwischen 'Geras' und 'Zelos' unterschieden werden, wobei 'Zelos' insbesondere für eine Touch-Anwendung geeignet ist.",
+    "Der eingestellte Renderer bestimmt das Aussehen der Blöcke. Es kann zwischen 'Thrasos' und 'Zelos' gewählt werden, wobei 'Zelos' insbesondere für eine Touch-Anwendung geeignet ist.",
   settings_statistics: "Statistiken",
   settings_statistics_text:
     "Die Anzeige von Statistiken zur Nutzung der Blöcke oberhalb der Arbeitsfläche kann ein- oder ausgeblendet werden.",
@@ -407,6 +439,10 @@ export const UI = {
   searchQuery_placeholder: "Suche nach Projekttitel",
   my_projects: "Nur meine Projekte anzeigen",
   no_projects_found: "Keine Projekte gefunden",
+  gallery_filter_board: "Board",
+  gallery_filter_all_boards: "Alle Boards",
+  gallery_boards_hint: "Mit welchen Boards funktioniert dieses Projekt?",
+  gallery_ribbon_all_boards: "Alle Boards",
   delete_project: "Bist du sicher, dass du dieses Projekt löschen möchtest?",
   delete: "Löschen",
   edit_project: "Projekt bearbeiten",
@@ -440,6 +476,11 @@ export const UI = {
   navbar_account: "Konto",
   navbar_logout: "Abmelden",
   navbar_settings: "Einstellungen",
+  navbar_group_code: "Programmieren",
+  navbar_group_learn: "Lernen & Entdecken",
+  navbar_impressum: "Impressum",
+  navbar_privacy: "Datenschutz",
+  navbar_sensebox_website: "sensebox.de",
 
   navbar_connect_device: "senseBox verbinden",
   navbar_connecting_device: "Verbinde …",
@@ -607,4 +648,250 @@ export const UI = {
   register_success_message: "Dein Konto wurde erfolgreich erstellt.",
   register_success_login_prompt:
     "Du kannst dich jetzt mit deinen Zugangsdaten anmelden.",
+
+  /**
+   * UI refresh
+   */
+  settings_subtitle: "Passe Sprache, Editor und Board an deine Bedürfnisse an.",
+  settings_group_general: "Allgemein",
+  settings_group_editor: "Editor",
+  settings_group_board: "Board & Kompilieren",
+  settings_language_changed: "Sprache geändert",
+  settings_board_changed: "Board geändert",
+  settings_compiler_changed: "Compiler erfolgreich geändert",
+  deviceselection_subtitle:
+    "Du kannst das Board später jederzeit in der Navigationsleiste oder in den Einstellungen ändern.",
+  deviceselection_desc_esp: "Mit WLAN – das aktuelle senseBox-Board",
+  deviceselection_desc_eye: "Dein Einstieg in Kamera und KI",
+  deviceselection_desc_mcu: "Die senseBox aus der ersten Generation",
+  rename_title_gallery: "Projektdaten ändern",
+  rename_title_project: "Projekt umbenennen",
+  rename_title_new: "Projekt benennen",
+  rename_text_gallery:
+    "Gib einen Titel und eine Beschreibung für das Galerie-Projekt ein.",
+  rename_text: "Gib einen Namen für dein Projekt ein.",
+  rename_label_title: "Projekttitel",
+  rename_label_description: "Projektbeschreibung",
+  deleteProjectDialog_headline: "Projekt löschen?",
+  deleteProjectDialog_text:
+    "Das Projekt wird dauerhaft gelöscht. Das kann nicht rückgängig gemacht werden.",
+  save_gallery_prefix: "Galerie-",
+  save_gallery_update: "Galerie-Projekt aktualisieren",
+  save_gallery_create: "Galerie-Projekt erstellen",
+  save_gallery_title: "Projektbeschreibung ergänzen",
+  save_gallery_text:
+    "Beschreibe kurz, was dein Projekt macht. Die Beschreibung wird in der Galerie angezeigt.",
+  save_own_title: "Als eigenes Projekt speichern?",
+  save_own_text:
+    "Du bist nicht der Ersteller dieses Projekts. Möchtest du es als dein eigenes Projekt speichern?",
+  save_own_button: "Als eigenes Projekt speichern",
+  share_link_text: "Über den folgenden Link kannst du dein Programm teilen:",
+  share_link_text_embedded:
+    "Über den folgenden Link kannst du dein Programm in der senseBox Connect App öffnen:",
+  share_download_qr: "QR-Code herunterladen",
+  share_unit_days: "Tage",
+  share_unit_hours: "Stunden",
+  share_unit_minutes: "Minuten",
+  share_valid_remaining_1:
+    "Das Projekt wurde bereits geteilt. Der Link ist noch mindestens",
+  share_valid_remaining_2: "gültig.",
+  share_valid_new_1: "Der Link ist nun",
+  share_valid_new_2: "Tage gültig.",
+  auth_toggle_password: "Passwort anzeigen oder verbergen",
+  reset_request_text:
+    "Gib deine E-Mail-Adresse ein, um einen Link zum Zurücksetzen deines Passworts zu erhalten.",
+  reset_request_email: "E-Mail-Adresse",
+  reset_request_button: "Link senden",
+  reset_request_success: "Wenn die E-Mail existiert, wurde ein Link gesendet.",
+  reset_request_fail: "Fehler beim Senden der E-Mail.",
+  reset_request_missing: "Bitte gib deine E-Mail-Adresse ein.",
+  reset_title: "Neues Passwort setzen",
+  reset_subtitle: "Gib dein neues Passwort ein.",
+  reset_new_password: "Neues Passwort",
+  reset_confirm_password: "Neues Passwort bestätigen",
+  reset_button: "Passwort setzen",
+  reset_success: "Passwort erfolgreich zurückgesetzt!",
+  reset_success_snackbar:
+    "Passwort erfolgreich zurückgesetzt. Du kannst dich jetzt anmelden.",
+  reset_fail: "Fehler beim Zurücksetzen des Passworts.",
+  reset_fail_unknown: "Ein unbekannter Fehler ist aufgetreten.",
+  reset_invalid_link:
+    "Kein gültiger Reset-Link. Bitte fordere einen neuen Link an.",
+  register_breadcrumb: "Registrieren",
+  register_title: "Konto erstellen",
+  register_subtitle: "Speichere und teile deine Projekte mit einem Konto.",
+  register_email: "E-Mail",
+  register_button: "Registrieren",
+  register_error_missing: "Bitte E-Mail und Passwort eingeben.",
+  register_error_failed: "Registrierung fehlgeschlagen.",
+  register_error_server: "Serverfehler bei der Registrierung.",
+  register_success_title: "Konto erfolgreich erstellt!",
+  register_success_to_login: "Zum Login",
+  account_head: "Account",
+  account_name: "Nutzername",
+  account_email: "E-Mail",
+  account_boxes: "Deine senseBoxen",
+  account_osem_info_1: "Alle Angaben stammen von",
+  account_osem_info_2: "und können dort verwaltet werden.",
+  account_no_boxes_1: "Du hast noch keine senseBox registriert. Besuche",
+  account_no_boxes_2: "um eine senseBox zu registrieren.",
+  account_model: "Modell",
+  account_location: "Standort",
+  account_sensors: "Sensoren",
+  projects_head: "Projekte",
+  projects_subtitle: "Deine gespeicherten Projekte an einem Ort.",
+  projects_new: "Neues Projekt",
+  projects_empty_title: "Es sind aktuell keine Projekte vorhanden.",
+  projects_empty_text:
+    "Erstelle jetzt dein eigenes Projekt oder lass dich von Beispielen in der Galerie inspirieren.",
+  projects_delete_success: "Dein Projekt wurde erfolgreich gelöscht.",
+  projects_gallery_delete_success:
+    "Dein Galerie-Projekt wurde erfolgreich gelöscht.",
+  projects_not_found: "Das angefragte Projekt konnte nicht gefunden werden.",
+  gallery_head: "Galerie",
+  notfound_breadcrumb: "Fehler",
+  notfound_button_home: "Zur Startseite",
+  faq_subtitle: "Antworten auf häufig gestellte Fragen.",
+  codeeditor_format_code: "Code formatieren",
+  codeeditor_osem_codes: "Deine openSenseMap Codes",
+  navbar_tour: "Tour starten",
+  errorboundary_head: "Etwas ist schiefgelaufen.",
+  errorboundary_text:
+    "Meist hilft es, den lokalen Speicher zurückzusetzen. Dein zwischengespeicherter Workspace wird dabei entfernt.",
+  errorboundary_button: "Lokalen Speicher zurücksetzen",
+  cookies_text:
+    "Diese Webseite verwendet Cookies, um die Nutzung zu verbessern.",
+  cookies_button: "Okay!",
+  messages_login_error: "Gib eine E-Mail-Adresse und ein Passwort ein.",
+  settings_renderer_thrasos_hint: "Klassischer Blockly-Look",
+  settings_renderer_zelos_hint: "Größere Blöcke, ideal für Touch",
+  codeeditor_board_select: "Board auswählen",
+  codeeditor_serial_monitor: "Serieller Monitor",
+  codeeditor_libraries_tab: "Bibliotheken",
+  codeeditor_libraries_search: "Bibliothek suchen",
+  codeeditor_libraries_empty: "Keine Bibliotheken gefunden.",
+  codeeditor_libraries_author: "Autor",
+  codeeditor_osem_text:
+    "Lade den Code einer deiner senseBoxen von der openSenseMap in den Editor.",
+  codeeditor_close_panel: "Panel schließen",
+  codeeditor_saved: "Automatisch gespeichert",
+  codeeditor_saving: "Wird gespeichert …",
+  codeeditor_line: "Zeile",
+  codeeditor_column: "Spalte",
+  serial_connect: "Verbinden",
+  serial_disconnect: "Trennen",
+  serial_baudrate: "Baudrate",
+  serial_timestamps: "Zeitstempel",
+  serial_clear: "Leeren",
+  serial_empty:
+    "Noch keine Ausgabe. Verbinde deine senseBox, um ihre Daten hier zu sehen.",
+  serial_unsupported:
+    "Dein Browser unterstützt den seriellen Monitor nicht. Nutze Chrome oder Edge.",
+  codeeditor_upload_code: "Kompilieren und hochladen",
+  codeeditor_connected_to: "Verbunden mit",
+  codeeditor_not_connected: "Kein Gerät verbunden",
+  serial_upload_paused: "Verbindung für den Upload getrennt",
+  serial_reconnecting: "Verbinde erneut …",
+  serial_reconnected: "Wieder verbunden",
+  serial_reconnect_failed:
+    "Automatisches Verbinden fehlgeschlagen. Bitte verbinde dich erneut.",
+  codeeditor_no_blockly_code:
+    "Es gibt noch keinen Blockly-Code. Erstelle zuerst ein Programm im Blockly-Editor.",
+  codeviewer_switch: "Ansicht wechseln",
+  codeviewer_copy: "Code kopieren",
+  codeviewer_copied: "Kopiert!",
+  tooltip_documentation: "Zur Dokumentation",
+  tooltip_select_block:
+    "Klicke auf einen Block, um hier mehr über ihn zu erfahren.",
+  // classroom mode
+  navbar_classrooms: "Klassenräume",
+  navbar_classroom_my: "Mein Klassenraum",
+  navbar_classroom_join: "Klassenraum beitreten",
+  navbar_classroom_leave: "Klassenraum verlassen",
+  classroom_list_subtitle:
+    "Lege Klassenräume an, damit deine Schüler:innen ohne Account Projekte speichern können.",
+  classroom_new: "Neuer Klassenraum",
+  classroom_empty_title: "Du hast noch keinen Klassenraum.",
+  classroom_empty_text:
+    "Lege einen Klassenraum an, trage Spitznamen ein und gib den Beitrittscode an deine Klasse weiter.",
+  classroom_create_text:
+    "Trage einen Namen und die Spitznamen deiner Schüler:innen ein. Danach bekommst du einen Beitrittscode.",
+  classroom_label_name: "Name des Klassenraums",
+  classroom_label_nicknames: "Spitznamen (einer pro Zeile)",
+  classroom_nicknames_helper:
+    "Verwende keine echten Namen. Jeder Spitzname darf im Klassenraum nur einmal vorkommen.",
+  classroom_button_create: "Erstellen",
+  classroom_button_add: "Hinzufügen",
+  classroom_students_count: "Spitznamen",
+  classroom_projects_count: "Projekte",
+  classroom_closed: "Geschlossen",
+  classroom_last_activity: "Letzte Änderung",
+  classroom_no_activity: "Noch keine Änderung",
+  classroom_student_active: "Gerade aktiv (Änderung in den letzten 5 Minuten)",
+  classroom_tour: "Rundgang",
+  classroom_code: "Beitrittscode",
+  classroom_code_text:
+    "Schüler:innen treten über „Klassenraum beitreten“ in der Seitenleiste mit diesem Code und ihrem Spitznamen bei.",
+  classroom_code_copy: "Code kopieren",
+  classroom_code_copied: "Code kopiert",
+  classroom_code_regenerate: "Neuen Code erzeugen",
+  classroom_code_regenerate_text:
+    "Der alte Code funktioniert danach nicht mehr. Schüler:innen, die schon beigetreten sind, bleiben angemeldet.",
+  classroom_open_switch: "Klassenraum geöffnet",
+  classroom_open_switch_text:
+    "Einem geschlossenen Klassenraum können keine neuen Schüler:innen beitreten. Wer schon beigetreten ist, kann weiterarbeiten und speichern.",
+  classroom_delete: "Klassenraum löschen",
+  classroom_delete_text:
+    "Der Klassenraum wird mit allen Spitznamen und Projekten endgültig gelöscht.",
+  classroom_delete_success: "Der Klassenraum wurde gelöscht.",
+  classroom_refresh: "Aktualisieren",
+  classroom_students: "Schüler:innen",
+  classroom_students_add: "Spitznamen hinzufügen",
+  classroom_student_remove: "Spitzname entfernen",
+  classroom_student_remove_text:
+    "Der Spitzname und alle zugehörigen Projekte werden gelöscht. Die Person wird abgemeldet.",
+  classroom_students_empty: "Noch keine Spitznamen eingetragen.",
+  classroom_nickname: "Spitzname",
+  classroom_projects: "Projekte",
+  classroom_project_view: "Ansehen",
+  classroom_project_readonly: "Nur Ansicht",
+  classroom_project_readonly_hint:
+    "Du kannst das Projekt nicht verändern. Über Speichern legst du eine eigene Kopie an.",
+  classroom_error_duplicates: "Diese Spitznamen gibt es schon:",
+  classroom_error_generic:
+    "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+  classroom_not_found: "Der Klassenraum wurde nicht gefunden.",
+  classroom_retry: "Erneut versuchen",
+  classroom_join_subtitle:
+    "Melde dich mit dem Code deiner Lehrkraft und deinem Spitznamen an.",
+  classroom_join_button: "Beitreten",
+  classroom_join_invalid: "Code oder Spitzname stimmen nicht.",
+  classroom_join_closed: "Dieser Klassenraum ist geschlossen.",
+  classroom_join_logged_in:
+    "Du bist gerade eingeloggt. Melde dich ab, um als Schüler:in einem Klassenraum beizutreten.",
+  classroom_session_ended:
+    "Du wurdest aus dem Klassenraum abgemeldet, weil er gelöscht oder dein Spitzname entfernt wurde.",
+  classroom_my_subtitle: "Angemeldet als",
+  classroom_my_empty_title: "Du hast noch keine Projekte gespeichert.",
+  classroom_my_empty_text:
+    "Baue ein Programm und klicke in der Werkzeugleiste auf Speichern.",
+  classroom_project_rename: "Umbenennen",
+  classroom_project_delete: "Projekt löschen",
+  classroom_project_delete_text:
+    "Willst du das Projekt wirklich löschen? Deine Lehrkraft kann es danach auch nicht mehr sehen.",
+  classroom_project_default_title: "Mein Projekt",
+  classroom_leave_dialog_title: "Klassenraum verlassen?",
+  classroom_leave_dialog_text:
+    "Deine Projekte bleiben im Klassenraum. Mit dem Code und deinem Spitznamen kannst du jederzeit wieder beitreten.",
+  classroom_save_tooltip:
+    "Im Klassenraum speichern (wird auch automatisch gespeichert)",
+  classroom_save_success: "Im Klassenraum gespeichert.",
+  classroom_save_dialog_title: "Im Klassenraum speichern",
+  classroom_save_dialog_where:
+    "Dein Projekt wird im Klassenraum %1 unter dem Spitznamen %2 gespeichert.",
+  classroom_save_status_new: "Noch nicht gespeichert",
+  classroom_save_status_unsaved: "Ungespeicherte Änderungen",
+  classroom_save_status_just: "Gerade gespeichert",
+  classroom_save_status_saved: "Gespeichert",
+  classroom_save_fail: "Speichern im Klassenraum fehlgeschlagen.",
 };

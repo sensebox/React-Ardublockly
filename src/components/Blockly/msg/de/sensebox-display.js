@@ -77,4 +77,68 @@ export const DISPLAY = {
   senseBox_display_image_tooltip:
     "Mit diesem Block kannst du ein Kamerabild auf dem Display anzeigen.",
   senseBox_display_helpurl: "https://docs.sensebox.de/blockly/blockly-display/",
+  /**
+   * Display designer
+   */
+  sensebox_display_designer: "Display-Design",
+  sensebox_display_designer_open: "Design bearbeiten…",
+  sensebox_display_designer_clear: "Display vorher leeren",
+  sensebox_display_designer_tooltip:
+    "Gestalte die Anzeige im Display-Designer: Zeichne Linien, Rechtecke, Kreise und Texte. Platzhalter für Werte, Balken und Akkustand werden zu Eingängen am Block, an die du z. B. Messwerte hängen kannst. Lege den Block in „Zeige auf dem Display“.",
+  sensebox_display_designer_title: "Display-Designer",
+  sensebox_display_designer_hint:
+    "Füge mit + Elemente hinzu und verschiebe sie direkt im Display. Klicke auf einen ausgewählten Text, um direkt im Display zu tippen. Doppelklick auf andere Elemente öffnet ihre Einstellungen.",
+  sensebox_display_designer_canvas: "Display-Zeichenfläche",
+  sensebox_display_designer_canvas_hint:
+    "Pfeiltasten verschieben das ausgewählte Element (mit Umschalt um 8 Pixel), Entf löscht es.",
+  sensebox_display_designer_grid: "Raster",
+  sensebox_display_designer_invert: "Invertieren",
+  sensebox_display_designer_invert_tip:
+    "Weißer Hintergrund, schwarze Schrift und Formen",
+  sensebox_display_designer_elements: "Elemente",
+  sensebox_display_designer_no_elements:
+    "Noch nichts auf dem Display. Füge oben mit + etwas hinzu.",
+  sensebox_display_designer_placeholder_input: "Eingang am Block",
+  sensebox_display_designer_clear_all: "Alles löschen",
+  sensebox_display_designer_cancel: "Abbrechen",
+  sensebox_display_designer_save: "Übernehmen",
+  sensebox_display_designer_front: "Nach vorne",
+  sensebox_display_designer_back: "Nach hinten",
+  sensebox_display_designer_duplicate: "Duplizieren",
+  sensebox_display_designer_delete: "Löschen",
+  sensebox_display_designer_settings: "Einstellungen",
+  sensebox_display_designer_edit_text: "Text ändern",
+  sensebox_display_designer_click_to_edit: "Klicken zum Ändern",
+  sensebox_display_designer_size_smaller: "Kleinere Schrift",
+  sensebox_display_designer_size_larger: "Größere Schrift",
+  sensebox_display_designer_add_text: "Text",
+  sensebox_display_designer_add_value: "Messwert",
+  sensebox_display_designer_add_bar: "Balken",
+  sensebox_display_designer_add_battery: "Akku",
+  sensebox_display_designer_add_line: "Linie",
+  sensebox_display_designer_add_rect: "Rechteck",
+  sensebox_display_designer_add_circle: "Kreis",
+  sensebox_display_designer_add_text_tip: "Einen festen Text hinzufügen",
+  sensebox_display_designer_add_value_tip:
+    "Platzhalter für einen Wert – am Block entsteht ein Eingang, z. B. für einen Messwert",
+  sensebox_display_designer_add_bar_tip:
+    "Balken, der einen Wert anzeigt – am Block entsteht ein Eingang",
+  sensebox_display_designer_add_battery_tip:
+    "Akkustand-Symbol – am Block entsteht ein Eingang",
+  sensebox_display_designer_add_line_tip: "Eine Linie hinzufügen",
+  sensebox_display_designer_add_rect_tip: "Ein Rechteck hinzufügen",
+  sensebox_display_designer_add_circle_tip: "Einen Kreis hinzufügen",
+  sensebox_display_designer_prop_text: "Text",
+  sensebox_display_designer_prop_name: "Name",
+  sensebox_display_designer_prop_name_hint: "Steht am Eingang des Blocks",
+  sensebox_display_designer_prop_sample: "Beispielwert",
+  sensebox_display_designer_prop_sample_hint:
+    "Nur für die Vorschau – auf dem Display steht der echte Wert",
+  sensebox_display_designer_prop_min: "Minimum",
+  sensebox_display_designer_prop_max: "Maximum",
+  sensebox_display_designer_prop_filled: "Ausgefüllt",
+  sensebox_display_designer_text_default: "Text",
+  sensebox_display_designer_value_default: "Wert %1",
+  sensebox_display_designer_bar_default: "Balken %1",
+  sensebox_display_designer_battery_default: "Akku %1",
 };

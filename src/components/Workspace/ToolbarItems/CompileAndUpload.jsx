@@ -1,29 +1,15 @@
 import React, { useState } from "react";
-import PropTypes from "prop-types";
 import { useSelector } from "react-redux";
-import { IconButton, Tooltip, Button } from "@mui/material";
+import { Button } from "@mui/material";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faUpload } from "@fortawesome/free-solid-svg-icons";
-import withStyles from "@mui/styles/withStyles";
 import CompileAndUploadDialog from "./CompileAndUploadDialog/CompileAndUploadDialog";
 import { FlashProvider } from "./CompileAndUploadDialog/useFlash";
 import compileAndUploadSteps from "./CompileAndUploadDialog/steps";
 import * as Blockly from "blockly/core";
+import ToolbarIconButton from "./ToolbarIconButton";
 
-const styles = (theme) => ({
-  iconButton: {
-    backgroundColor: theme.palette.button.compile,
-    color: theme.palette.primary.contrastText,
-    width: "40px",
-    height: "40px",
-    "&:hover": {
-      backgroundColor: theme.palette.button.compile,
-      color: theme.palette.primary.contrastText,
-    },
-  },
-});
-
-const CompileAndUpload = (props) => {
+const CompileAndUpload = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const isEmbedded = useSelector((state) => state.general.embeddedMode);
 
@@ -39,20 +25,16 @@ const CompileAndUpload = (props) => {
           {Blockly.Msg.tooltip_compile_and_upload_code}
         </Button>
       ) : (
-        <Tooltip
+        <ToolbarIconButton
           title={Blockly.Msg.tooltip_compile_and_upload_code}
-          arrow
-          style={{ marginRight: "5px" }}
+          className="compileAndUpload"
+          color="button.compile"
+          onClick={() => setDialogOpen(true)}
+          aria-label="Compile and Upload"
+          sx={{ mr: "5px" }}
         >
-          <IconButton
-            className={`compileAndUpload ${props.classes.iconButton}`}
-            onClick={() => setDialogOpen(true)}
-            size="large"
-            aria-label="Compile and Upload"
-          >
-            <FontAwesomeIcon icon={faUpload} size="xs" />
-          </IconButton>
-        </Tooltip>
+          <FontAwesomeIcon icon={faUpload} size="xs" />
+        </ToolbarIconButton>
       )}
 
       <FlashProvider key={dialogOpen ? "open" : "closed"} open={dialogOpen}>
@@ -67,8 +49,4 @@ const CompileAndUpload = (props) => {
   );
 };
 
-CompileAndUpload.propTypes = {
-  classes: PropTypes.object.isRequired,
-};
-
-export default withStyles(styles)(CompileAndUpload);
+export default CompileAndUpload;

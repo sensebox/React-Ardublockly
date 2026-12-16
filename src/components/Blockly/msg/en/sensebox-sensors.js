@@ -255,6 +255,9 @@ The measured values for temperature, humidity and air pressure can be used direc
   senseBox_accelerometer: "ESP32-S2 Accelerometer",
   senseBox_accelerometer_tooltip:
     "The senseBox MCU S2 has one of the following accelerometers on board: MPU6050, ICM-42670-P or ICM-20948. These sensor gives you the acceleration in m/s².",
+  senseBox_accelerometer_spell: "spell",
+  senseBox_accelerometer_spell_tooltip:
+    "Returns the most recently drawn spell. Move the senseBox like a wand to draw a spell.",
   senseBox_accelerometer_helpurl:
     "https://docs.sensebox.de/docs/hardware/sensors/mpu6050", // TODO: mpu6050 is just one of the supported acceleration sensors of this block
 
@@ -274,6 +277,17 @@ The measured values for temperature, humidity and air pressure can be used direc
    * ICM Accel/Gyro
    */
   senseBox_icm20948: "Accelerometer/Gyroscope (ICM20948)",
+  /**
+   * MAX17048 battery fuel gauge
+   */
+  senseBox_max17048: "Battery level",
+  senseBox_max17048_value_voltage: "Voltage in V",
+  senseBox_max17048_value_soc: "Charge level in %",
+  senseBox_max17048_value_chargerate: "Charge rate in %/h",
+  senseBox_max17048_tooltip:
+    "The MAX17048 monitors a connected LiPo battery. Connect it to one of the I2C ports. It returns the battery voltage in volts, the charge level in percent and the charge rate in percent per hour (positive while charging, negative while discharging).",
+  senseBox_max17048_helpurl:
+    "https://docs.sensebox.de/docs/hardware/sensors/max17048", // TODO: docs page does not exist yet
   /**
    * Camera
    */

@@ -169,9 +169,15 @@ function visitEditor(board, xml, locale = "de_DE") {
   });
 }
 
+// The editor starts with the Arduino code, the simulator is one click away.
+function visitSimulator(xml, locale) {
+  visitEditor("MCU-S2", xml, locale);
+  cy.get('[data-testid="codeviewer-simulator"]', { timeout: 20000 }).click();
+}
+
 describe("Simulator", () => {
   it("shows the board and the sensors used by the program", () => {
-    visitEditor("MCU-S2", displayTemperatureXml());
+    visitSimulator(displayTemperatureXml());
 
     cy.get("#codeviewer-simulator", { timeout: 20000 }).should("be.visible");
     cy.get(".react-flow__node-board").should("exist");
@@ -181,7 +187,7 @@ describe("Simulator", () => {
   });
 
   it("chains the I2C modules on the I2C connector of the board", () => {
-    visitEditor("MCU-S2", displayTemperatureXml());
+    visitSimulator(displayTemperatureXml());
 
     cy.get(".react-flow__node-senseBox_hdc1080", { timeout: 20000 }).should(
       "exist",
@@ -207,7 +213,7 @@ describe("Simulator", () => {
   });
 
   it("runs the program and draws the sensor value on the display", () => {
-    visitEditor("MCU-S2", displayTemperatureXml());
+    visitSimulator(displayTemperatureXml());
 
     cy.get(".react-flow__node-senseBox_hdc1080", { timeout: 20000 }).should(
       "exist",
@@ -237,7 +243,7 @@ describe("Simulator", () => {
   });
 
   it("runs every simulated sensor value without errors", () => {
-    visitEditor("MCU-S2", allSensorsXml());
+    visitSimulator(allSensorsXml());
 
     SENSOR_VALUES.forEach(([, , , node]) => {
       if (node) {
@@ -257,9 +263,7 @@ describe("Simulator", () => {
   });
 
   it("runs user functions", () => {
-    visitEditor(
-      "MCU-S2",
-      `<xml xmlns="https://developers.google.com/blockly/xml">
+    visitSimulator(`<xml xmlns="https://developers.google.com/blockly/xml">
         <block type="arduino_functions" deletable="false" id="start" x="27" y="16">
           <statement name="SETUP_FUNC">
             <block type="sensebox_display_beginDisplay"></block>
@@ -290,8 +294,7 @@ describe("Simulator", () => {
             </block>
           </statement>
         </block>
-      </xml>`,
-    );
+      </xml>`);
 
     // The sensor inside the function is found
     cy.get(".react-flow__node-senseBox_hdc1080", { timeout: 20000 }).should(
@@ -314,9 +317,7 @@ describe("Simulator", () => {
   });
 
   it("lights the RGB LED of the board and turns it off on stop", () => {
-    visitEditor(
-      "MCU-S2",
-      `<xml xmlns="https://developers.google.com/blockly/xml">
+    visitSimulator(`<xml xmlns="https://developers.google.com/blockly/xml">
         <block type="arduino_functions" deletable="false" id="start" x="27" y="16">
           <statement name="LOOP_FUNC">
             <block type="sensebox_ws2818_led">
@@ -328,8 +329,7 @@ describe("Simulator", () => {
             </block>
           </statement>
         </block>
-      </xml>`,
-    );
+      </xml>`);
 
     cy.get(".react-flow__node-board", { timeout: 20000 }).should("exist");
     cy.get("#codeviewer-simulator svg.fa-play").parents("button").click();
@@ -343,9 +343,7 @@ describe("Simulator", () => {
   });
 
   it("lights the LEDs of the QOOOL fluoro bee", () => {
-    visitEditor(
-      "MCU-S2",
-      `<xml xmlns="https://developers.google.com/blockly/xml">
+    visitSimulator(`<xml xmlns="https://developers.google.com/blockly/xml">
         <block type="arduino_functions" deletable="false" id="start" x="27" y="16">
           <statement name="SETUP_FUNC">
             <block type="sensebox_fluoroASM_init">
@@ -360,8 +358,7 @@ describe("Simulator", () => {
             </block>
           </statement>
         </block>
-      </xml>`,
-    );
+      </xml>`);
 
     cy.get(".react-flow__node-sensebox_fluoroASM_init", {
       timeout: 20000,
@@ -383,7 +380,7 @@ describe("Simulator", () => {
   });
 
   it("skips blocks the simulator does not support and lists them", () => {
-    visitEditor("MCU-S2", displayTemperatureXml(wifiBlock));
+    visitSimulator(displayTemperatureXml(wifiBlock));
 
     cy.get("#simulator-hint", { timeout: 20000 })
       .should("be.visible")
@@ -393,7 +390,7 @@ describe("Simulator", () => {
   });
 
   it("records sensor values in the graph and events in the debug log", () => {
-    visitEditor("MCU-S2", displayTemperatureXml());
+    visitSimulator(displayTemperatureXml());
 
     cy.get(".react-flow__node-senseBox_hdc1080", { timeout: 20000 }).should(
       "exist",
@@ -421,7 +418,7 @@ describe("Simulator", () => {
   });
 
   it("shows its texts in English", () => {
-    visitEditor("MCU-S2", displayTemperatureXml(wifiBlock), "en_US");
+    visitSimulator(displayTemperatureXml(wifiBlock), "en_US");
 
     cy.get("#simulator-hint", { timeout: 20000 }).should(
       "contain",
@@ -435,11 +432,32 @@ describe("Simulator", () => {
     );
   });
 
+  it("keeps running while the Arduino code is shown", () => {
+    visitEditor("MCU-S2", displayTemperatureXml());
+
+    cy.get("#codeviewer-headline", { timeout: 20000 }).should(
+      "contain.text",
+      "Arduino",
+    );
+    cy.get("#codeviewer-simulator").should("not.be.visible");
+
+    cy.get('[data-testid="codeviewer-simulator"]').click();
+    cy.get("#codeviewer-simulator").should("be.visible");
+    cy.get("#codeviewer-simulator svg.fa-play").parents("button").click();
+    cy.get("#codeviewer-simulator svg.fa-stop").should("exist");
+
+    cy.get('[data-testid="codeviewer-arduino"]').click();
+    cy.get("#codeviewer-simulator").should("not.be.visible");
+    cy.get('[data-testid="codeviewer-simulator"]').click();
+    cy.get("#codeviewer-simulator svg.fa-stop").parents("button").click();
+  });
+
   it("is not offered for other boards", () => {
     visitEditor("MCU", displayTemperatureXml());
 
     cy.get("#codeviewer-headline", { timeout: 20000 }).should("be.visible");
     cy.get("#codeviewer-simulator").should("not.exist");
+    cy.get('[data-testid="codeviewer-simulator"]').should("not.exist");
     cy.get("#simulator-graph-button").should("not.exist");
   });
 });

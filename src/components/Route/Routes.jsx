@@ -7,6 +7,7 @@ import { Route, Routes, useLocation } from "react-router-dom";
 import PublicRoute from "./PublicRoute";
 import PrivateRoute from "./PrivateRoute";
 import IsLoggedRoute from "./IsLoggedRoute";
+import StudentRoute from "./StudentRoute";
 
 import Home from "@/components/Pages/Home";
 import NotFound from "@/components/Pages/NotFound";
@@ -33,7 +34,13 @@ import SpellClassification from "@/components/Pages/TeachableSensebox/spell/Spel
 import OrientationClassification from "@/components/Pages/TeachableSensebox/orientation/OrientationClassification";
 import BasicWithSerial from "../Pages/Basic/BasicWithSerial";
 import BasicProject from "../Pages/Basic/BasicProject";
+import ClassroomList from "@/components/Classroom/ClassroomList";
+import ClassroomDashboard from "@/components/Classroom/ClassroomDashboard";
+import ClassroomJoin from "@/components/Classroom/ClassroomJoin";
+import StudentClassroom from "@/components/Classroom/StudentClassroom";
+import ClassroomProject from "@/components/Classroom/ClassroomProject";
 const QooolLab = React.lazy(() => import("../Pages/QooolLab/QooolLab"));
+
 function AppRoutes({ platform, visitPage, setPlatform }) {
   const location = useLocation();
 
@@ -56,6 +63,8 @@ function AppRoutes({ platform, visitPage, setPlatform }) {
     <div
       style={{
         margin: "0 22px",
+        flex: 1,
+        minHeight: 0,
         display: "flex",
         flexDirection: "column",
         boxSizing: "border-box",
@@ -212,6 +221,58 @@ function AppRoutes({ platform, visitPage, setPlatform }) {
             <PrivateRoute>
               <Project />
             </PrivateRoute>
+          }
+        />
+
+        {/* Classroom: creator (logged in user) */}
+        <Route
+          path="/classroom"
+          element={
+            <PrivateRoute>
+              <ClassroomList />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/classroom/:classroomId"
+          element={
+            <PrivateRoute>
+              <ClassroomDashboard />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/classroom/:classroomId/project/:projectId"
+          element={
+            <PrivateRoute>
+              <ClassroomProject teacher />
+            </PrivateRoute>
+          }
+        />
+
+        {/* Classroom: students (no account) */}
+        <Route
+          path="/classroom/join"
+          element={
+            <PublicRoute>
+              <ClassroomJoin />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/classroom/my"
+          element={
+            <StudentRoute>
+              <StudentClassroom />
+            </StudentRoute>
+          }
+        />
+        <Route
+          path="/classroom/my/:projectId"
+          element={
+            <StudentRoute>
+              <ClassroomProject />
+            </StudentRoute>
           }
         />
 

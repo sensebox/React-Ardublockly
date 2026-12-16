@@ -1,15 +1,15 @@
-// src/components/Auth/Register.jsx
 import React, { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link as RouterLink, useNavigate } from "react-router-dom";
 import Snackbar from "../Snackbar";
-import Breadcrumbs from "../ui/Breadcrumbs";
+import AuthCard from "./AuthCard";
+import PasswordField from "./PasswordField";
+import Box from "@mui/material/Box";
 import Button from "@mui/material/Button";
-import IconButton from "@mui/material/IconButton";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEye, faEyeSlash } from "@fortawesome/free-solid-svg-icons";
-import TextField from "@mui/material/TextField";
-import InputAdornment from "@mui/material/InputAdornment";
 import CircularProgress from "@mui/material/CircularProgress";
+import Link from "@mui/material/Link";
+import TextField from "@mui/material/TextField";
+import Typography from "@mui/material/Typography";
+import PersonAddAltOutlinedIcon from "@mui/icons-material/PersonAddAltOutlined";
 import * as Blockly from "blockly";
 
 export default function Register() {
@@ -24,31 +24,31 @@ export default function Register() {
     key: "",
     message: "",
   });
-  const [showPassword, setShowPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const showError = (msg) => {
+    setSnackInfo({ type: "error", key: Date.now(), message: msg });
+    setSnackbar(true);
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!email || !password) {
-      showError("Bitte E-Mail und Passwort eingeben.");
+      showError(Blockly.Msg.register_error_missing);
       return;
     }
-
     if (password !== confirmPassword) {
-      showError("Passwörter stimmen nicht überein.");
+      showError(Blockly.Msg.messages_password_mismatch);
       return;
     }
-
     if (password.length < 6) {
-      showError("Das Passwort muss mindestens 6 Zeichen lang sein.");
+      showError(Blockly.Msg.messages_password_too_short);
       return;
     }
 
     try {
       setLoading(true);
-
       const res = await fetch(
         `${import.meta.env.VITE_BLOCKLY_API}/user/register`,
         {
@@ -57,123 +57,91 @@ export default function Register() {
           body: JSON.stringify({ email, password }),
         },
       );
-
       const data = await res.json();
-
       if (res.ok) {
         navigate("/user/register/success");
       } else {
-        showError(data.message || "Registrierung fehlgeschlagen.");
+        showError(data.message || Blockly.Msg.register_error_failed);
       }
     } catch (err) {
       console.error(err);
-      showError("Serverfehler bei der Registrierung.");
+      showError(Blockly.Msg.register_error_server);
     } finally {
       setLoading(false);
     }
   };
 
-  const showError = (msg) => {
-    setSnackInfo({
-      type: "error",
-      key: Date.now(),
-      message: msg,
-    });
-    setSnackbar(true);
-  };
-
   return (
-    <div>
-      <Breadcrumbs
-        content={[{ link: "/user/register", title: "Registrieren" }]}
-      />
-
-      <div style={{ maxWidth: "500px", margin: "0 auto" }}>
-        <h1>Konto erstellen</h1>
-
-        <Snackbar
-          open={snackbar}
-          message={snackInfo.message}
-          type={snackInfo.type}
-          snackbarKey={snackInfo.key}
-          onClose={() => setSnackbar(false)}
+    <AuthCard
+      breadcrumbs={[
+        { link: "/user/register", title: Blockly.Msg.register_breadcrumb },
+      ]}
+      icon={<PersonAddAltOutlinedIcon />}
+      title={Blockly.Msg.register_title}
+      subtitle={Blockly.Msg.register_subtitle}
+      footer={
+        <Typography variant="body2">
+          {Blockly.Msg.already_have_account}{" "}
+          <Link component={RouterLink} to="/user/login" underline="hover">
+            {Blockly.Msg.button_login}
+          </Link>
+        </Typography>
+      }
+    >
+      <Box
+        component="form"
+        onSubmit={handleSubmit}
+        sx={{ display: "flex", flexDirection: "column", gap: 2 }}
+      >
+        <TextField
+          label={Blockly.Msg.register_email}
+          name="email"
+          type="email"
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          fullWidth
+        />
+        <PasswordField
+          label={Blockly.Msg.labels_password}
+          name="password"
+          autoComplete="new-password"
+          helperText={Blockly.Msg.messages_password_too_short}
+          value={password}
+          onChange={(e) => setPassword(e.target.value)}
+        />
+        <PasswordField
+          label={Blockly.Msg.labels_confirm_password}
+          name="confirmPassword"
+          autoComplete="new-password"
+          value={confirmPassword}
+          onChange={(e) => setConfirmPassword(e.target.value)}
         />
 
-        <form onSubmit={handleSubmit}>
-          <TextField
-            variant="standard"
-            label="E-Mail"
-            name="email"
-            type="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            fullWidth
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            variant="standard"
-            label="Passwort"
-            name="password"
-            type={showPassword ? "text" : "password"}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            fullWidth
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={() => setShowPassword(!showPassword)}
-                    edge="end"
-                  >
-                    <FontAwesomeIcon
-                      icon={showPassword ? faEyeSlash : faEye}
-                      size="xs"
-                    />
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
-            sx={{ mb: 2 }}
-          />
-          <TextField
-            variant="standard"
-            label="Passwort bestätigen"
-            name="confirmPassword"
-            type={showConfirmPassword ? "text" : "password"}
-            value={confirmPassword}
-            onChange={(e) => setConfirmPassword(e.target.value)}
-            fullWidth
-            InputProps={{
-              endAdornment: (
-                <InputAdornment position="end">
-                  <IconButton
-                    onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                    edge="end"
-                  >
-                    <FontAwesomeIcon
-                      icon={showConfirmPassword ? faEyeSlash : faEye}
-                      size="xs"
-                    />
-                  </IconButton>
-                </InputAdornment>
-              ),
-            }}
-            sx={{ mb: 3 }}
-          />
+        <Button
+          variant="contained"
+          type="submit"
+          size="large"
+          disableElevation
+          fullWidth
+          disabled={loading}
+          sx={{ textTransform: "none", fontWeight: 600, borderRadius: 2 }}
+        >
+          {loading ? (
+            <CircularProgress color="inherit" size={24} />
+          ) : (
+            Blockly.Msg.register_button
+          )}
+        </Button>
+      </Box>
 
-          <Button variant="contained" color="primary" type="submit" fullWidth>
-            {loading ? (
-              <CircularProgress color="inherit" size={20} />
-            ) : (
-              "Registrieren"
-            )}
-          </Button>
-        </form>
-
-        <p style={{ textAlign: "center", marginTop: "1rem" }}>
-          Bereits ein Konto? <Link to="/user/login">Anmelden</Link>
-        </p>
-      </div>
-    </div>
+      <Snackbar
+        open={snackbar}
+        message={snackInfo.message}
+        type={snackInfo.type}
+        snackbarKey={snackInfo.key}
+        onClose={() => setSnackbar(false)}
+      />
+    </AuthCard>
   );
 }
