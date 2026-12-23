@@ -88,6 +88,8 @@ export const UI = {
   tooltip_save_blocks: "Save blocks",
   tooltip_open_blocks: "Open blocks",
   tooltip_screenshot: "Download screenshot",
+  screenshot_svg: "Download as SVG",
+  screenshot_png: "Download as PNG (transparent)",
   tooltip_clear_workspace: "Reset workspace",
   tooltip_share_blocks: "Share blocks",
   tooltip_show_code: "Show code",
@@ -777,6 +779,8 @@ export const UI = {
   tooltip_documentation: "Open documentation",
   tooltip_select_block: "Click on a block to learn more about it here.",
   docs_copy_xml: "Copy XML for documentation",
+  docs_save_svg: "Download block as SVG",
+  docs_save_png: "Download block as PNG (transparent)",
   docs_open_in_blockly: "Open in Blockly",
   open_link_invalid:
     "The link doesn't contain a valid Blockly program. It may not have been copied completely.",

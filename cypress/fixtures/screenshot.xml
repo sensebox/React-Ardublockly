@@ -1,0 +1,25 @@
+<xml xmlns="https://developers.google.com/blockly/xml" board="MCU-S2">
+  <block type="arduino_functions" id="start" x="20" y="20">
+    <statement name="SETUP_FUNC">
+      <block type="sensebox_display_beginDisplay" id="begin"></block>
+    </statement>
+    <statement name="LOOP_FUNC">
+      <block type="sensebox_display_show" id="show">
+        <statement name="SHOW">
+          <block type="sensebox_display_printDisplay" id="print">
+            <field name="COLOR">WHITE,BLACK</field>
+            <field name="SIZE">1</field>
+            <field name="X">0</field>
+            <field name="Y">0</field>
+            <value name="printDisplay">
+              <block type="sensebox_esp32s2_accelerometer" id="acc"></block>
+            </value>
+          </block>
+        </statement>
+        <next>
+          <block type="sensebox_display_clearDisplay" id="clear"></block>
+        </next>
+      </block>
+    </statement>
+  </block>
+</xml>

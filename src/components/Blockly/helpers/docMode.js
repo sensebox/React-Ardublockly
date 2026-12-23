@@ -4,7 +4,8 @@ import * as Blockly from "blockly/core";
  * Doc mode (?docMode=true): for creating examples for the documentation.
  * Single blocks that are not connected to the setup/loop block stay
  * enabled, the setup/loop block can be deleted, and the block context menu
- * can copy a block as XML for documentation pages (see docs/embedding).
+ * can copy a block as XML for documentation pages (see docs/embedding) or
+ * download it as SVG/PNG image.
  */
 
 // Reason Blockly uses for disabling blocks that are not connected to the
@@ -12,6 +13,8 @@ import * as Blockly from "blockly/core";
 const ORPHANED_BLOCK = "ORPHANED_BLOCK";
 
 export const DOC_XML_MENU_ID = "copyDocXml";
+export const DOC_SVG_MENU_ID = "saveDocSvg";
+export const DOC_PNG_MENU_ID = "saveDocPng";
 
 /**
  * Reads doc mode from the URL (?docMode=true / false) and keeps it for the

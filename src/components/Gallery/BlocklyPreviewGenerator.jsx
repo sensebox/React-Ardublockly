@@ -5,41 +5,7 @@ import * as Blockly from "blockly/core";
 import "@/components/Blockly/blocks/index";
 import "@/components/Blockly/generator/basic/index";
 import "@/components/Blockly/generator/arduino/index";
-
-// Styles that Blockly sets with CSS and that the SVG needs inline
-const INLINE_STYLE_PROPERTIES = [
-  "fill",
-  "fill-opacity",
-  "stroke",
-  "stroke-width",
-  "stroke-opacity",
-  "opacity",
-  "display",
-  "font-family",
-  "font-size",
-  "font-weight",
-  "dominant-baseline",
-  "text-anchor",
-  "white-space",
-];
-
-/**
- * Copies the computed styles of all elements of `source` onto the same
- * elements of its clone `target`.
- * @param {Element} source rendered element
- * @param {Element} target clone of source
- */
-const inlineStyles = (source, target) => {
-  const sources = [source, ...source.querySelectorAll("*")];
-  const targets = [target, ...target.querySelectorAll("*")];
-  sources.forEach((element, i) => {
-    const computed = window.getComputedStyle(element);
-    const style = INLINE_STYLE_PROPERTIES.map(
-      (property) => `${property}:${computed.getPropertyValue(property)}`,
-    ).join(";");
-    targets[i].setAttribute("style", style);
-  });
-};
+import { inlineStyles } from "@/components/Blockly/helpers/exportImage";
 
 // Previews are generated one after another: while a preview waits for
 // Blockly's events it is the main workspace, which some blocks use in onchange

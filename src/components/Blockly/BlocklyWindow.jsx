@@ -23,9 +23,13 @@ import { ensureStartBlock } from "./helpers/ensureStartBlock";
 import { withoutUndo } from "./helpers/withoutUndo";
 import {
   DOC_XML_MENU_ID,
+  DOC_SVG_MENU_ID,
+  DOC_PNG_MENU_ID,
   blockToDocXml,
   applyDocMode,
 } from "./helpers/docMode";
+import { blockToSvg, imageToBlob } from "./helpers/exportImage";
+import { saveAs } from "file-saver";
 import {
   EMBEDDED_BLOCKLY_CONFIG,
   DEFAULT_BLOCKLY_CONFIG,
@@ -175,6 +179,29 @@ export default function BlocklyWindow(props) {
         },
       });
     }
+    // Doc mode: download a single block (without the blocks below it) as
+    // image for printed documentation
+    const docImageMenuItems = [
+      [DOC_SVG_MENU_ID, "svg", () => Blockly.Msg.docs_save_svg],
+      [DOC_PNG_MENU_ID, "png", () => Blockly.Msg.docs_save_png],
+    ];
+    if (docMode) {
+      docImageMenuItems.forEach(([id, format, displayText], i) => {
+        if (menu.getItem(id)) return;
+        menu.register({
+          id,
+          scopeType: Blockly.ContextMenuRegistry.ScopeType.BLOCK,
+          weight: 0.1 + i * 0.1,
+          displayText,
+          preconditionFn: () => "enabled",
+          callback: async ({ block }) => {
+            const image = await blockToSvg(block);
+            if (!image) return;
+            saveAs(await imageToBlob(image, format), `${block.type}.${format}`);
+          },
+        });
+      });
+    }
 
     // Cleanup: remove listeners and dispose plugins
     return () => {
@@ -184,7 +211,9 @@ export default function BlocklyWindow(props) {
         ws.removeChangeListener(onWorkspaceChangedListener);
       if (zoomToFit) zoomToFit.dispose();
       if (backpack) backpack.dispose();
-      if (menu.getItem(DOC_XML_MENU_ID)) menu.unregister(DOC_XML_MENU_ID);
+      [DOC_XML_MENU_ID, DOC_SVG_MENU_ID, DOC_PNG_MENU_ID].forEach((id) => {
+        if (menu.getItem(id)) menu.unregister(id);
+      });
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [isEmbedded]);
